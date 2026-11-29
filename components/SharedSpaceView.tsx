@@ -79,6 +79,10 @@ import PublicRatingBadge from './PublicRatingBadge';
 import { shareSpaceInvite } from '../services/spaceInvite';
 import { CommonFilmsPreview, addCommonFilms, commonFilmsAsked, commonFilmsPreview, markCommonFilmsAsked } from '../services/commonFilms';
 import CommonFilmsSheet from './CommonFilmsSheet';
+import RecommendSheet from './RecommendSheet';
+import ArrivalSeenSheet from './ArrivalSeenSheet';
+import { Recommendable, arrivalPending, markArrivalDone, recommendFilms, recommendable, unansweredFilms } from '../services/recommendations';
+import { setSkipped } from '../services/verdicts';
 import ReportSheet from './ReportSheet';
 import { ReportTarget, useBlockedUsers } from '../services/moderation';
 import { ImdbLookup, useImdbRatings } from '../services/imdb';
@@ -275,7 +279,8 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
   useEffect(() => {
     if (!actionRequest || actionRequest.id === handledAction.current) return;
     handledAction.current = actionRequest.id;
-    setChoosingPlan(true);
+    if (actionRequest.kind === 'recommend') setRecommending(true);
+    else setChoosingPlan(true);
   }, [actionRequest]);
   /**
    * Bandeau de première ouverture.
@@ -399,6 +404,11 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
    * serveur, sans notification, puis « Nos stats » pour voir où vous en êtes.
    */
   const [commonOffer, setCommonOffer] = useState<CommonFilmsPreview | null>(null);
+  /** « Je recommande » ouvert depuis l'espace, et l'arrivée en deux étapes. */
+  const [recommending, setRecommending] = useState(false);
+  const [arrival, setArrival] = useState<'seen' | 'recommend' | null>(null);
+  const [recoBusy, setRecoBusy] = useState(false);
+  const arrivalChecked = useRef(false);
   const [addingCommon, setAddingCommon] = useState(false);
   const activeCount = members.filter((m) => m.is_active !== false).length;
   useEffect(() => {
@@ -432,6 +442,61 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
     onToast?.(result.added === 1 ? t('commonFilms.addedOne') : t('commonFilms.added', { count: String(result.added) }));
     await loadData(true);
     if (result.added > 0) setShowStats(true);
+  };
+
+  /**
+   * L'arrivée : une fois, dans les 30 jours qui suivent, « Lesquels as-tu vus ? »
+   * puis « Que leur recommandes-tu ? ». Une étape sans matière est sautée.
+   */
+  const myRecommendable = useMemo(() => recommendable(myMovies, movies), [myMovies, movies]);
+  const unanswered = useMemo(
+    () => unansweredFilms(movies, allRatings, extras.skips, currentUserId),
+    [movies, allRatings, extras.skips, currentUserId]
+  );
+  const myJoinedAt = members.find((m) => m.profile_id === currentUserId)?.joined_at;
+  useEffect(() => {
+    if (arrivalChecked.current || loading || loadError || activeCount < 2 || !currentUserId || !myJoinedAt) return;
+    arrivalChecked.current = true;
+    if (!arrivalPending(space.id, currentUserId, myJoinedAt)) return;
+    if (unanswered.length > 0) setArrival('seen');
+    else if (myRecommendable.length > 0) setArrival('recommend');
+    else markArrivalDone(space.id, currentUserId);
+  }, [loading, loadError, activeCount, currentUserId, myJoinedAt, space.id, unanswered.length, myRecommendable.length]);
+
+  const finishArrival = () => {
+    markArrivalDone(space.id, currentUserId);
+    setArrival(null);
+  };
+  /** Étape 1 : les films non cochés passent en « pas vu », plus personne ne les demande. */
+  const answerArrivalSeen = async (seenIds: string[]) => {
+    setRecoBusy(true);
+    const notSeen = unanswered.filter((m) => !seenIds.includes(m.id));
+    await Promise.all(notSeen.map((m) => setSkipped(m.id, currentUserId, true)));
+    setRecoBusy(false);
+    void reloadExtras();
+    haptics.success();
+    if (myRecommendable.length > 0) setArrival('recommend');
+    else finishArrival();
+  };
+  const submitRecommendations = async (films: Recommendable[]) => {
+    haptics.medium();
+    setRecoBusy(true);
+    const result = await recommendFilms(space.id, films);
+    setRecoBusy(false);
+    if ('error' in result) {
+      haptics.error();
+      setActionError(result.error);
+      return;
+    }
+    haptics.success();
+    onToast?.(result.added === 1 ? t('spaceReco.addedOne') : t('spaceReco.addedMany', { n: String(result.added) }));
+    setRecommending(false);
+    if (arrival) finishArrival();
+    await loadData(true);
+  };
+  const openRecommend = () => {
+    haptics.medium();
+    setRecommending(true);
   };
 
   const handleExpandMovie = (movieId: string) => {
@@ -1435,8 +1500,12 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
     const ctx = watchContext(movie);
     const isExpanded = expandedMovie === movie.id;
     const image = imageOf(movie);
-    const proposer =
-      movie.added_by === currentUserId
+    const recoNote = movie.recommended_rating != null ? formatRating(Number(movie.recommended_rating)) : null;
+    const proposer = recoNote
+      ? movie.added_by === currentUserId
+        ? t('spaceReco.byYou', { note: recoNote })
+        : t('spaceReco.by', { name: memberNames[movie.added_by ?? ''] || t('shared.member'), note: recoNote })
+      : movie.added_by === currentUserId
         ? t('spaces.proposedByYou')
         : t('todo.proposedBy', { name: memberNames[movie.added_by ?? ''] || t('shared.member') });
     const placeWhen = ctx.place
@@ -2107,10 +2176,7 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
             {/* Espace vide : l'invitation à proposer le premier film reste sur
                 place, sans compter sur la découverte du + de la barre. */}
             <button
-              onClick={() => {
-                haptics.medium();
-                onAddMovie();
-              }}
+              onClick={openRecommend}
               className="mt-6 h-12 pl-5 pr-6 rounded-full bg-charcoal dark:bg-white text-white dark:text-charcoal text-[13px] font-black flex items-center gap-2.5 active:scale-95 transition-transform motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bitter-lime focus-visible:ring-offset-2"
             >
               <Plus size={18} strokeWidth={3} className="text-bitter-lime dark:text-forest" />
@@ -2123,22 +2189,28 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
                 Le film le plus attendu en tête d'affiche, les autres en
                 bandeaux sur leur image de fond. Tous se glissent : à droite
                 partant, à gauche pas envie. */}
-            {watchlistMovies.length > 0 && (
-              <section id="space-watchlist" aria-label={t('spaces.toWatchTogether')} className="space-y-3 scroll-mt-4">
-                <div className="px-1">
-                  <div className="flex items-baseline justify-between">
-                    <h2 className="text-[22px] font-black tracking-tighter text-charcoal dark:text-white">
-                      {t('spaces.toWatchTogether')}
-                    </h2>
-                    <span className="text-[11px] font-extrabold text-stone-500 dark:text-stone-400">{t('spaces.byWish')}</span>
-                  </div>
-                  <p className="mt-1 text-[11px] font-semibold text-stone-500 dark:text-stone-500">{t('spaces.swipeRowHint')}</p>
+            <section id="space-watchlist" aria-label={t('spaces.toWatchTogether')} className="space-y-3 scroll-mt-4">
+              <div className="px-1 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-[22px] font-black tracking-tighter text-charcoal dark:text-white">{t('spaces.toWatchTogether')}</h2>
+                  <p className="mt-0.5 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
+                    {watchlistMovies.length > 0 ? t('spaces.swipeRowHint') : t('spaceReco.emptyHint')}
+                  </p>
                 </div>
+                <button
+                  onClick={openRecommend}
+                  className="shrink-0 h-11 pl-3.5 pr-4 rounded-full bg-bitter-lime text-[#111] text-[12px] font-black flex items-center gap-1.5 active:scale-95 transition-transform"
+                >
+                  <Plus size={15} strokeWidth={3} />
+                  {t('spaceReco.cta')}
+                </button>
+              </div>
+              {watchlistMovies.length > 0 && (
                 <div className="space-y-2.5">
                   {watchlistMovies.map((movie, index) => renderWatchItem(movie, index === 0 && isHeadliner(movie)))}
                 </div>
-              </section>
-            )}
+              )}
+            </section>
 
             {/* ─── Vus ensemble ────────────────────────────────────────────
                 Le palmarès des films que j'ai notés, puis les autres, puis
@@ -2540,10 +2612,34 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
       {choosingPlan && <ActionSheet title={t('pageActions.organize')} subtitle={space.name} onClose={() => setChoosingPlan(false)}>
         <div className="space-y-2">
           {watchlistMovies.map(movie => <button key={movie.id} type="button" onClick={() => { setChoosingPlan(false); openPlan(movie.id); }} className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-sand bg-white p-3 text-left dark:border-white/10 dark:bg-white/5"><MoviePoster url={movie.poster_url ?? undefined} /><span className="text-sm font-black">{movie.title}</span></button>)}
-          {watchlistMovies.length === 0 && <><p className="text-sm text-stone-500">{t('pageActions.noSpaceFilm')}</p><button type="button" onClick={() => { setChoosingPlan(false); onAddMovie(); }} className="mt-3 min-h-11 w-full rounded-xl bg-forest px-4 text-sm font-black text-white">{t('pageActions.propose')}</button></>}
+          {watchlistMovies.length === 0 && <><p className="text-sm text-stone-500">{t('pageActions.noSpaceFilm')}</p><button type="button" onClick={() => { setChoosingPlan(false); setRecommending(true); }} className="mt-3 min-h-11 w-full rounded-xl bg-forest px-4 text-sm font-black text-white">{t('pageActions.propose')}</button></>}
         </div>
       </ActionSheet>}
-      {commonOffer && (
+      {arrival === 'seen' && (
+        <ArrivalSeenSheet
+          films={unanswered}
+          names={(() => {
+            const ids = [...new Set(allRatings.filter((r) => unanswered.some((m) => m.id === r.movie_id) && r.profile_id !== currentUserId).map((r) => r.profile_id))];
+            const names = ids.map((id) => memberNames[id] || t('shared.member'));
+            return names.length <= 1 ? names[0] ?? '' : `${names.slice(0, -1).join(', ')} ${t('spaceSync.and')} ${names[names.length - 1]}`;
+          })()}
+          step={t('arrival.step', { n: '1', total: myRecommendable.length > 0 ? '2' : '1' })}
+          busy={recoBusy}
+          onSubmit={(ids) => void answerArrivalSeen(ids)}
+          onLater={finishArrival}
+        />
+      )}
+      {(arrival === 'recommend' || recommending) && (
+        <RecommendSheet
+          films={myRecommendable}
+          spaceName={space.name}
+          step={arrival === 'recommend' ? t('arrival.step', { n: unanswered.length > 0 ? '2' : '1', total: unanswered.length > 0 ? '2' : '1' }) : undefined}
+          busy={recoBusy}
+          onSubmit={(films) => void submitRecommendations(films)}
+          onClose={() => (arrival ? finishArrival() : setRecommending(false))}
+        />
+      )}
+      {commonOffer && !arrival && (
         <CommonFilmsSheet
           preview={commonOffer}
           spaceName={space.name}

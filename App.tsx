@@ -3640,7 +3640,11 @@ const App: React.FC = () => {
     }
     if (action === 'invite') { spaceInvite.current?.(); return; }
     if (action === 'organize') { setSpaceAction(previous => ({ id: (previous?.id ?? 0) + 1, kind: 'organize' })); return; }
-    if (action === 'propose') { openAddModal('watchlist', mediaMode, { fromNav: true }); return; }
+    if (action === 'propose') {
+      // Dans un espace, on recommande un film vu et noté ; ailleurs, le formulaire habituel.
+      if (viewMode === 'SharedSpace') { setSpaceAction(previous => ({ id: (previous?.id ?? 0) + 1, kind: 'recommend' })); return; }
+      openAddModal('watchlist', mediaMode, { fromNav: true }); return;
+    }
     if (action === 'plan') { setCalendarPlanRequest(n => n + 1); return; }
     if (action === 'ticket') { openTicketImport(); return; }
     if (action === 'agenda') { setShowAgendaSync(true); return; }

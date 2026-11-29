@@ -1,7 +1,11 @@
 {
-  "version": "2026-11-29-espaces-ecrans",
+  "version": "2026-11-29-recommandations",
   "label": "Version du 29 novembre",
   "items": [
+    {
+      "title": "Recommande tes films à ton espace",
+      "body": "Dans un espace, les films à voir sont désormais ceux que vous vous recommandez : choisis jusqu’à cinq films que tu as vus et notés, ils arrivent avec ta note et chacun dit si ça le tente. En rejoignant un espace, tu coches d’un coup les films que tu as vus, puis tu recommandes les tiens."
+    },
     {
       "title": "Un espace plus léger, une fiche pour tout le groupe",
       "body": "La page d’un espace va à l’essentiel : le n°1 du palmarès en grand, les suivants en lignes, et les verdicts en cours regroupés. Ton meilleur repère et les jeux sont réunis dans « Entre vous ». En ouvrant un film, tu vois les notes de tout le groupe sur une même réglette, critère par critère, et tu touches un membre pour te comparer à lui."

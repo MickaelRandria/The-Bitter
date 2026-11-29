@@ -67,6 +67,8 @@ export interface SharedMovie {
   actors?: string;
   trailer_key?: string;
   tmdb_rating?: number;
+  /** Note de celui qui l’a recommandé (« Je recommande ») ; nulle pour une ancienne proposition. */
+  recommended_rating?: number | null;
 }
 
 export interface MovieRating {
