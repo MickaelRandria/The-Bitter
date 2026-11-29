@@ -16,12 +16,12 @@ export interface GroupStoryRater {
   name: string;
   note: string;
   value: number;
-  /** Couleur de graphique du membre, souvent `var(--vd-cN)`. */
+  /** Couleur de graphique du membre, souvent `var(--mc-N)`. */
   color: string;
   avatarUrl?: string | null;
 }
 
-/** Une couleur CSS (`var(--vd-c1)`) lue telle que la page la voit, pour le canvas. */
+/** Une couleur CSS (`var(--mc-1)`) lue telle que la page la voit, pour le canvas. */
 const resolveColor = (color: string): string => {
   const m = color.match(/^var\((--[\w-]+)\)$/);
   if (!m) return color;

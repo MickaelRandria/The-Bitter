@@ -35,16 +35,20 @@ import { btnPrimary, btnSecondary } from '../../utils/ui';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { Avatar, Poster, VerdictPerson } from './VerdictBits';
 import GroupStorySheet from './GroupStorySheet';
+import ReviewSummaryTile from './ReviewSummaryTile';
+import { GroupSummary, MIN_REVIEW_CHARS, loadReviewSummary, summaryKey } from '../../services/reviewSummary';
 
 /**
- * La fiche d'un film dans un espace, d'après la maquette validée le 29/11/2026.
+ * La fiche d'un film dans un espace, d'après la maquette D (« Les barres,
+ * allégées ») validée le 29/11/2026.
  *
  * Une seule mise en page pour les quatre états : l'affiche et un grand chiffre
- * en tête, puis ce que l'état demande.
+ * dans une tuile en tête, puis ce que l'état demande.
  * - `turn` : « Tu l'as vu ? » ; les notes des autres restent scellées ;
  * - `wait` / `skip` : le verdict n'est pas tombé ; on voit les notes données ;
- * - `done` : la note du groupe, la réglette de tous, critère par critère avec
- *   un point par personne. Toucher quelqu'un le met en avant et le compare à moi.
+ * - `done` : « Vos notes », une barre par personne avec la note du groupe en
+ *   pointillé, puis critère par critère en quatre petites tuiles. Toucher
+ *   quelqu'un le met en avant et le compare à moi.
  */
 interface VerdictSheetProps {
   movie: SharedMovie;
@@ -121,12 +125,15 @@ const listNames = (names: string[], t: (k: string) => string) =>
   names.length <= 1 ? names[0] ?? '' : `${names.slice(0, -1).join(', ')} ${t('spaceSync.and')} ${names[names.length - 1]}`;
 
 const label = 'text-[22px] font-black tracking-[-0.04em] text-charcoal dark:text-white';
+const tile = 'rounded-[28px] bg-white dark:bg-[#161616]';
+const accent = 'text-forest dark:text-bitter-lime';
+const track = 'bg-[#EDE8DE] dark:bg-[#262626]';
 const muted = 'text-stone-500 dark:text-stone-400';
 const secondary = `${btnSecondary} w-full normal-case tracking-normal text-[13px] font-extrabold`;
 
 const VerdictSheet: React.FC<VerdictSheetProps> = (props) => {
   const { movie, currentUserId, people, ratings, expected, skipIds, state, extras } = props;
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const personById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const nameOf = (id: string) => (id === currentUserId ? cap(t('spaces.you')) : personById.get(id)?.name || t('shared.member'));
   const ratingOf = (id: string) => ratings.find((r) => r.profile_id === id);
@@ -385,12 +392,12 @@ const VerdictSheet: React.FC<VerdictSheetProps> = (props) => {
       aria-modal="true"
       aria-label={movie.title}
     >
-      <div className="max-w-2xl mx-auto px-5 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+2.5rem)] flex flex-col gap-8">
-        <div className="flex items-center justify-between">
+      <div className={`max-w-2xl mx-auto px-3 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+2.5rem)] flex flex-col ${state === 'done' ? 'gap-3' : 'gap-8'}`}>
+        <div className="flex items-center justify-between px-1 pb-1">
           <button
             onClick={props.onClose}
             aria-label={t('common.back')}
-            className="w-11 h-11 rounded-2xl bg-white dark:bg-[#161616] border border-sand dark:border-white/10 text-charcoal dark:text-white flex items-center justify-center active:scale-90 transition-transform"
+            className="w-11 h-11 rounded-2xl bg-white dark:bg-[#161616] text-charcoal dark:text-white flex items-center justify-center active:scale-90 transition-transform"
           >
             <ArrowLeft size={20} strokeWidth={3} />
           </button>
@@ -398,23 +405,25 @@ const VerdictSheet: React.FC<VerdictSheetProps> = (props) => {
           <span className="w-11" />
         </div>
 
-        <header className="flex gap-[18px] items-end">
-          <Poster url={movie.poster_url} size="w342" className="w-[112px] h-[168px] shrink-0 rounded-2xl shadow-[0_24px_40px_-24px_rgba(0,0,0,0.75)]" />
-          <div className="min-w-0 flex flex-col gap-2.5 pb-0.5">
-            <b className="text-[72px] leading-[0.82] font-black tracking-[-0.07em] tabular-nums text-charcoal dark:text-white">{hero.big}</b>
-            <h2 className="text-[18px] leading-[1.15] font-black tracking-[-0.03em] text-charcoal dark:text-white line-clamp-3">{movie.title}</h2>
-            <p className={`text-[12px] leading-[1.45] font-semibold ${muted}`}>
-              {hero.sub.filter(Boolean).map((line, i) => (
-                <span key={i} className="block">
-                  {line}
-                </span>
-              ))}
-            </p>
+        <header className={`${tile} flex gap-[18px] p-3.5 items-stretch`}>
+          <Poster url={movie.poster_url} size="w342" className="w-[104px] h-[156px] shrink-0 rounded-2xl" />
+          <div className="min-w-0 flex-1 flex flex-col justify-between gap-3 pt-1.5 pb-1">
+            <h2 className="text-[17px] leading-[1.15] font-black tracking-[-0.03em] text-charcoal dark:text-white line-clamp-3">{movie.title}</h2>
+            <div className="flex flex-col gap-2">
+              <b className="text-[72px] leading-[0.8] font-black tracking-[-0.07em] tabular-nums text-charcoal dark:text-white">{hero.big}</b>
+              <p className={`text-[12px] leading-[1.45] font-bold ${muted}`}>
+                {hero.sub.filter(Boolean).map((line, i) => (
+                  <span key={i} className="block">
+                    {line}
+                  </span>
+                ))}
+              </p>
+            </div>
           </div>
         </header>
 
         {state === 'turn' && (
-          <>
+          <div className="flex flex-col gap-8 px-2 pt-5">
             {others.length > 0 && personRows(true)}
             {others.length > 0 && betsBlock(others)}
             <div className="flex flex-col gap-2">
@@ -427,11 +436,11 @@ const VerdictSheet: React.FC<VerdictSheetProps> = (props) => {
                 </button>
               )}
             </div>
-          </>
+          </div>
         )}
 
         {(state === 'wait' || state === 'skip') && (
-          <>
+          <div className="flex flex-col gap-8 px-2 pt-5">
             {personRows(!myRating && state !== 'skip')}
             {myRating && missing.some((id) => id !== currentUserId) && betsBlock(missing)}
             <p className={`text-[14px] leading-relaxed font-semibold ${muted}`}>
@@ -446,13 +455,14 @@ const VerdictSheet: React.FC<VerdictSheetProps> = (props) => {
                 {myRating ? t('shared.editVerdict') : t('verdict.seenItToo')}
               </button>
             )}
-          </>
+          </div>
         )}
 
         {state === 'done' && (
           <VerdictBody
             {...props}
             t={t}
+            language={language === 'en' ? 'en' : 'fr'}
             nameOf={nameOf}
             personById={personById}
             raterIds={raterIds}
@@ -518,6 +528,7 @@ const VerdictSheet: React.FC<VerdictSheetProps> = (props) => {
 
 interface VerdictBodyProps extends VerdictSheetProps {
   t: (key: string, params?: Record<string, string | number>) => string;
+  language: 'fr' | 'en';
   nameOf: (id: string) => string;
   personById: Map<string, VerdictPerson>;
   raterIds: string[];
@@ -542,16 +553,26 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
   /** « 0,8 point », « 2,2 points » : le pluriel français commence à 2. */
   const pts = (n: number) => t(n >= 2 ? 'verdict.ptMany' : 'verdict.ptOne', { gap: fmt1(n) });
 
-  // Réglette : deux avatars à moins de 0,9 point (leur largeur) s'empilent en hauteur.
+  /** Du plus haut au plus bas : la première barre est la plus longue. */
   const sorted = [...raterIds].sort((a, b) => valueOf(a) - valueOf(b));
-  const dots = sorted.map((id, i) => {
-    const v = valueOf(id);
-    const same = sorted.slice(0, i).filter((o) => Math.abs(valueOf(o) - v) < 0.9).length;
-    return { id, v, offset: same };
-  });
-  const lift = Math.max(0, ...dots.map((d) => d.offset)) * 22;
+  const byNote = [...sorted].reverse();
+  /** Membres attendus qui n'ont pas encore noté (ceux qui passent sont cités plus bas). */
+  const notYet = p.expected.filter((id) => !ratingOf(id) && !p.skipIds.includes(id));
   const lo = Math.min(...raterIds.map(valueOf));
   const hi = Math.max(...raterIds.map(valueOf));
+  /** Deux lettres sous chaque petite barre : « Florian T. » → FT, « Mathis » → MA. */
+  const baseInitials = (id: string) => {
+    const words = nameOf(id).trim().split(/\s+/).filter(Boolean);
+    const two = words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '?').slice(0, 2);
+    return two.toUpperCase();
+  };
+  /** Deux homonymes (deux « Florian ») deviennent F1 et F2, dans l'ordre de l'espace. */
+  const initials = (id: string) => {
+    const mine = baseInitials(id);
+    const twins = p.people.filter((x) => baseInitials(x.id) === mine);
+    if (twins.length < 2) return mine;
+    return `${mine[0]}${twins.findIndex((x) => x.id === id) + 1}`;
+  };
 
   // Critères : seules les notes vraiment détaillées, un critère « Sans objet » en moins.
   const detailed = raterIds
@@ -606,6 +627,32 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
   const showDebate = agreement === 'split' || messages.length > 0;
   const reviewers = raterIds.filter((id) => ratingOf(id)?.review);
 
+  // « Ce qui ressort de vos avis » : dès deux avis assez longs, résumés côté serveur.
+  const summarized = raterIds
+    .map((id) => ({ id, text: (ratingOf(id)?.review ?? '').trim() }))
+    .filter((r) => r.text.length >= MIN_REVIEW_CHARS);
+  const silent = raterIds.filter((id) => !summarized.some((r) => r.id === id));
+  const key = summarized.length >= 2 ? summaryKey(movie.id, p.language, summarized) : null;
+  const [summary, setSummary] = useState<GroupSummary | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  useEffect(() => {
+    if (!key) {
+      setSummary(null);
+      return;
+    }
+    let alive = true;
+    setSummaryLoading(true);
+    loadReviewSummary(movie.id, p.language, key).then((result) => {
+      if (!alive) return;
+      setSummary(result);
+      setSummaryLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [key, movie.id, p.language]);
+  const reviewsRef = useRef<HTMLElement>(null);
+
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const send = async () => {
@@ -634,84 +681,167 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
 
   return (
     <>
-      <section aria-label={t('verdict.groupNotes')} className="flex flex-col gap-[18px]">
-        <div className="relative" style={{ height: 78 + lift }} role="img" aria-label={raterIds.map((id) => `${nameOf(id)} ${fmt1(valueOf(id))}`).join(', ')}>
-          {dots.map((d) => {
-            const person = personById.get(d.id);
-            return (
-              <span
-                key={d.id}
-                className="vd-scale-dot absolute -translate-x-1/2 transition-opacity duration-300"
-                style={{ left: `${revealing ? 50 : d.v * 10}%`, top: lift - d.offset * 22, opacity: dim(d.id) }}
-              >
-                {person && <Avatar person={person} size={32} className="border-2 border-cream dark:border-[#0c0c0c]" />}
-              </span>
-            );
-          })}
-          <span className="absolute inset-x-0 h-[3px] rounded bg-sand dark:bg-white/10" style={{ top: 42 + lift }} />
-          <span
-            className="vd-scale-spread absolute h-[5px] rounded bg-stone-400/60 dark:bg-stone-500/60"
-            style={{ top: 41 + lift, left: `${revealing ? 50 : lo * 10}%`, width: `${revealing ? 0 : (hi - lo) * 10}%` }}
-          />
-          {p.publicRating && (
-            <span
-              title={ratingSourceLabel(p.publicRating.source)}
-              className="absolute -ml-[7px] w-[14px] h-[14px] rounded-full border-2 border-stone-400 dark:border-stone-500 bg-cream dark:bg-[#0c0c0c]"
-              style={{ left: `${p.publicRating.value * 10}%`, top: 37 + lift }}
-            />
-          )}
-          <span style={{ top: 56 + lift }} className={`absolute inset-x-0 flex justify-between text-[11px] font-bold ${muted}`}>
-            <span>0</span>
-            <span>5</span>
-            <span>10</span>
-          </span>
+      <section aria-label={t('verdict.groupNotes')} className={`${tile} px-3.5 pt-[18px] pb-3.5 flex flex-col gap-1`}>
+        <div className="flex justify-between items-baseline gap-3 px-1 pb-2.5">
+          <h3 className={label}>{t('verdict.yourNotes')}</h3>
+          <span className={`text-[12px] font-bold ${muted}`}>{t('verdict.tapSomeone')}</span>
         </div>
-
-        <div role="group" aria-label={t('verdict.focusGroup')} className="grid grid-cols-4 gap-1.5">
-          {p.people.map((person) => {
-            const r = ratingOf(person.id);
-            const on = focus === person.id;
+        <div role="group" aria-label={t('verdict.focusGroup')} className="flex flex-col gap-1">
+          {byNote.map((id) => {
+            const person = personById.get(id);
+            const v = valueOf(id);
+            const on = focus === id;
             return (
               <button
-                key={person.id}
+                key={id}
                 onClick={() => {
                   haptics.soft();
-                  setFocus(on ? null : person.id);
+                  setFocus(on ? null : id);
                 }}
                 aria-pressed={on}
-                className={`flex flex-col items-center gap-1 py-2.5 rounded-[18px] border-[1.5px] transition-colors ${
-                  on
-                    ? 'border-forest dark:border-bitter-lime bg-white dark:bg-[#161616]'
-                    : r
-                      ? 'border-sand dark:border-white/10'
-                      : 'border-dashed border-sand dark:border-white/10'
+                className={`grid grid-cols-[34px_74px_minmax(0,1fr)_44px] gap-2.5 items-center min-h-[52px] px-1.5 rounded-2xl text-left transition-[opacity,background-color] duration-300 ${
+                  on ? 'bg-[#F7F4EE] dark:bg-[#1D1D1D]' : ''
                 }`}
+                style={{ opacity: dim(id) }}
               >
-                <span className="flex items-center gap-1.5">
-                  <i className="inline-block w-[9px] h-[9px] rounded-full" style={{ background: person.color, opacity: r ? 1 : 0.4 }} />
-                  <b className={`text-[20px] leading-none font-black tracking-[-0.04em] tabular-nums ${r ? 'text-charcoal dark:text-white' : muted}`}>
-                    {r ? fmt1(ratingValue(r)) : '–'}
-                  </b>
+                {person ? <Avatar person={person} size={34} /> : <span />}
+                <b className="truncate text-[13px] font-extrabold text-charcoal dark:text-white">{nameOf(id)}</b>
+                <span className={`relative block h-3 rounded-full ${track}`} aria-hidden>
+                  <span
+                    className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ease-out"
+                    style={{ width: `${revealing ? 0 : v * 10}%`, background: person?.color }}
+                  />
+                  <span
+                    className="absolute -top-1.5 -bottom-1.5 border-l-2 border-dashed border-charcoal/55 dark:border-white/55"
+                    style={{ left: `${avg * 10}%` }}
+                  />
                 </span>
-                <span className={`max-w-full px-1 truncate text-[11px] font-bold ${muted}`}>{nameOf(person.id)}</span>
+                <b
+                  className={`text-right text-[20px] font-black tracking-[-0.03em] tabular-nums ${
+                    v === hi ? accent : 'text-charcoal dark:text-white'
+                  }`}
+                >
+                  {fmt1(v)}
+                </b>
               </button>
             );
           })}
+          {notYet.map((id) => {
+            const person = personById.get(id);
+            return (
+              <div key={id} className="grid grid-cols-[34px_74px_minmax(0,1fr)] gap-2.5 items-center min-h-[52px] px-1.5">
+                {person ? <Avatar person={person} size={34} dashed /> : <span />}
+                <b className={`truncate text-[13px] font-extrabold ${muted}`}>{nameOf(id)}</b>
+                <span className={`text-[12px] font-semibold ${muted}`}>{t('verdict.notSaidYet')}</span>
+              </div>
+            );
+          })}
         </div>
-        <p key={focus ?? 'tous'} className="vd-rise text-[19px] leading-[1.35] font-extrabold tracking-[-0.02em] text-charcoal dark:text-white">
-          {phrase}
-        </p>
-        <button
-          onClick={() => {
-            haptics.soft();
-            setSharing(true);
-          }}
-          className={`${secondary} gap-2`}
-        >
-          <Share2 size={16} strokeWidth={2.4} />
-          {t('groupStory.open')}
-        </button>
+        <span className={`mx-1.5 mt-1.5 text-[12px] font-semibold ${muted}`}>{t('verdict.dashedIsGroup')}</span>
+        {detailed.length === 0 && (
+          <p
+            key={focus ?? 'tous'}
+            className="vd-rise mx-1.5 mt-3 pt-3.5 border-t border-sand dark:border-white/10 text-[15px] leading-[1.4] font-extrabold text-charcoal dark:text-white"
+          >
+            {phrase}
+          </p>
+        )}
       </section>
+
+      {detailed.length > 0 && (
+        <section aria-label={t('verdict.criteriaTitle')} className={`${tile} px-4 pt-[18px] pb-4 flex flex-col gap-3.5`}>
+          <h3 className={label}>{t('verdict.criteriaTitle')}</h3>
+          <div className="grid grid-cols-2 gap-x-[18px] gap-y-5">
+            {CRITERIA.map((key: CriterionKey) => {
+              const present = detailed.filter((d) => d.c[key] != null).map((d) => d.c[key]!);
+              const avgK = mean(present);
+              const hiK = present.length ? Math.max(...present) : null;
+              return (
+                <div key={key} className="flex flex-col gap-2 min-w-0">
+                  <div className="flex justify-between items-baseline gap-2">
+                    <span className="truncate text-[13px] font-extrabold text-charcoal dark:text-white">{t(`criteria.${key}`)}</span>
+                    <b className="text-[18px] font-black tracking-[-0.03em] tabular-nums text-charcoal dark:text-white">{avgK != null ? fmt1(avgK) : '–'}</b>
+                  </div>
+                  {detailed.map((d) => {
+                    const v = d.c[key];
+                    return (
+                      <div
+                        key={d.id}
+                        className="grid grid-cols-[18px_minmax(0,1fr)_26px] gap-1.5 items-center transition-opacity duration-300"
+                        style={{ opacity: dim(d.id) }}
+                        aria-label={`${nameOf(d.id)} ${v != null ? fmt1(v) : '–'}`}
+                      >
+                        <span className={`text-[10px] font-black ${muted}`} aria-hidden>
+                          {initials(d.id)}
+                        </span>
+                        <span className={`block h-1.5 rounded-full overflow-hidden ${track}`} aria-hidden>
+                          <span
+                            className="block h-full rounded-full transition-[width] duration-700 ease-out"
+                            style={{ width: `${revealing || v == null ? 0 : v * 10}%`, background: personById.get(d.id)?.color }}
+                          />
+                        </span>
+                        <span
+                          className={`text-right text-[12px] font-extrabold tabular-nums ${
+                            v == null ? muted : v === hiK && present.length > 1 ? accent : 'text-charcoal dark:text-white'
+                          }`}
+                          aria-hidden
+                        >
+                          {v != null ? fmt1(v) : '–'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+          {(someMissing || undetailed.length > 0) && (
+            <p className={`text-[12px] leading-relaxed font-semibold ${muted}`}>
+              {[
+                someMissing ? t('verdict.criteriaHintMissing') : null,
+                undetailed.length
+                  ? t(undetailed.length > 1 ? 'verdict.criteriaNoDetailMany' : 'verdict.criteriaNoDetailOne', { names: listNames(undetailed.map(nameOf), t) })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            </p>
+          )}
+          <p
+            key={focus ?? 'tous'}
+            className="vd-rise mt-1 pt-3.5 border-t border-sand dark:border-white/10 text-[15px] leading-[1.4] font-extrabold text-charcoal dark:text-white"
+          >
+            {phrase}
+          </p>
+        </section>
+      )}
+
+      {key && (
+        <ReviewSummaryTile
+          summary={summary}
+          loading={summaryLoading}
+          t={t}
+          nameOf={nameOf}
+          personById={personById}
+          valueOf={valueOf}
+          detailed={detailed}
+          dim={dim}
+          blocked={p.blocked}
+          silent={silent}
+          onReadReviews={() => reviewsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        />
+      )}
+
+      <button
+        onClick={() => {
+          haptics.soft();
+          setSharing(true);
+        }}
+        className={`${btnPrimary} w-full gap-2 mt-2`}
+      >
+        <Share2 size={16} strokeWidth={2.4} />
+        {t('groupStory.open')}
+      </button>
 
       {sharing && (
         <GroupStorySheet
@@ -737,54 +867,8 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
         />
       )}
 
-      {detailed.length > 0 && (
-        <section aria-label={t('verdict.criteriaTitle')} className="flex flex-col">
-          <h3 className={`${label} mb-2`}>{t('verdict.criteriaTitle')}</h3>
-          {CRITERIA.map((key: CriterionKey) => {
-            const present = detailed.filter((d) => d.c[key] != null);
-            const gap = present.length >= 2 ? spreadOf(present.map((d) => d.c[key]!)) : null;
-            const placed: { id: string; v: number; top: number }[] = [];
-            for (const d of present) {
-              const v = d.c[key]!;
-              const above = placed.filter((x) => Math.abs(x.v - v) < 0.5).length;
-              placed.push({ id: d.id, v, top: 8 - above * 8 });
-            }
-            return (
-              <div key={key} className="flex flex-col gap-1.5 pt-3 pb-2 border-t border-sand dark:border-white/10">
-                <div className="flex justify-between items-baseline">
-                  <span className="text-[14px] font-extrabold text-charcoal dark:text-white">{t(`criteria.${key}`)}</span>
-                  {gap != null && (
-                    <span className={`text-[12px] font-bold ${gap >= 2 ? 'text-charcoal dark:text-white' : muted}`}>{t('verdict.ptGap', { gap: fmt1(gap) })}</span>
-                  )}
-                </div>
-                <div className="relative h-[30px]" aria-hidden>
-                  <span className="absolute inset-x-0 top-[14px] h-[2px] rounded bg-sand dark:bg-white/10" />
-                  {placed.map((x) => (
-                    <span
-                      key={x.id}
-                      className="vd-scale-dot absolute -ml-[7px] w-[14px] h-[14px] rounded-full border-2 border-cream dark:border-[#0c0c0c] transition-opacity duration-300"
-                      style={{ left: `${revealing ? 50 : x.v * 10}%`, top: x.top, background: personById.get(x.id)?.color, opacity: dim(x.id) }}
-                    />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-          {(someMissing || undetailed.length > 0) && (
-            <p className={`mt-2 text-[12px] leading-relaxed font-semibold ${muted}`}>
-              {[
-                someMissing ? t('verdict.criteriaHintMissing') : null,
-                undetailed.length
-                  ? t(undetailed.length > 1 ? 'verdict.criteriaNoDetailMany' : 'verdict.criteriaNoDetailOne', { names: listNames(undetailed.map(nameOf), t) })
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            </p>
-          )}
-        </section>
-      )}
 
+      <div className="flex flex-col gap-8 px-2 pt-6">
       {bets.length > 0 && !revealing && (
         <section className="flex flex-col gap-2.5">
           <h3 className={label}>{t('verdict.yourBets')}</h3>
@@ -813,7 +897,7 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
         </section>
       )}
 
-      <section aria-label={t('verdict.quotesTitle')} className="flex flex-col gap-3 pt-7 border-t border-sand dark:border-white/10">
+      <section ref={reviewsRef} aria-label={t('verdict.quotesTitle')} className="scroll-mt-4 flex flex-col gap-3 pt-7 border-t border-sand dark:border-white/10">
         <h3 className={label}>{t('verdict.quotesTitle')}</h3>
         {reviewers.length === 0 && <p className={`text-[14px] leading-relaxed font-semibold ${muted}`}>{t('verdict.noReview')}</p>}
         {reviewers.map((id) => {
@@ -955,6 +1039,7 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
       <button onClick={p.onRate} className={secondary}>
         {p.myRating ? t('shared.editVerdict') : t('verdict.seenItToo')}
       </button>
+      </div>
     </>
   );
 };

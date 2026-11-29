@@ -96,6 +96,7 @@ import { VerdictExtras, emptyExtras, loadVerdictExtras, subscribeToVerdicts } fr
 import { membersWithPush } from '../services/voteReminders';
 import { SpaceSuggestion, getSpaceSuggestions, proposeSuggestion } from '../services/spaceSuggestions';
 import { agreementOf, expectedRaters, fmt1, guessLeaderboard, mean, notesNeeded, spreadOf, verdictState } from '../utils/verdict';
+import { MEMBER_INK, memberColorMap } from '../utils/memberColors';
 
 interface SharedSpaceViewProps {
   actionRequest?: import('../utils/pageActions').SpaceActionRequest;
@@ -128,7 +129,6 @@ interface SharedSpaceViewProps {
 }
 
 /** Teintes des membres, dans l'ordre de la liste ; la mienne est l'anthracite. */
-const MEMBER_TINTS = ['#B45309', '#3E5238', '#3D405B', '#7F5539', '#2F3E46', '#6B705C'];
 
 /** Avatar d'un membre : sa photo, sinon son initiale sur sa teinte. */
 /** Invitations écartées (« Pas cette fois ») : elles ne reviennent pas sur cet appareil. */
@@ -152,14 +152,13 @@ const writeDismissedInvites = (ids: Set<string>) => {
 const MemberDot: React.FC<{ member: SpaceMember; color?: string; isMe: boolean; className?: string }> = ({
   member,
   color,
-  isMe,
   className = '',
 }) => {
   const src = avatarSrc(member.profile?.avatar_url);
   return (
     <span
-      className={`rounded-full overflow-hidden flex items-center justify-center font-black shrink-0 ${isMe ? 'dark:!bg-bitter-lime dark:!text-charcoal' : ''} ${className}`}
-      style={{ background: isMe ? '#1A1A1A' : color ?? '#78716C', color: isMe ? '#D9FF00' : '#FFFFFF' }}
+      className={`rounded-full overflow-hidden flex items-center justify-center font-black shrink-0 ${className}`}
+      style={{ background: color ?? '#78716C', color: MEMBER_INK }}
     >
       {src ? (
         <img src={src} alt="" className="w-full h-full object-cover" />
@@ -987,32 +986,24 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
   /** Images de fond TMDB des films de l'espace (voir `services/backdrops`). */
   const backdrops = useBackdrops(movies.map((m) => ({ tmdbId: m.tmdb_id, mediaType: m.media_type })));
 
-  const memberColors = useMemo(() => {
-    const colors: Record<string, string> = {};
-    members
-      .filter((m) => m.profile_id !== currentUserId)
-      .forEach((m, i) => {
-        colors[m.profile_id] = MEMBER_TINTS[i % MEMBER_TINTS.length];
-      });
-    colors[currentUserId] = '#1A1A1A';
-    return colors;
-  }, [members, currentUserId]);
+  /** Une couleur par membre, par ordre d'arrivée, la même pour tout le monde (utils/memberColors). */
+  const memberColors = useMemo(() => memberColorMap(members), [members]);
 
   /**
    * Les membres tels que les verdicts et « Nos stats » les dessinent : moi
    * d'abord, puis les autres dans l'ordre de l'espace, chacun avec sa couleur de
-   * la palette validée (index.css, --vd-c0 à --vd-c3).
+   * membre (la même que sur ses pastilles).
    */
   const people = useMemo<VerdictPerson[]>(() => {
     const ordered = [...members.filter((m) => m.profile_id === currentUserId), ...members.filter((m) => m.profile_id !== currentUserId)];
-    return ordered.map((m, i) => ({
+    return ordered.map((m) => ({
       id: m.profile_id,
       name: m.profile?.first_name || t('shared.member'),
       avatarUrl: m.profile?.avatar_url,
-      color: `var(--vd-c${i === 0 ? 0 : ((i - 1) % 3) + 1})`,
+      color: memberColors[m.profile_id],
       isMe: m.profile_id === currentUserId,
     }));
-  }, [members, currentUserId, t]);
+  }, [members, currentUserId, memberColors, t]);
 
   /**
    * « Et maintenant ? » : les trois suggestions, calculées une fois par visite.
@@ -1664,7 +1655,7 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
                             member={member}
                             color={memberColors[member.profile_id]}
                             isMe={member.profile_id === currentUserId}
-                            className={`w-6 h-6 text-[10px] border-2 border-charcoal ${i ? '-ml-2' : ''} ${member.profile_id === currentUserId ? '!bg-bitter-lime !text-charcoal' : ''}`}
+                            className={`w-6 h-6 text-[10px] border-2 border-charcoal ${i ? '-ml-2' : ''}`}
                           />
                         ))}
                     </span>

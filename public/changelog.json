@@ -1,7 +1,15 @@
 {
-  "version": "2026-11-29-story-groupe-animee",
+  "version": "2026-11-29-fiche-verdict-d",
   "label": "Version du 29 novembre",
   "items": [
+    {
+      "title": "Ce qui ressort de vos avis",
+      "body": "Dès que deux membres d’un espace ont écrit un avis sur un film, la fiche du verdict résume ce que vous en dites : ce qui vous rassemble, ce qui vous divise, et ce qu’une seule personne a remarqué, avec vos propres mots et vos notes à côté. Le résumé est refait seulement quand un avis change."
+    },
+    {
+      "title": "Une fiche de verdict plus claire",
+      "body": "La note de chacun s’affiche en barres, de la plus haute à la plus basse, avec la note du groupe en pointillé. Critère par critère, chaque critère a sa petite tuile avec la note de tout le monde. Et chaque membre garde la même couleur, plus douce, partout dans l’espace et pour tout le monde."
+    },
     {
       "title": "Le verdict de ton espace, en story",
       "body": "Quand le verdict d’un film tombe dans un espace, partage-le en story d’un toucher : une vidéo animée de 9 secondes avec l’affiche, la note du groupe qui défile et la note de chacun avec sa photo. L’image fixe reste proposée."

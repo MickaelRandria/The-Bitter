@@ -2,13 +2,14 @@ import React from 'react';
 import { Film } from 'lucide-react';
 import { avatarSrc } from '../../utils/avatar';
 import { TmdbImageSize, resizeTmdbImage } from '../../utils/tmdbImage';
+import { MEMBER_INK } from '../../utils/memberColors';
 
 /** Ce qu'il faut d'un membre pour le dessiner. */
 export interface VerdictPerson {
   id: string;
   name: string;
   avatarUrl?: string | null;
-  /** Couleur de ses marques dans les graphiques : `var(--vd-cN)`. */
+  /** Sa couleur de membre (`var(--mc-N)`, voir utils/memberColors). */
   color: string;
   isMe: boolean;
 }
@@ -27,12 +28,13 @@ export const Avatar: React.FC<{ person: VerdictPerson; size?: number; ring?: boo
   const src = avatarSrc(person.avatarUrl);
   return (
     <span
-      className={`shrink-0 rounded-full overflow-hidden flex items-center justify-center font-black text-white ${dashed ? 'opacity-60' : ''} ${className}`}
+      className={`shrink-0 rounded-full overflow-hidden flex items-center justify-center font-black ${dashed ? 'opacity-60' : ''} ${className}`}
       style={{
         width: size,
         height: size,
         fontSize: Math.round(size * 0.4),
         background: person.color,
+        color: MEMBER_INK,
         boxShadow: ring ? `0 0 0 2px var(--vd-surface, #FDFCF8), 0 0 0 4px ${person.color}` : undefined,
         outline: dashed ? `2px dashed ${person.color}` : undefined,
         outlineOffset: dashed ? 2 : undefined,
