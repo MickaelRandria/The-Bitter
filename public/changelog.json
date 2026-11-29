@@ -1,7 +1,11 @@
 {
-  "version": "2026-11-29-recommandations",
+  "version": "2026-11-29-story-groupe",
   "label": "Version du 29 novembre",
   "items": [
+    {
+      "title": "Le verdict de ton espace, en story",
+      "body": "Quand le verdict d’un film tombe dans un espace, partage-le en story d’un toucher : l’affiche, la note du groupe et la note de chacun avec sa photo."
+    },
     {
       "title": "Recommande tes films à ton espace",
       "body": "Dans un espace, les films à voir sont désormais ceux que vous vous recommandez : choisis jusqu’à cinq films que tu as vus et notés, ils arrivent avec ta note et chacun dit si ça le tente. En rejoignant un espace, tu coches d’un coup les films que tu as vus, puis tu recommandes les tiens."
