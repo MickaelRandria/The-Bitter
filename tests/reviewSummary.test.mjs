@@ -39,7 +39,14 @@ test('garde les avis assez longs, étiquetés dans un ordre stable', () => {
   );
   const { user, system } = summaryPrompt('Spider-Man', reviews, 'fr');
   assert.ok(!user.includes('a-moi'), 'le modèle ne voit pas les identifiants');
-  assert.match(system, /French/);
+  // Écrites en anglais, les consignes faisaient répondre le modèle en anglais.
+  assert.match(system, /EN FRANÇAIS/);
+  assert.match(system, /Unanimes sur l’image/);
+  assert.doesNotMatch(system, /Unanimous|Summarise/);
+  const en = summaryPrompt('Spider-Man', reviews, 'en');
+  assert.match(en.system, /IN ENGLISH/);
+  assert.doesNotMatch(en.system, /Unanimes/);
+  assert.ok(!en.user.includes('a-moi'));
 });
 
 test('l’empreinte change avec un avis, pas avec l’ordre des lignes', async () => {
