@@ -56,3 +56,46 @@ export async function shareImage(
     return 'cancelled';
   }
 }
+
+/**
+ * Partage d'un fichier déjà fabriqué (une story vidéo, par exemple), même
+ * logique que `shareImage` : feuille de partage native, téléchargement sinon.
+ */
+export async function shareFile(
+  blob: Blob,
+  fileName: string,
+  meta: { title: string; text: string }
+): Promise<ShareImageOutcome> {
+  const file = new File([blob], fileName, { type: blob.type });
+  const download = () => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  const canUseShare =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ files: [file] });
+  if (!canUseShare) {
+    download();
+    return 'downloaded';
+  }
+  try {
+    await navigator.share({ ...meta, files: [file] });
+    return 'shared';
+  } catch (err) {
+    const isAbort = err instanceof Error && err.name === 'AbortError';
+    if (!isAbort) throw err;
+    if (document.hasFocus()) {
+      download();
+      return 'downloaded';
+    }
+    return 'cancelled';
+  }
+}
