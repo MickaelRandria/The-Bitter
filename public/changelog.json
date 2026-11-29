@@ -1,10 +1,10 @@
 {
-  "version": "2026-11-29-story-groupe",
+  "version": "2026-11-29-story-groupe-animee",
   "label": "Version du 29 novembre",
   "items": [
     {
       "title": "Le verdict de ton espace, en story",
-      "body": "Quand le verdict d’un film tombe dans un espace, partage-le en story d’un toucher : l’affiche, la note du groupe et la note de chacun avec sa photo."
+      "body": "Quand le verdict d’un film tombe dans un espace, partage-le en story d’un toucher : une vidéo animée de 9 secondes avec l’affiche, la note du groupe qui défile et la note de chacun avec sa photo. L’image fixe reste proposée."
     },
     {
       "title": "Recommande tes films à ton espace",

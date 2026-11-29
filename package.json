@@ -19,6 +19,7 @@
     "jsqr": "1.4.0",
     "lucide-react": "^0.562.0",
     "maplibre-gl": "6.11.2",
+    "mp4-muxer": "5.2.2",
     "papaparse": "^5.5.3",
     "posthog-js": "^1.337.0",
     "qrcode": "1.5.4",
