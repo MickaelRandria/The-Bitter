@@ -185,7 +185,7 @@ export interface SpaceOverview {
   /** Les trois dernières affiches de l'espace, la plus récente d'abord. */
   posters: string[];
   /** Membres actifs, les autres d'abord, moi en dernier. */
-  members: { profile_id: string; first_name: string; avatar_url: string | null }[];
+  members: { profile_id: string; first_name: string; avatar_url: string | null; joined_at: string | null }[];
 }
 
 /**
@@ -207,7 +207,7 @@ export async function loadSpaceOverview(userId: string, myMovies: Movie[]): Prom
     getSpacePlans(),
     supabase
       .from('space_members')
-      .select('space_id, profile_id, profile:profiles(first_name, avatar_url)')
+      .select('space_id, profile_id, joined_at, profile:profiles(first_name, avatar_url)')
       .eq('is_active', true),
   ]);
   if (moviesRes.error) return overview;
@@ -250,6 +250,7 @@ export async function loadSpaceOverview(userId: string, myMovies: Movie[]): Prom
   type MemberRow = {
     space_id: string;
     profile_id: string;
+    joined_at: string | null;
     profile: { first_name: string | null; avatar_url: string | null } | { first_name: string | null; avatar_url: string | null }[] | null;
   };
   for (const row of (membersRes.data || []) as MemberRow[]) {
@@ -258,6 +259,7 @@ export async function loadSpaceOverview(userId: string, myMovies: Movie[]): Prom
       profile_id: row.profile_id,
       first_name: profile?.first_name || '',
       avatar_url: profile?.avatar_url ?? null,
+      joined_at: row.joined_at ?? null,
     });
   }
   for (const e of overview.values()) {

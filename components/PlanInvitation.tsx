@@ -4,6 +4,7 @@ import type { PlanSlot } from '../services/plans';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useDialog } from '../utils/useDialog';
 import { usePosterColors } from '../utils/posterTint';
+import { MEMBER_INK } from '../utils/memberColors';
 
 interface Props {
   title: string;
@@ -59,7 +60,7 @@ const PlanInvitation: React.FC<Props> = ({ title, posterUrl, proposerName, propo
         <header className="relative flex items-center gap-2.5 px-5 pt-[max(1.5rem,env(safe-area-inset-top))]">
           <span
             className="grid h-10 w-10 place-items-center rounded-full text-sm font-black text-charcoal"
-            style={{ background: proposerColor ?? '#D9FF00' }}
+            style={proposerColor ? { background: proposerColor, color: MEMBER_INK } : { background: '#D9FF00' }}
           >
             {proposerName.charAt(0).toUpperCase()}
           </span>

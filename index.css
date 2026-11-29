@@ -350,10 +350,10 @@ input[type='range']::-webkit-slider-runnable-track {
 }
 
 /* ─── Verdicts des espaces ──────────────────────────────────────────────────
-   Palette des membres validée (validate_palette.js, clair et sombre) : toi en
-   premier, puis les autres dans l'ordre de l'espace. */
-:root { --vd-c0: #1baf7a; --vd-c1: #eb6834; --vd-c2: #2a78d6; --vd-c3: #e87ba4; }
-.dark { --vd-c0: #199e70; --vd-c1: #d95926; --vd-c2: #3987e5; --vd-c3: #d55181; }
+   Palette des membres « Couleurs adoucies » (29/11/2026) : une couleur par
+   membre, par ordre d'arrivée, la même pour tout le monde (utils/memberColors). */
+:root { --mc-0: #5f8c6e; --mc-1: #c07a57; --mc-2: #6b86a8; --mc-3: #b07890; --mc-4: #a8873f; --mc-5: #847aa8; --mc-ink: #ffffff; }
+.dark { --mc-0: #8db89a; --mc-1: #d49a7a; --mc-2: #8fa6c4; --mc-3: #c99aae; --mc-4: #d2b470; --mc-5: #a9a3cc; --mc-ink: #111111; }
 
 .vd-cards { display: grid; gap: 8px; perspective: 900px; }
 .vd-tcard { position: relative; height: 104px; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }

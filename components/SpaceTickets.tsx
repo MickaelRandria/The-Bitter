@@ -7,6 +7,7 @@ import { haptics } from '../utils/haptics';
 import { avatarSrc } from '../utils/avatar';
 import { resizeTmdbImage } from '../utils/tmdbImage';
 import { tintOf } from '../utils/spaceLook';
+import { MEMBER_INK, memberColorMap } from '../utils/memberColors';
 
 interface Props {
   spaces: SharedSpace[];
@@ -19,8 +20,6 @@ interface Props {
   onCreate: () => void;
 }
 
-/** Teintes des autres membres sur le billet ; la mienne est le jaune-vert. */
-const MEMBER_TINTS = ['#E76F51', '#457B9D', '#8E7DBE', '#2A9D8F', '#E9C46A', '#B45309'];
 
 const TICKET_W = 268;
 const GAP = 12;
@@ -165,6 +164,7 @@ const SpaceTickets: React.FC<Props> = ({ spaces, overview, currentUserId, onOpen
           const shown = [...others.slice(0, 3), ...members.filter((m) => m.profile_id === currentUserId)];
           const state = stubStateOf(info);
           const memberIndex = new Map<string, number>(members.map((m, i) => [m.profile_id, i]));
+          const colors = memberColorMap(members);
           const missing = info ? missingMembers(info) : [];
           // Seulement des votes à donner : on le dit, plutôt que « t'attend ».
           const onlyVotes = !!info && info.toVote.length === pending;
@@ -243,13 +243,12 @@ const SpaceTickets: React.FC<Props> = ({ spaces, overview, currentUserId, onOpen
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="flex shrink-0">
                       {shown.map((m, i) => {
-                        const isMe = m.profile_id === currentUserId;
                         const src = avatarSrc(m.avatar_url);
                         return (
                           <span
                             key={m.profile_id}
-                            className={`flex h-[18px] w-[18px] items-center justify-center overflow-hidden rounded-full border-2 border-[#141414] text-[8px] font-black ${i ? '-ml-1.5' : ''} ${isMe ? 'bg-bitter-lime text-charcoal' : 'text-white'}`}
-                            style={isMe ? undefined : { background: MEMBER_TINTS[i % MEMBER_TINTS.length] }}
+                            className={`flex h-[18px] w-[18px] items-center justify-center overflow-hidden rounded-full border-2 border-[#141414] text-[8px] font-black ${i ? '-ml-1.5' : ''}`}
+                            style={{ background: colors[m.profile_id], color: MEMBER_INK }}
                           >
                             {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : (m.first_name || '?')[0].toUpperCase()}
                           </span>
@@ -310,8 +309,8 @@ const SpaceTickets: React.FC<Props> = ({ spaces, overview, currentUserId, onOpen
                         return (
                           <span
                             key={id}
-                            className={`flex h-[22px] w-[22px] items-center justify-center overflow-hidden rounded-full border-2 border-[#FFF1E2] text-[9px] font-black text-white dark:border-[#2A2116] ${i ? '-ml-1.5' : ''}`}
-                            style={{ background: MEMBER_TINTS[at % MEMBER_TINTS.length] }}
+                            className={`flex h-[22px] w-[22px] items-center justify-center overflow-hidden rounded-full border-2 border-[#FFF1E2] text-[9px] font-black dark:border-[#2A2116] ${i ? '-ml-1.5' : ''}`}
+                            style={{ background: m ? colors[m.profile_id] : undefined, color: MEMBER_INK }}
                           >
                             {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : (m?.first_name || '?')[0].toUpperCase()}
                           </span>

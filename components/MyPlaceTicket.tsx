@@ -3,6 +3,7 @@ import { Loader2, QrCode } from 'lucide-react';
 import { CinemaScreening } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { usePosterColors } from '../utils/posterTint';
+import { MEMBER_INK } from '../utils/memberColors';
 
 export interface PlacePerson {
   id: string;
@@ -140,7 +141,9 @@ const MyPlaceTicket: React.FC<Props> = ({ title, posterUrl, screening, people, i
                         person.state === 'me'
                           ? { background: '#D9FF00', color: '#1A1A1A', boxShadow: `0 0 0 3px ${ground}, 0 0 0 5px #D9FF00` }
                           : filled
-                            ? { background: person.color ?? '#F4C7A8', color: '#1A1A1A' }
+                            ? person.color
+                              ? { background: person.color, color: MEMBER_INK }
+                              : { background: '#F4C7A8', color: '#1A1A1A' }
                             : undefined
                       }
                     >
