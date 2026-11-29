@@ -60,12 +60,31 @@ export const expectedRaters = (input: {
 };
 
 /**
+ * Combien de notes il faut pour qu'un verdict tombe : strictement plus de la
+ * moitié du groupe (2 sur 2 ou 3, 3 sur 4 ou 5, 4 sur 6), et jamais moins de
+ * deux. Un « pas vu » ne compte pas comme une note et ne réduit pas le groupe.
+ * Même règle côté serveur : `private.verdict_reached` (migration
+ * 20261129120000_verdict_majorite).
+ */
+export const verdictThreshold = (groupSize: number): number => Math.max(2, Math.floor(groupSize / 2) + 1);
+
+/**
+ * Notes nécessaires pour ce film : le seuil du groupe, ou moins quand une
+ * séance calée n'avait que quelques participants (une séance à deux dans un
+ * espace de six se conclut à deux). Les « pas vu » ne baissent rien.
+ */
+export const notesNeeded = (groupSize: number, planSize?: number | null): number =>
+  Math.max(2, Math.min(planSize && planSize > 0 ? planSize : Infinity, verdictThreshold(groupSize)));
+
+/**
  * Où en est un film, de mon point de vue.
  *
  * - `turn` : on attend ma note ; celles des autres restent scellées ;
- * - `wait` : il manque des notes ; celles déjà données me sont dévoilées si
- *   j'ai noté (ou si on ne m'attend pas), la moyenne reste cachée ;
- * - `done` : tout le monde a noté, le verdict est tombé ;
+ * - `wait` : le verdict n'est pas encore tombé ; les notes déjà données me
+ *   sont dévoilées si j'ai noté (ou si on ne m'attend pas), la moyenne reste
+ *   cachée ;
+ * - `done` : plus de la moitié du groupe a noté (ou toute la séance), le
+ *   verdict est tombé ;
  * - `skip` : j'ai dit ne pas l'avoir vu, le verdict se fait sans moi.
  */
 export type VerdictState = 'turn' | 'wait' | 'done' | 'skip';
@@ -75,11 +94,16 @@ export const verdictState = (input: {
   expected: string[];
   raterIds: string[];
   skipIds: string[];
+  /** Membres actifs de l'espace. Sans lui, il faut toutes les notes attendues. */
+  groupSize?: number;
+  /** Participants de la séance calée, s'il y en a une. */
+  planSize?: number | null;
 }): VerdictState => {
   const rated = new Set(input.raterIds);
-  const missing = input.expected.filter((id) => !rated.has(id));
   const raters = input.expected.filter((id) => rated.has(id));
-  if (missing.length === 0 && raters.length >= 2) return 'done';
+  const needed =
+    input.groupSize == null ? Math.max(2, input.expected.length) : notesNeeded(input.groupSize, input.planSize);
+  if (raters.length >= needed) return 'done';
   if (input.skipIds.includes(input.me)) return 'skip';
   if (input.expected.includes(input.me) && !rated.has(input.me)) return 'turn';
   return 'wait';

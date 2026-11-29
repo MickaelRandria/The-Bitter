@@ -46,6 +46,8 @@ interface VerdictSheetProps {
   /** Notes des membres actifs sur ce film. */
   ratings: MovieRating[];
   expected: string[];
+  /** Notes qu'il faut pour le verdict (plus de la moitié du groupe, ou toute la séance). */
+  needed: number;
   skipIds: string[];
   state: VerdictState;
   extras: VerdictExtras;
@@ -116,6 +118,8 @@ const VerdictSheet: React.FC<VerdictSheetProps> = (props) => {
   const myRating = ratingOf(currentUserId);
   const raterIds = expected.filter((id) => ratingOf(id));
   const missing = expected.filter((id) => !ratingOf(id));
+  /** Notes qui manquent encore ; moins que de personnes en retard, n'importe lesquelles suffisent. */
+  const left = Math.max(0, props.needed - raterIds.length);
   const values = raterIds.map((id) => ratingValue(ratingOf(id)!));
   const avg = mean(values) ?? 0;
   const spread = spreadOf(values);
@@ -387,14 +391,16 @@ const VerdictSheet: React.FC<VerdictSheetProps> = (props) => {
       <div className={card}>
         {cardsHtml(true)}
         <div className="flex items-center gap-3">
-          <ProgressRing done={raterIds.length} total={expected.length} />
+          <ProgressRing done={raterIds.length} total={props.needed} />
           <p className="text-[12.5px] font-semibold leading-snug text-stone-500 dark:text-stone-400">
             <b className="text-charcoal dark:text-white font-black">
-              {t(raterIds.length > 1 ? 'verdict.notesOfMany' : 'verdict.notesOf', { done: String(raterIds.length), total: String(expected.length) })}
+              {t(raterIds.length > 1 ? 'verdict.notesOfMany' : 'verdict.notesOf', { done: String(raterIds.length), total: String(props.needed) })}
             </b>{' '}
-            {myRating
-              ? t(missing.length > 1 ? 'verdict.yourSealedMany' : 'verdict.yourSealedOne', { names: listNames(missing.map(nameOf), t) })
-              : t('verdict.waitingFor', { names: listNames(missing.map(nameOf), t) })}
+            {left < missing.length
+              ? t(left > 1 ? 'verdict.needMany' : 'verdict.needOne', { n: String(left) })
+              : myRating
+                ? t(missing.length > 1 ? 'verdict.yourSealedMany' : 'verdict.yourSealedOne', { names: listNames(missing.map(nameOf), t) })
+                : t('verdict.waitingFor', { names: listNames(missing.map(nameOf), t) })}
           </p>
         </div>
       </div>

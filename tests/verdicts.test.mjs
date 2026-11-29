@@ -23,7 +23,7 @@ function load(relative, deps = {}) {
 
 const verdict = load('../utils/verdict.ts');
 const stats = load('../utils/spaceStats.ts', { './verdict': verdict });
-const { expectedRaters, verdictState, agreementOf, betResult, criteriaOf, partialCriteriaOf, criteriaGap, guessLeaderboard, ratingValue } = verdict;
+const { expectedRaters, verdictState, verdictThreshold, notesNeeded, agreementOf, betResult, criteriaOf, partialCriteriaOf, criteriaGap, guessLeaderboard, ratingValue } = verdict;
 
 const rating = (movie, profile, value, extra = {}) => ({
   id: `${movie}-${profile}`,
@@ -60,11 +60,28 @@ test('attendus : la séance calée prime sur les membres, les « pas vu » sorte
 test('état : à toi, en attente, verdict, pas vu', () => {
   const expected = ['lea', 'mika', 'sam'];
   assert.equal(verdictState({ me: 'lea', expected, raterIds: ['mika'], skipIds: [] }), 'turn');
-  assert.equal(verdictState({ me: 'lea', expected, raterIds: ['mika', 'lea'], skipIds: [] }), 'wait');
+  // À trois, deux notes suffisent (plus de la moitié du groupe).
+  assert.equal(verdictState({ me: 'lea', expected, raterIds: ['mika', 'lea'], skipIds: [], groupSize: 3 }), 'done');
+  assert.equal(verdictState({ me: 'lea', expected: [...expected, 'ines'], raterIds: ['mika', 'lea'], skipIds: [], groupSize: 4 }), 'wait');
   assert.equal(verdictState({ me: 'lea', expected, raterIds: ['mika', 'lea', 'sam'], skipIds: [] }), 'done');
   assert.equal(verdictState({ me: 'sam', expected: ['lea', 'mika'], raterIds: ['mika'], skipIds: ['sam'] }), 'skip');
   // Une seule note n'est pas un verdict.
   assert.equal(verdictState({ me: 'lea', expected: ['lea'], raterIds: ['lea'], skipIds: [] }), 'wait');
+});
+
+test('verdict : plus de la moitié du groupe suffit', () => {
+  assert.deepEqual([2, 3, 4, 5, 6, 7].map(verdictThreshold), [2, 2, 3, 3, 4, 4]);
+  const four = ['a', 'b', 'c', 'd'];
+  // 2 sur 4 : en attente ; 3 sur 4 : le verdict tombe sans le quatrième.
+  assert.equal(verdictState({ me: 'a', expected: four, raterIds: ['a', 'b'], skipIds: [], groupSize: 4 }), 'wait');
+  assert.equal(verdictState({ me: 'a', expected: four, raterIds: ['a', 'b', 'c'], skipIds: [], groupSize: 4 }), 'done');
+  assert.equal(verdictState({ me: 'd', expected: four, raterIds: ['a', 'b', 'c'], skipIds: [], groupSize: 4 }), 'done');
+  // Un « pas vu » ne réduit pas le groupe : 2 notes + 2 pas vu sur 4, toujours en attente.
+  assert.equal(verdictState({ me: 'a', expected: ['a', 'b'], raterIds: ['a', 'b'], skipIds: ['c', 'd'], groupSize: 4 }), 'wait');
+  // Une séance à deux dans un espace de six se conclut à deux.
+  assert.equal(notesNeeded(6, 2), 2);
+  assert.equal(notesNeeded(6), 4);
+  assert.equal(verdictState({ me: 'a', expected: ['a', 'b'], raterIds: ['a', 'b'], skipIds: [], groupSize: 6, planSize: 2 }), 'done');
 });
 
 test('accord et paris : les seuils de la maquette', () => {

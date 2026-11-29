@@ -1,7 +1,11 @@
 {
-  "version": "2026-11-29-critere-sans-objet",
+  "version": "2026-11-29-verdict-majorite",
   "label": "Version du 29 novembre",
   "items": [
+    {
+      "title": "Le verdict tombe à la majorité",
+      "body": "Dans un espace à plusieurs, plus besoin d’attendre tout le monde : le verdict d’un film tombe dès que plus de la moitié des membres l’ont noté. À quatre, trois notes suffisent. Ceux qui l’ont noté voient les notes des autres dès qu’ils sont deux."
+    },
     {
       "title": "Tout le monde dans « Critère par critère »",
       "body": "Dans un espace, une personne qui met un critère en « Sans objet » reste maintenant affichée dans la comparaison, avec ses autres notes. Avant, elle disparaissait entièrement du bloc."

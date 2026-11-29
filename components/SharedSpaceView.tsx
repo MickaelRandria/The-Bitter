@@ -91,7 +91,7 @@ import { Avatar, Poster, ProgressRing, VerdictPerson } from './verdict/VerdictBi
 import { VerdictExtras, emptyExtras, loadVerdictExtras, subscribeToVerdicts } from '../services/verdicts';
 import { membersWithPush } from '../services/voteReminders';
 import { SpaceSuggestion, getSpaceSuggestions, proposeSuggestion } from '../services/spaceSuggestions';
-import { agreementOf, expectedRaters, fmt1, guessLeaderboard, mean, spreadOf, verdictState } from '../utils/verdict';
+import { agreementOf, expectedRaters, fmt1, guessLeaderboard, mean, notesNeeded, spreadOf, verdictState } from '../utils/verdict';
 
 interface SharedSpaceViewProps {
   actionRequest?: import('../utils/pageActions').SpaceActionRequest;
@@ -1364,7 +1364,11 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
       raterIds,
       skipIds,
     });
-    const state = verdictState({ me: currentUserId, expected, raterIds, skipIds });
+    const groupSize = activeMemberIds.size;
+    const planSize = plan?.status === 'agreed' ? plan.participant_ids.filter((id) => activeMemberIds.has(id)).length : null;
+    const state = verdictState({ me: currentUserId, expected, raterIds, skipIds, groupSize, planSize });
+    /** Notes qu'il faut pour le verdict : plus de la moitié du groupe, ou toute la séance. */
+    const needed = notesNeeded(groupSize, planSize);
     const verdictRaters = activeRatings.filter((r) => expected.includes(r.profile_id));
     const spread = spreadOf(verdictRaters.map(ratingValue));
     /**
@@ -1403,6 +1407,7 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
       state,
       raterIds: verdictRaters.map((r) => r.profile_id),
       missing: expected.filter((id) => !raterIds.includes(id)),
+      needed,
       spread,
       agreement: agreementOf(spread),
     };
@@ -1872,9 +1877,14 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
           : t('verdict.rowTurnFirst')
         : ctx.state === 'skip'
           ? t('verdict.rowSkipped')
-          : ctx.myRating
-            ? t('verdict.rowWaitMine', { names: names(ctx.missing) })
-            : t('verdict.rowWait', { names: names(ctx.missing) });
+          : (() => {
+              // Il manque moins de notes que de personnes : n'importe lesquelles suffisent.
+              const left = Math.max(0, ctx.needed - ctx.raterIds.length);
+              if (left < ctx.missing.length) return t(left > 1 ? 'verdict.needMany' : 'verdict.needOne', { n: String(left) });
+              return ctx.myRating
+                ? t('verdict.rowWaitMine', { names: names(ctx.missing) })
+                : t('verdict.rowWait', { names: names(ctx.missing) });
+            })();
     return (
       <Selectable key={movie.id} work={workOf(movie)}>
       {({ selected, selecting, handlers, style }) => (
@@ -1909,7 +1919,7 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
             })}
           </span>
         ) : (
-          <ProgressRing done={ctx.raterIds.length} total={ctx.expected.length} />
+          <ProgressRing done={ctx.raterIds.length} total={ctx.needed} />
         )}
       </button>
       )}
@@ -2501,6 +2511,7 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
             people={people}
             ratings={ctx.activeRatings}
             expected={ctx.expected}
+            needed={ctx.needed}
             skipIds={ctx.skipIds}
             state={ctx.state}
             extras={extras}
