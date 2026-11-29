@@ -10,7 +10,7 @@
  */
 
 /** Change le cache de tous les films : à monter quand les consignes changent. */
-export const PROMPT_VERSION = 1;
+export const PROMPT_VERSION = 2;
 /** En dessous, un avis ne dit rien à résumer (« top », « bof »). */
 export const MIN_REVIEW_CHARS = 20;
 /** Un avis plus long est coupé : le résumé tient dans un seul appel gratuit. */
@@ -69,28 +69,52 @@ export async function reviewsHash(reviews: ReviewInput[], language: string): Pro
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-const LANGUAGE = { fr: 'French', en: 'English' } as const;
-
-/** Les consignes et les avis, prêts pour le modèle. */
+/**
+ * Les consignes et les avis, prêts pour le modèle.
+ *
+ * Les consignes sont écrites dans la langue voulue, exemples compris : rédigées
+ * en anglais avec « réponds en français », le modèle imitait les exemples et
+ * répondait en anglais (relevé en prod le 29/11/2026).
+ */
 export function summaryPrompt(title: string, reviews: ReviewInput[], language: 'fr' | 'en') {
-  const system = [
-    `Friends in a private group each wrote a short review of the same film. Summarise what comes out of their reviews, in ${LANGUAGE[language]}, plain and lively, like a friend recapping the group chat.`,
-    'Use ONLY the reviews given. Never invent an opinion, a fact or a number. No spoilers: never reveal twists, the ending, deaths or surprises.',
-    'People are only known by their label (P1, P2…). Never write a label or a name inside a text field: say who through the "who" fields only.',
-    'Link the reviews together: group what several people say about the same thing, show where they disagree, and point out what only one person talks about.',
-    'Write gender-neutral sentences. Plain text only in every string: no Markdown, no asterisks, no emojis.',
-    'Answer with JSON only, exactly this shape:',
-    '{"headline":"one sentence about the whole group, max 70 characters, e.g. \\"Unanimous on the visuals, split on the story.\\"",',
-    '"together":[{"theme":"2 to 4 words, e.g. The visuals","who":["P1","P2"],"quote":{"who":"P2","text":"<exact words from that review>"},"criterion":"story|visuals|acting|sound|null"}],',
-    '"split":[{"theme":"2 to 4 words","criterion":"story|visuals|acting|sound|null","sides":[{"who":"P1","stance":"for","quote":"<exact words from P1>"},{"who":"P3","stance":"against","quote":"<exact words from P3>"}]}],',
-    '"solo":[{"who":"P2","point":"short neutral sentence starting with a verb, e.g. \\"Is the only one to talk about the music\\"","quote":"<exact words from P2>","criterion":"story|visuals|acting|sound|null"}]}',
-    '"together" needs at least 2 people saying the same thing (max 3 items). "split" needs at least one person for and one against (max 2 items). "solo" is max 2 items. Leave a list empty rather than forcing it.',
-    'criterion: story = story and writing, visuals = images and directing, acting = performances, sound = music and sound; null if none fits.',
-    'Every quote is copied word for word from the review of the person in "who", 3 to 20 words.',
-  ].join('\n');
-  const user = JSON.stringify({ film: title, reviews: reviews.map((r) => ({ who: r.label, text: r.text })) });
-  return { system, user };
+  const user = JSON.stringify({ film: title, avis: reviews.map((r) => ({ qui: r.label, texte: r.text })) });
+  if (language === 'fr') return { system: SYSTEM_FR, user };
+  return { system: SYSTEM_EN, user: JSON.stringify({ film: title, reviews: reviews.map((r) => ({ who: r.label, text: r.text })) }) };
 }
+
+const SYSTEM_FR = [
+  'Des amis, dans un groupe privé, ont chacun écrit un court avis sur le même film. Résume ce qui ressort de leurs avis, EN FRANÇAIS, avec des mots simples et vivants, comme un ami qui fait le point sur la conversation du groupe.',
+  'Tous les textes que tu écris (headline, theme, point) sont en français, même si un avis est dans une autre langue. Seules les citations restent mot pour mot dans leur langue d’origine.',
+  'N’utilise QUE les avis donnés. N’invente jamais un avis, un fait ou un chiffre. Aucun spoiler : ne révèle jamais un rebondissement, la fin, une mort ou une surprise.',
+  'Les personnes ne sont connues que par leur étiquette (P1, P2…). N’écris jamais d’étiquette ni de prénom dans un texte : dis qui seulement dans les champs "who".',
+  'Relie les avis entre eux : regroupe ce que plusieurs personnes disent de la même chose, montre où elles ne sont pas d’accord, et signale ce qu’une seule personne remarque.',
+  'Écris des phrases neutres, sans accord au masculin ou au féminin. Texte brut uniquement : pas de Markdown, pas d’astérisques, pas d’emojis.',
+  'Réponds uniquement en JSON, exactement sous cette forme (les clés restent en anglais) :',
+  '{"headline":"une phrase sur tout le groupe, 70 caractères maximum, par ex. \\"Unanimes sur l’image, divisés sur le scénario.\\"",',
+  '"together":[{"theme":"2 à 4 mots, par ex. L’image","who":["P1","P2"],"quote":{"who":"P2","text":"<mots exacts tirés de cet avis>"},"criterion":"story|visuals|acting|sound|null"}],',
+  '"split":[{"theme":"2 à 4 mots, par ex. Le scénario","criterion":"story|visuals|acting|sound|null","sides":[{"who":"P1","stance":"for","quote":"<mots exacts de P1>"},{"who":"P3","stance":"against","quote":"<mots exacts de P3>"}]}],',
+  '"solo":[{"who":"P2","point":"courte phrase neutre, par ex. \\"Seule personne à parler de la musique\\"","quote":"<mots exacts de P2>","criterion":"story|visuals|acting|sound|null"}]}',
+  '"together" demande au moins 2 personnes qui disent la même chose (3 éléments maximum). "split" demande au moins une personne pour ("for") et une contre ("against") (2 éléments maximum). "solo" : 2 éléments maximum. Laisse une liste vide plutôt que de forcer.',
+  'criterion : story = histoire et écriture, visuals = image et mise en scène, acting = jeu des acteurs, sound = musique et son ; null si rien ne correspond.',
+  'Chaque citation est copiée mot pour mot dans l’avis de la personne indiquée dans "who", de 3 à 20 mots.',
+].join('\n');
+
+const SYSTEM_EN = [
+  'Friends in a private group each wrote a short review of the same film. Summarise what comes out of their reviews, IN ENGLISH, plain and lively, like a friend recapping the group chat.',
+  'Every text you write (headline, theme, point) is in English, even if a review is in another language. Only the quotes stay word for word in their original language.',
+  'Use ONLY the reviews given. Never invent an opinion, a fact or a number. No spoilers: never reveal twists, the ending, deaths or surprises.',
+  'People are only known by their label (P1, P2…). Never write a label or a name inside a text field: say who through the "who" fields only.',
+  'Link the reviews together: group what several people say about the same thing, show where they disagree, and point out what only one person talks about.',
+  'Write gender-neutral sentences. Plain text only in every string: no Markdown, no asterisks, no emojis.',
+  'Answer with JSON only, exactly this shape:',
+  '{"headline":"one sentence about the whole group, max 70 characters, e.g. \\"Unanimous on the visuals, split on the story.\\"",',
+  '"together":[{"theme":"2 to 4 words, e.g. The visuals","who":["P1","P2"],"quote":{"who":"P2","text":"<exact words from that review>"},"criterion":"story|visuals|acting|sound|null"}],',
+  '"split":[{"theme":"2 to 4 words","criterion":"story|visuals|acting|sound|null","sides":[{"who":"P1","stance":"for","quote":"<exact words from P1>"},{"who":"P3","stance":"against","quote":"<exact words from P3>"}]}],',
+  '"solo":[{"who":"P2","point":"short neutral sentence starting with a verb, e.g. \\"Is the only one to talk about the music\\"","quote":"<exact words from P2>","criterion":"story|visuals|acting|sound|null"}]}',
+  '"together" needs at least 2 people saying the same thing (max 3 items). "split" needs at least one person for and one against (max 2 items). "solo" is max 2 items. Leave a list empty rather than forcing it.',
+  'criterion: story = story and writing, visuals = images and directing, acting = performances, sound = music and sound; null if none fits.',
+  'Every quote is copied word for word from the review of the person in "who", 3 to 20 words.',
+].join('\n');
 
 const norm = (text: string) =>
   text
