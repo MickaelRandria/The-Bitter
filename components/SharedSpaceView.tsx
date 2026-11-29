@@ -250,6 +250,9 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
   /** Fiche verdict ouverte, et vue « Nos stats ». */
   const [openVerdictId, setOpenVerdictId] = useState<string | null>(null);
   const [showStats, setShowStats] = useState(false);
+  /** Palmarès déplié au-delà du 4e, et verdicts en cours dépliés. */
+  const [showAllRanked, setShowAllRanked] = useState(false);
+  const [showOngoing, setShowOngoing] = useState(false);
   /** Co-membres qui reçoivent les notifications : les autres sont relancés par message. */
   const [pushIds, setPushIds] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -644,6 +647,7 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
           .filter((r) => r.profile_id === profileId && myRatings.has(r.movie_id))
           .map((r) => Math.abs(ratingValue(r) - (myRatings.get(r.movie_id) as number)));
         return {
+          id: profileId,
           name:
             members.find((m) => m.profile_id === profileId)?.profile?.first_name ??
             t('shared.member'),
@@ -1617,76 +1621,6 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
     );
   };
 
-  /** Un film vu, en bandeau : son rang ou rien, et à droite la note ou « Noter ». */
-  const renderSeenBand = (
-    movie: SharedMovie,
-    ctx: ReturnType<typeof seenContext>,
-    kicker: string | null,
-    right: React.ReactNode
-  ) => {
-    const image = imageOf(movie);
-    return (
-      <Selectable key={movie.id} work={workOf(movie)}>
-      {({ selected, selecting, handlers, style }) => (
-      <div
-        id={`space-movie-${movie.id}`}
-        className={`rounded-[1.6rem] overflow-hidden bg-charcoal shadow-[0_18px_30px_-22px_rgba(26,26,26,0.7)] transition-transform duration-200 motion-reduce:transition-none ${selected ? SELECTED_RING : ''}`}
-      >
-        <div className="relative h-[124px] text-white">
-          {image.src && (
-            <img
-              src={image.src}
-              alt=""
-              draggable={false}
-              className="absolute inset-0 w-full h-full object-cover"
-              style={image.poster ? { ...longPressStyle, objectPosition: 'center 22%' } : longPressStyle}
-              loading="lazy"
-              decoding="async"
-              onError={hideBroken}
-            />
-          )}
-          <div
-            className="absolute inset-0"
-            style={{ background: 'linear-gradient(90deg, rgba(12,12,12,0.92) 0%, rgba(12,12,12,0.62) 60%, rgba(12,12,12,0.35) 100%)' }}
-          />
-          <button
-            {...handlers}
-            style={style}
-            onClick={() => openVerdict(movie.id)}
-            aria-pressed={selecting ? selected : undefined}
-            aria-label={t('spaces.openFilm', { title: movie.title })}
-            className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bitter-lime"
-          />
-          <SelectionCheck selected={selected} className="top-3 right-3" />
-          <div className="pointer-events-none absolute inset-0 pl-5 pr-4 py-4 flex items-center gap-3">
-            <div className="flex-1 min-w-0">
-              {kicker && (
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-stone-300">{kicker}</p>
-              )}
-              <p className="mt-1 text-[20px] font-black tracking-[-0.04em] leading-[1.05] line-clamp-2">{movie.title}</p>
-              <p className="mt-1.5 text-[11px] font-bold text-stone-200 truncate">
-                {ctx.scores.length === 0
-                  ? t('spaces.noVerdictYet')
-                  : ctx.scores.map((sc, i) => (
-                      <React.Fragment key={sc.id}>
-                        {i > 0 && ' · '}
-                        {sc.name}{' '}
-                        <span className={sc.hidden ? 'blur-[4px] select-none' : undefined}>{sc.hidden ? '0,0' : sc.value}</span>
-                      </React.Fragment>
-                    ))}
-              </p>
-            </div>
-            <span {...handlers} style={style} className="pointer-events-auto">
-              {right}
-            </span>
-          </div>
-        </div>
-      </div>
-      )}
-      </Selectable>
-    );
-  };
-
   const renderWatchDetail = (movie: SharedMovie, ctx: ReturnType<typeof watchContext>) => (
       <div className="border-t border-sand dark:border-white/5 p-5 bg-stone-50/60 dark:bg-[#141414] animate-[fadeIn_0.3s_ease-out] space-y-4">
         {ctx.place && (
@@ -1837,7 +1771,6 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
     .filter(({ ctx }) => ctx.state === 'done' && ctx.averageValue != null)
     .sort((a, b) => (b.ctx.averageValue ?? 0) - (a.ctx.averageValue ?? 0));
   const podium = ranked.slice(0, 3);
-  const others = ranked.slice(3);
   const turnList = seenList.filter(({ ctx }) => ctx.state === 'turn');
   const waitList = seenList.filter(({ ctx }) => ctx.state === 'wait' || ctx.state === 'skip');
   const doneIds = new Set(ranked.map(({ movie }) => movie.id));
@@ -2107,16 +2040,6 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
           />
         )}
 
-        {!loadError && (
-          <SpaceGames
-            spaceId={space.id}
-            spaceName={space.name}
-            currentUserId={currentUserId}
-            movies={movies}
-            ratings={allRatings.filter((r) => activeMemberIds.has(r.profile_id))}
-            people={people}
-          />
-        )}
 
         {!noticeSeen && (
           <div className="space-y-3">
@@ -2247,7 +2170,7 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
 
                 {podium.length > 0 && (
                   <div className="space-y-4">
-                    {podium.map(({ movie, ctx }, i) => {
+                    {podium.slice(0, 1).map(({ movie, ctx }, i) => {
                       return (
                         <Selectable key={movie.id} work={workOf(movie)}>
                         {({ selected, selecting, handlers, style }) => (
@@ -2304,39 +2227,79 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
                   </div>
                 )}
 
-                {groupStats?.companion && podium.length > 0 && (
-                  <div className="rounded-[1.6rem] bg-charcoal dark:bg-[#1a1a1a] text-white p-[18px] flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-black uppercase tracking-[0.16em] text-bitter-lime">{t('group.companion')}</p>
-                      <p className="mt-1.5 text-lg font-black truncate">{groupStats.companion.name}</p>
-                      <p className="mt-0.5 text-[11px] font-semibold text-stone-300">
-                        {formatRating(groupStats.companion.gap)} {t('spaces.companionNote', { count: String(groupStats.companion.shared) })}
-                      </p>
-                    </div>
-                  </div>
+                {ranked.length > 1 && (
+                  <ol start={2} className="flex flex-col">
+                    {ranked.slice(1, showAllRanked ? undefined : 4).map(({ movie, ctx }, i) => (
+                      <li key={movie.id} className="border-t border-sand dark:border-white/10">
+                        <Selectable work={workOf(movie)}>
+                          {({ selected, selecting, handlers, style }) => (
+                            <button
+                              {...handlers}
+                              style={style}
+                              id={`space-movie-${movie.id}`}
+                              onClick={() => openVerdict(movie.id)}
+                              aria-pressed={selecting ? selected : undefined}
+                              aria-label={t('spaces.openFilm', { title: movie.title })}
+                              className={`relative w-full flex items-center gap-3.5 py-2.5 px-1 text-left active:scale-[0.99] transition-transform rounded-2xl ${selected ? SELECTED_RING : ''}`}
+                            >
+                              <SelectionCheck selected={selected} className="-top-1 right-0" />
+                              <span className="w-5 shrink-0 text-[15px] font-black tabular-nums text-stone-500 dark:text-stone-400">{i + 2}</span>
+                              <Poster url={movie.poster_url} className="w-10 aspect-[2/3] rounded-lg shrink-0" />
+                              <span className="flex-1 min-w-0">
+                                <b className="block text-[14px] font-extrabold leading-tight text-charcoal dark:text-white truncate">{movie.title}</b>
+                                <small className="block mt-1 text-[11px] font-bold text-stone-500 dark:text-stone-400">
+                                  {t('verdict.countOf', { n: String(ctx.raterIds.length), total: String(activeMemberIds.size) })}
+                                </small>
+                              </span>
+                              <b className="shrink-0 text-[26px] font-black tracking-[-0.05em] tabular-nums text-charcoal dark:text-white">{ctx.average}</b>
+                            </button>
+                          )}
+                        </Selectable>
+                      </li>
+                    ))}
+                  </ol>
                 )}
-
-                {others.length > 0 && (
-                  <div className="space-y-2.5">
-                    {others.map(({ movie, ctx }, i) =>
-                      renderSeenBand(
-                        movie,
-                        ctx,
-                        `${t('spaces.rankN', { n: String(i + 4) })} · ${t(`verdict.agree.${ctx.agreement}`)}`,
-                        <span className="shrink-0 text-[44px] font-black tracking-[-0.07em] leading-none tabular-nums text-white">
-                          {ctx.average}
-                        </span>
-                      )
-                    )}
-                  </div>
+                {!showAllRanked && ranked.length > 4 && (
+                  <button
+                    onClick={() => {
+                      haptics.soft();
+                      setShowAllRanked(true);
+                    }}
+                    className="w-full h-12 rounded-full border border-stone-300 dark:border-white/15 text-[13px] font-extrabold text-charcoal dark:text-white active:scale-[0.98] transition-transform"
+                  >
+                    {t('spaces.seeMoreRanked', { n: String(ranked.length - 4) })}
+                  </button>
                 )}
 
                 {waitList.length > 0 && (
                   <div className="space-y-2.5">
-                    <p className="px-1 pt-2 text-[10px] font-black uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
-                      {t('verdict.listWait')}
-                    </p>
-                    {waitList.map(({ movie, ctx }) => renderVerdictRow(movie, ctx, 'wait'))}
+                    <button
+                      onClick={() => {
+                        haptics.soft();
+                        setShowOngoing((v) => !v);
+                      }}
+                      aria-expanded={showOngoing}
+                      className="w-full flex items-center gap-3.5 p-3.5 rounded-[20px] bg-sand dark:bg-[#1a1a1a] text-left active:scale-[0.99] transition-transform"
+                    >
+                      <span className="flex shrink-0" aria-hidden>
+                        {waitList.slice(0, 3).map(({ movie }, i) => (
+                          <Poster
+                            key={movie.id}
+                            url={movie.poster_url}
+                            size="w92"
+                            className={`w-[30px] aspect-[2/3] rounded-md ring-2 ring-sand dark:ring-[#1a1a1a] ${i ? '-ml-3' : ''}`}
+                          />
+                        ))}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <b className="block text-[14px] font-extrabold text-charcoal dark:text-white">
+                          {t(waitList.length > 1 ? 'verdict.ongoingMany' : 'verdict.ongoingOne', { n: String(waitList.length) })}
+                        </b>
+                        <small className="block mt-0.5 text-[12px] font-semibold text-stone-500 dark:text-stone-400">{t('verdict.ongoingHint')}</small>
+                      </span>
+                      <ChevronRight size={18} className={`shrink-0 text-charcoal dark:text-white transition-transform ${showOngoing ? 'rotate-90' : ''}`} />
+                    </button>
+                    {showOngoing && waitList.map(({ movie, ctx }) => renderVerdictRow(movie, ctx, 'wait'))}
                   </div>
                 )}
 
@@ -2377,21 +2340,61 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
                   </div>
                 )}
 
-                {members.length > 1 && (
-                  <button
-                    onClick={() => {
-                      haptics.soft();
-                      setShowStats(true);
-                    }}
-                    className="mx-auto flex items-center gap-1.5 h-11 px-4 text-[12px] font-extrabold text-stone-500 dark:text-stone-400 underline underline-offset-4 decoration-stone-300 dark:decoration-stone-700"
-                  >
-                    <BarChart3 size={14} />
-                    {t('stats.link')}
-                  </button>
-                )}
               </section>
             )}
           </>
+        )}
+
+        {/* ─── Entre vous ────────────────────────────────────────────────
+            Le meilleur repère en une ligne, les jeux en deux boutons, le lien
+            vers « Nos stats ». */}
+        {!loadError && members.length > 1 && (
+          <section aria-label={t('spaces.between')} className="space-y-2.5">
+            <h2 className="px-1 text-[22px] font-black tracking-tighter text-charcoal dark:text-white">{t('spaces.between')}</h2>
+            {groupStats?.companion && (
+              <button
+                onClick={() => {
+                  haptics.soft();
+                  setShowStats(true);
+                }}
+                className="w-full flex items-center gap-3.5 p-3.5 rounded-[20px] bg-white dark:bg-[#161616] border border-sand dark:border-white/10 text-left active:scale-[0.99] transition-transform"
+              >
+                <span className="flex shrink-0" aria-hidden>
+                  {[people.find((p) => p.isMe), people.find((p) => p.id === groupStats.companion!.id)].map((person, i) =>
+                    person ? <Avatar key={person.id} person={person} size={40} className={`border-2 border-white dark:border-[#161616] ${i ? '-ml-3' : ''}`} /> : null
+                  )}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <b className="block text-[14px] font-extrabold text-charcoal dark:text-white truncate">
+                    {t('spaces.companionRow', { name: groupStats.companion.name })}
+                  </b>
+                  <small className="block mt-0.5 text-[12px] font-semibold text-stone-500 dark:text-stone-400">
+                    {formatRating(groupStats.companion.gap)} {t('spaces.companionNote', { count: String(groupStats.companion.shared) })}
+                  </small>
+                </span>
+                <ChevronRight size={18} className="shrink-0 text-charcoal dark:text-white" />
+              </button>
+            )}
+            <SpaceGames
+              compact
+              spaceId={space.id}
+              spaceName={space.name}
+              currentUserId={currentUserId}
+              movies={movies}
+              ratings={allRatings.filter((r) => activeMemberIds.has(r.profile_id))}
+              people={people}
+            />
+            <button
+              onClick={() => {
+                haptics.soft();
+                setShowStats(true);
+              }}
+              className="mx-auto flex items-center gap-1.5 h-11 px-4 text-[12px] font-extrabold text-stone-500 dark:text-stone-400 underline underline-offset-4 decoration-stone-300 dark:decoration-stone-700"
+            >
+              <BarChart3 size={14} />
+              {t('stats.link')}
+            </button>
+          </section>
         )}
       </div>
 
@@ -2505,7 +2508,6 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
         return (
           <VerdictSheet
             movie={movie}
-            image={imageOf(movie).src}
             currentUserId={currentUserId}
             spaceName={space.name}
             people={people}
@@ -2519,8 +2521,6 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
             blocked={blocked}
             pushIds={pushIds}
             canDelete={movie.added_by === currentUserId}
-            loadSuggestions={loadSuggestions}
-            onPropose={proposeFromSuggestion}
             onRate={() => {
               haptics.medium();
               onRateMovie(movie, ctx.myRating ?? null);
