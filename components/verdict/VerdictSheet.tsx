@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Flag, Send, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Flag, Send, Share2, Trash2, X } from 'lucide-react';
 import { SharedMovie, MovieRating } from '../../services/supabase';
 import {
   DEBATE_MAX,
@@ -34,6 +34,7 @@ import { haptics } from '../../utils/haptics';
 import { btnPrimary, btnSecondary } from '../../utils/ui';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { Avatar, Poster, VerdictPerson } from './VerdictBits';
+import GroupStorySheet from './GroupStorySheet';
 
 /**
  * La fiche d'un film dans un espace, d'après la maquette validée le 29/11/2026.
@@ -536,6 +537,7 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
   const iRated = !!p.myRating;
   /** Personne mise en avant ; les autres s'estompent (moi, jamais). */
   const [focus, setFocus] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
   const dim = (id: string) => (focus === null || focus === id || id === currentUserId ? 1 : 0.22);
   /** « 0,8 point », « 2,2 points » : le pluriel français commence à 2. */
   const pts = (n: number) => t(n >= 2 ? 'verdict.ptMany' : 'verdict.ptOne', { gap: fmt1(n) });
@@ -699,7 +701,41 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
         <p key={focus ?? 'tous'} className="vd-rise text-[19px] leading-[1.35] font-extrabold tracking-[-0.02em] text-charcoal dark:text-white">
           {phrase}
         </p>
+        <button
+          onClick={() => {
+            haptics.soft();
+            setSharing(true);
+          }}
+          className={`${secondary} gap-2`}
+        >
+          <Share2 size={16} strokeWidth={2.4} />
+          {t('groupStory.open')}
+        </button>
       </section>
+
+      {sharing && (
+        <GroupStorySheet
+          spaceName={p.spaceName}
+          title={movie.title}
+          posterUrl={movie.poster_url}
+          note={fmt1(avg)}
+          countLine={t('groupStory.count', { n: String(raterIds.length), total: String(p.people.length) })}
+          raters={[...raterIds]
+            .sort((a, b) => valueOf(b) - valueOf(a))
+            .map((id) => {
+              const person = personById.get(id);
+              return {
+                name: person?.name || t('shared.member'),
+                note: fmt1(valueOf(id)),
+                value: valueOf(id),
+                color: person?.color ?? '#3E5238',
+                avatarUrl: person?.avatarUrl,
+              };
+            })}
+          onClose={() => setSharing(false)}
+          onToast={p.onToast}
+        />
+      )}
 
       {detailed.length > 0 && (
         <section aria-label={t('verdict.criteriaTitle')} className="flex flex-col">
