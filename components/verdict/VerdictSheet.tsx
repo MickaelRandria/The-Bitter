@@ -24,7 +24,8 @@ import {
   betResult,
   cap,
   criteriaGap,
-  criteriaOf,
+  PartialCriteria,
+  partialCriteriaOf,
   fmt1,
   mean,
   ratingValue,
@@ -595,8 +596,8 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
 
   // Critères : seulement les notes vraiment détaillées.
   const detailed = raterIds
-    .map((id) => ({ id, c: criteriaOf(ratingOf(id)) }))
-    .filter((x): x is { id: string; c: NonNullable<ReturnType<typeof criteriaOf>> } => !!x.c);
+    .map((id) => ({ id, c: partialCriteriaOf(ratingOf(id)) }))
+    .filter((x): x is { id: string; c: PartialCriteria } => !!x.c);
   const gap = criteriaGap(detailed.map((d) => d.c));
 
   const bets = raterIds
@@ -722,14 +723,22 @@ const VerdictBody: React.FC<VerdictBodyProps> = (p) => {
                 {t(`criteria.${key}`)}
               </span>
               <span className="flex flex-col gap-[3px]">
-                {detailed.map((d) => (
-                  <span key={d.id} className="relative h-[7px] rounded bg-sand dark:bg-white/10 overflow-hidden">
-                    <i
-                      className="vd-bar-fill absolute inset-y-0 left-0 rounded"
-                      style={{ width: `${revealing ? 0 : d.c[key] * 10}%`, background: personById.get(d.id)?.color }}
-                    />
-                  </span>
-                ))}
+                {detailed.map((d) => {
+                  const value = d.c[key];
+                  return value == null ? (
+                    <span key={d.id} className="flex h-[11px] items-center gap-1.5 text-[9.5px] font-extrabold leading-none text-stone-500 dark:text-stone-400">
+                      <i className="block h-[7px] w-[7px] rounded-full" style={{ background: personById.get(d.id)?.color }} />
+                      {t('verdict.criteriaSkipped')}
+                    </span>
+                  ) : (
+                    <span key={d.id} className="relative h-[7px] rounded bg-sand dark:bg-white/10 overflow-hidden">
+                      <i
+                        className="vd-bar-fill absolute inset-y-0 left-0 rounded"
+                        style={{ width: `${revealing ? 0 : value * 10}%`, background: personById.get(d.id)?.color }}
+                      />
+                    </span>
+                  );
+                })}
               </span>
             </div>
           ))}

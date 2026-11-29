@@ -3050,6 +3050,7 @@ export const en: Record<string, string> = {
   "verdict.agree.split": "Divided",
   "verdict.ptsGap": "{gap} pts apart",
   "verdict.criteriaTitle": "Criterion by criterion",
+  "verdict.criteriaSkipped": "Not applicable",
   "verdict.criteriaSplit": "You mostly differ on {criterion}: {gap} points apart.",
   "verdict.criteriaAgree": "Agreed on everything: never more than {gap} point apart.",
   "verdict.yourBets": "Your bets",

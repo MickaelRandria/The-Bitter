@@ -23,7 +23,7 @@ function load(relative, deps = {}) {
 
 const verdict = load('../utils/verdict.ts');
 const stats = load('../utils/spaceStats.ts', { './verdict': verdict });
-const { expectedRaters, verdictState, agreementOf, betResult, criteriaOf, criteriaGap, guessLeaderboard, ratingValue } = verdict;
+const { expectedRaters, verdictState, agreementOf, betResult, criteriaOf, partialCriteriaOf, criteriaGap, guessLeaderboard, ratingValue } = verdict;
 
 const rating = (movie, profile, value, extra = {}) => ({
   id: `${movie}-${profile}`,
@@ -98,6 +98,27 @@ test('critères : la grille Bitter+ prime, les colonnes recopiées ne disent rie
   ]);
   assert.equal(gap.key, 'visuals');
   assert.equal(gap.gap, 3.5);
+});
+
+test('un critère « Sans objet » ne retire pas la personne de la comparaison', () => {
+  const grid = (profile, values) => rating('m', profile, 6, {
+    adaptive_rating: { criteria: Object.entries(values).map(([key, value]) => ({ key, value })) },
+  });
+  const full = grid('a', { scenario: 8, image: 6, interpretation: 7, sound: 9 });
+  const noSound = grid('b', { scenario: 4, image: 7.5, interpretation: 6 });
+  assert.deepEqual(partialCriteriaOf(noSound), { story: 4, visuals: 7.5, acting: 6 });
+  assert.equal(criteriaOf(noSound), null);
+  const gap = criteriaGap([partialCriteriaOf(full), partialCriteriaOf(noSound)]);
+  assert.equal(gap.key, 'story');
+  assert.equal(gap.gap, 4);
+  assert.equal(gap.gaps.sound, undefined);
+
+  const films = ['f1', 'f2'].map((id) => ({ id, title: id, status: 'watched' }));
+  const rows = stats.criteriaDivergence(films, films.flatMap((f) => [
+    { ...full, id: `${f.id}-a`, movie_id: f.id },
+    { ...noSound, id: `${f.id}-b`, movie_id: f.id },
+  ]), 'a', 'b');
+  assert.deepEqual(rows.map((r) => r.key), ['story', 'visuals', 'acting']);
 });
 
 test('qui connaît le mieux qui : seuls les paris résolus comptent', () => {

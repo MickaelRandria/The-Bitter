@@ -5,7 +5,7 @@
  * Module pur, comme `verdict.ts` : on lui passe les films, les notes et les
  * séances déjà chargés par l'espace, il rend des chiffres prêts à dessiner.
  */
-import { CRITERIA, CriterionKey, VerdictRating, criteriaOf, mean, ratingValue } from './verdict';
+import { CRITERIA, CriterionKey, VerdictRating, mean, partialCriteriaOf, ratingValue } from './verdict';
 
 export interface StatsFilm {
   id: string;
@@ -126,7 +126,8 @@ export const turningFilm = (rows: PairRow[], months: { month: string; pct: numbe
 
 /**
  * Écart moyen par critère (leur note moins la mienne), sur les films où nos deux
- * notes sont détaillées. Null sous deux films : un seul ne fait pas une tendance.
+ * notes sont détaillées. Un critère compte les films où nous l'avons noté tous
+ * les deux ; sous deux films il est omis : un seul ne fait pas une tendance.
  */
 export const criteriaDivergence = (
   films: StatsFilm[],
@@ -139,13 +140,15 @@ export const criteriaDivergence = (
   const diffs: Record<CriterionKey, number[]> = { story: [], visuals: [], acting: [], sound: [] };
   for (const r of ratings) {
     if (r.profile_id !== other || !mine.has(r.movie_id)) continue;
-    const a = criteriaOf(mine.get(r.movie_id)!);
-    const b = criteriaOf(r);
+    const a = partialCriteriaOf(mine.get(r.movie_id)!);
+    const b = partialCriteriaOf(r);
     if (!a || !b) continue;
-    for (const key of CRITERIA) diffs[key].push(b[key] - a[key]);
+    for (const key of CRITERIA) {
+      if (a[key] != null && b[key] != null) diffs[key].push(b[key]! - a[key]!);
+    }
   }
-  if (diffs.story.length < 2) return null;
-  return CRITERIA.map((key) => ({ key, gap: mean(diffs[key]) ?? 0 }));
+  const rows = CRITERIA.filter((key) => diffs[key].length >= 2).map((key) => ({ key, gap: mean(diffs[key]) ?? 0 }));
+  return rows.length ? rows : null;
 };
 
 export interface GenreRow {

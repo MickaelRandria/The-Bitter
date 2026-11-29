@@ -120,28 +120,31 @@ const ADAPTIVE_KEYS: Record<CriterionKey, string[]> = {
   sound: ['sound', 'musical_sound'],
 };
 
+/** Un détail dont certains critères ont pu être mis « Sans objet ». */
+export type PartialCriteria = Partial<Record<CriterionKey, number>>;
+
 /**
- * Le détail d'une note par critère, ou null s'il n'en dit rien.
+ * Le détail d'une note par critère, ou null s'il n'en dit rien. Un critère absent
+ * de la grille (« Sans objet ») manque simplement au résultat.
  *
  * Les colonnes ne contiennent souvent que la note globale recopiée quatre fois ;
  * le vrai détail est dans `adaptive_rating.criteria`. Une note dont les quatre
  * critères sont identiques et sans grille ne nous apprend rien : on l'écarte
  * plutôt que de conclure que tout le monde est d'accord sur tout.
  */
-export const criteriaOf = (r: VerdictRating): Record<CriterionKey, number> | null => {
+export const partialCriteriaOf = (r: VerdictRating): PartialCriteria | null => {
   const list = r.adaptive_rating?.criteria;
   if (Array.isArray(list) && list.length) {
-    const out = {} as Record<CriterionKey, number>;
+    const out: PartialCriteria = {};
     for (const key of CRITERIA) {
       // Propos et Construction d'un documentaire : la moyenne des deux.
       const hits = list
         .filter((c) => ADAPTIVE_KEYS[key].includes(c.key))
         .map((c) => Number(c.value))
         .filter(Number.isFinite);
-      if (hits.length === 0) return null;
-      out[key] = hits.reduce((s, v) => s + v, 0) / hits.length;
+      if (hits.length) out[key] = hits.reduce((s, v) => s + v, 0) / hits.length;
     }
-    return out;
+    return Object.keys(out).length ? out : null;
   }
   const cols = { story: num(r.story), visuals: num(r.visuals), acting: num(r.acting), sound: num(r.sound) };
   const values = Object.values(cols);
@@ -150,17 +153,28 @@ export const criteriaOf = (r: VerdictRating): Record<CriterionKey, number> | nul
 };
 
 /**
- * Le critère qui sépare le plus le groupe, et son écart. Null si moins de deux
- * notes détaillées.
+ * Le détail seulement s'il couvre les quatre critères : pour les stats qui les
+ * comparent entre eux, et qui ont besoin des mêmes films sur chacun.
+ */
+export const criteriaOf = (r: VerdictRating): Record<CriterionKey, number> | null => {
+  const c = partialCriteriaOf(r);
+  return c && CRITERIA.every((key) => c[key] != null) ? (c as Record<CriterionKey, number>) : null;
+};
+
+/**
+ * Le critère qui sépare le plus le groupe, et son écart, chaque critère étant
+ * mesuré sur ceux qui l'ont noté. Null si aucun ne l'a été par deux personnes.
  */
 export const criteriaGap = (
-  detailed: Record<CriterionKey, number>[]
-): { key: CriterionKey; gap: number; gaps: Record<CriterionKey, number> } | null => {
-  if (detailed.length < 2) return null;
-  const gaps = {} as Record<CriterionKey, number>;
-  for (const key of CRITERIA) gaps[key] = spreadOf(detailed.map((d) => d[key]));
-  const key = [...CRITERIA].sort((a, b) => gaps[b] - gaps[a])[0];
-  return { key, gap: gaps[key], gaps };
+  detailed: PartialCriteria[]
+): { key: CriterionKey; gap: number; gaps: PartialCriteria } | null => {
+  const gaps: PartialCriteria = {};
+  for (const key of CRITERIA) {
+    const values = detailed.map((d) => d[key]).filter((v): v is number => v != null);
+    if (values.length >= 2) gaps[key] = spreadOf(values);
+  }
+  const key = CRITERIA.filter((k) => gaps[k] != null).sort((a, b) => gaps[b]! - gaps[a]!)[0];
+  return key ? { key, gap: gaps[key]!, gaps } : null;
 };
 
 /** « 6.5 » → « 6,5 », toujours une décimale : les notes du verdict s'alignent. */

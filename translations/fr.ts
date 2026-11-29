@@ -3056,6 +3056,7 @@ export const fr: Record<string, string> = {
   "verdict.agree.split": "Ça divise",
   "verdict.ptsGap": "{gap} pts d’écart",
   "verdict.criteriaTitle": "Critère par critère",
+  "verdict.criteriaSkipped": "Sans objet",
   "verdict.criteriaSplit": "Vous divergez surtout sur {criterion} : {gap} points d’écart.",
   "verdict.criteriaAgree": "D’accord sur tout : jamais plus de {gap} point d’écart par critère.",
   "verdict.yourBets": "Tes paris",

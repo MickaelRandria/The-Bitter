@@ -1,7 +1,11 @@
 {
-  "version": "2026-11-27-films-en-commun",
-  "label": "Version du 27 novembre",
+  "version": "2026-11-29-critere-sans-objet",
+  "label": "Version du 29 novembre",
   "items": [
+    {
+      "title": "Tout le monde dans « Critère par critère »",
+      "body": "Dans un espace, une personne qui met un critère en « Sans objet » reste maintenant affichée dans la comparaison, avec ses autres notes. Avant, elle disparaissait entièrement du bloc."
+    },
     {
       "title": "Vos films en commun",
       "body": "En entrant dans un espace, l’app te dit combien de films tu as notés en commun avec les autres membres, et te propose de les y ajouter d’un geste. Vos notes viennent avec, et personne ne reçoit de notification pour chacun. « Nos stats » s’ouvre ensuite pour voir où vous en êtes. Et dans ta collection, une petite pastille montre la note des membres de tes espaces qui ont vu le film aussi."
