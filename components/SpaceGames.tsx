@@ -29,7 +29,9 @@ const SpaceGames: React.FC<{
   movies: SharedMovie[];
   ratings: MovieRating[];
   people: VerdictPerson[];
-}> = ({ spaceId, spaceName, currentUserId, movies, ratings, people }) => {
+  /** Deux boutons côte à côte, sans titre : le bloc « Entre vous » de l'espace. */
+  compact?: boolean;
+}> = ({ spaceId, spaceName, currentUserId, movies, ratings, people, compact = false }) => {
   const { t } = useLanguage();
   const [open, setOpen] = useState<'blind' | 'who' | null>(null);
   const [blindBoard, setBlindBoard] = useState<BlindScore[]>([]);
@@ -77,6 +79,90 @@ const SpaceGames: React.FC<{
     haptics.medium();
     setOpen(game);
   };
+
+  const modals = (
+    <>
+      {open === 'blind' && (
+        <BlindTestGame
+          spaceId={spaceId}
+          spaceName={spaceName}
+          currentUserId={currentUserId}
+          movies={movies}
+          people={people}
+          onClose={(saved) => {
+            setOpen(null);
+            if (saved) getBlindLeaderboard(spaceId).then(setBlindBoard);
+          }}
+        />
+      )}
+      {open === 'who' && (
+        <WhoRatedGame
+          spaceId={spaceId}
+          spaceName={spaceName}
+          currentUserId={currentUserId}
+          movies={movies}
+          ratings={ratings}
+          people={people}
+          onClose={(saved) => {
+            setOpen(null);
+            if (saved) getWhoLeaderboard(spaceId).then(setWhoBoard);
+          }}
+        />
+      )}
+    </>
+  );
+
+  if (compact) {
+    return (
+      <section aria-label={t('games.kicker')} className="flex flex-col gap-2">
+        <div className={`grid gap-2 ${both ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {blindOk && (
+            <button
+              type="button"
+              onClick={() => start('blind')}
+              className="flex h-16 items-center gap-2.5 rounded-[20px] bg-bitter-lime px-3.5 text-left text-[#111] transition active:scale-[0.98]"
+            >
+              <Music2 size={22} strokeWidth={2.2} aria-hidden="true" className="shrink-0" />
+              <span className="min-w-0">
+                <b className="block truncate text-[14px] font-black tracking-[-0.02em]">{t('blind.title')}</b>
+                <span className="block truncate text-[11px] font-bold opacity-70">
+                  {myBlind ? t('games.record', { score: myBlind.score, total: myBlind.total }) : t('games.blindNew')}
+                </span>
+              </span>
+            </button>
+          )}
+          {whoOk && (
+            <button
+              type="button"
+              onClick={() => start('who')}
+              className="flex h-16 items-center rounded-[20px] border border-sand bg-white px-3.5 text-left text-charcoal transition active:scale-[0.98] dark:border-white/10 dark:bg-[#161616] dark:text-white"
+            >
+              <span className="min-w-0">
+                <b className="block truncate text-[14px] font-black tracking-[-0.02em]">{t('whoRated.title')}</b>
+                <span className="block truncate text-[11px] font-bold text-stone-500 dark:text-stone-400">
+                  {leader?.isMe
+                    ? `${t('games.youLead')}${myWho ? `, ${myWho.score}/${myWho.total}` : ''}`
+                    : myWho
+                      ? t('games.record', { score: myWho.score, total: myWho.total })
+                      : t('games.whoNew')}
+                </span>
+              </span>
+            </button>
+          )}
+        </div>
+        {challenge && challenger && (
+          <p className="px-1 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
+            {t(challenge.what === 'who' ? 'games.challengeWho' : 'games.challengeBlind', {
+              name: challenger.name,
+              score: challenge.score ?? '?',
+              total: challenge.total ?? '?',
+            })}
+          </p>
+        )}
+        {modals}
+      </section>
+    );
+  }
 
   return (
     <section aria-label={t('games.kicker')} className="flex flex-col gap-3 rounded-[28px] bg-[#111] p-[18px] text-white">
@@ -142,33 +228,7 @@ const SpaceGames: React.FC<{
         </p>
       )}
 
-      {open === 'blind' && (
-        <BlindTestGame
-          spaceId={spaceId}
-          spaceName={spaceName}
-          currentUserId={currentUserId}
-          movies={movies}
-          people={people}
-          onClose={(saved) => {
-            setOpen(null);
-            if (saved) getBlindLeaderboard(spaceId).then(setBlindBoard);
-          }}
-        />
-      )}
-      {open === 'who' && (
-        <WhoRatedGame
-          spaceId={spaceId}
-          spaceName={spaceName}
-          currentUserId={currentUserId}
-          movies={movies}
-          ratings={ratings}
-          people={people}
-          onClose={(saved) => {
-            setOpen(null);
-            if (saved) getWhoLeaderboard(spaceId).then(setWhoBoard);
-          }}
-        />
-      )}
+      {modals}
     </section>
   );
 };

@@ -1,7 +1,11 @@
 {
-  "version": "2026-11-29-verdict-majorite",
+  "version": "2026-11-29-espaces-ecrans",
   "label": "Version du 29 novembre",
   "items": [
+    {
+      "title": "Un espace plus léger, une fiche pour tout le groupe",
+      "body": "La page d’un espace va à l’essentiel : le n°1 du palmarès en grand, les suivants en lignes, et les verdicts en cours regroupés. Ton meilleur repère et les jeux sont réunis dans « Entre vous ». En ouvrant un film, tu vois les notes de tout le groupe sur une même réglette, critère par critère, et tu touches un membre pour te comparer à lui."
+    },
     {
       "title": "Le verdict tombe à la majorité",
       "body": "Dans un espace à plusieurs, plus besoin d’attendre tout le monde : le verdict d’un film tombe dès que plus de la moitié des membres l’ont noté. À quatre, trois notes suffisent. Ceux qui l’ont noté voient les notes des autres dès qu’ils sont deux."
