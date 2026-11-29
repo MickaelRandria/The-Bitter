@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Labo : story vidéo</title>
+<style>
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #0c0c0c; color: #fff; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 18px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.04em; }
+  p { margin: 0; color: #a8a29e; font-size: 14px; line-height: 1.5; }
+  button { height: 48px; border-radius: 999px; border: 0; font: inherit; font-size: 14px; font-weight: 800; padding: 0 18px; }
+  .lime { background: #D9FF00; color: #111; }
+  .ghost { background: transparent; color: #fff; border: 1px solid #2a2a2a; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  pre { white-space: pre-wrap; background: #161616; border: 1px solid #2a2a2a; border-radius: 16px; padding: 14px; font-size: 12px; line-height: 1.5; margin: 0; }
+  video { width: 100%; max-width: 240px; border-radius: 16px; background: #111; }
+  .card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #2a2a2a; border-radius: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Labo : story vidéo</h1>
+  <p>Fabrique une vidéo de 3 secondes en 1080 × 1920, de deux façons, puis essaie de la partager vers Instagram. Rien n’est envoyé nulle part : tout se passe sur le téléphone.</p>
+
+  <div class="card">
+    <b>1. WebCodecs (image par image, MP4)</b>
+    <div class="row"><button class="lime" id="btn-wc">Fabriquer</button></div>
+    <div id="out-wc"></div>
+  </div>
+
+  <div class="card">
+    <b>2. MediaRecorder (enregistrement en direct)</b>
+    <div class="row"><button class="lime" id="btn-mr">Fabriquer</button></div>
+    <div id="out-mr"></div>
+  </div>
+
+  <div class="card">
+    <b>Rapport</b>
+    <p>Copie-le et colle-le à Claude, avec ce qui s’est passé dans Instagram.</p>
+    <pre id="report"></pre>
+    <div class="row"><button class="ghost" id="btn-copy">Copier le rapport</button></div>
+  </div>
+</main>
+
+<script src="./mp4-muxer.js"></script>
+<script>
+(() => {
+  const W = 1080, H = 1920, FPS = 30, SECONDS = 3, FRAMES = FPS * SECONDS;
+  const log = [];
+  const report = document.getElementById('report');
+  const say = (line) => { log.push(line); report.textContent = log.join('\n'); };
+
+  // ─── Diagnostic ───────────────────────────────────────────────────────────
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  say('Navigateur : ' + navigator.userAgent);
+  say('Mode application : ' + (standalone ? 'oui' : 'non'));
+  say('VideoEncoder : ' + (typeof VideoEncoder === 'function' ? 'oui' : 'non'));
+  const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  say('MediaRecorder : ' + (typeof MediaRecorder === 'function'
+    ? types.map((t) => t + (MediaRecorder.isTypeSupported(t) ? ' oui' : ' non')).join(' | ')
+    : 'absent'));
+  const probe = new File([new Uint8Array([0])], 'test.mp4', { type: 'video/mp4' });
+  say('Partage de fichier vidéo : ' + (navigator.canShare ? (navigator.canShare({ files: [probe] }) ? 'oui' : 'non') : 'API absente'));
+
+  // ─── L'animation : un compteur qui roule, un trait qui se trace ───────────
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+  function draw(t) { // t en secondes
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#3a1214'); g.addColorStop(1, '#0c0c0c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 27px Inter, system-ui, sans-serif';
+    ctx.globalAlpha = ease(t / 0.5);
+    ctx.fillText('CULTURA', 75, 192);
+    ctx.globalAlpha = 1;
+    const v = 7.3 * ease((t - 0.4) / 1.2);
+    ctx.font = '900 300px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(v.toFixed(1).replace('.', ','), W - 75, 1150);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#D9FF00';
+    ctx.fillRect(75, 1200, (W - 150) * ease((t - 1.4) / 0.6), 10);
+    ctx.fillStyle = '#fff';
+    ctx.globalAlpha = ease((t - 1.8) / 0.5);
+    ctx.font = '700 44px Inter, system-ui, sans-serif';
+    ctx.fillText('Le verdict est tombé', 75, 1300);
+    ctx.globalAlpha = 1;
+  }
+
+  function show(where, blob, label, ms) {
+    const out = document.getElementById(where);
+    out.innerHTML = '';
+    const url = URL.createObjectURL(blob);
+    const video = document.createElement('video');
+    video.src = url; video.controls = true; video.playsInline = true; video.muted = true; video.loop = true;
+    out.appendChild(video);
+    const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
+    const file = new File([blob], 'the-bitter-verdict.' + ext, { type: blob.type });
+    say(label + ' : ' + blob.type + ', ' + Math.round(blob.size / 1024) + ' Ko, ' + ms + ' ms ; partageable : '
+      + (navigator.canShare ? navigator.canShare({ files: [file] }) : 'API absente'));
+    const row = document.createElement('div'); row.className = 'row';
+    const share = document.createElement('button'); share.className = 'lime'; share.textContent = 'Partager';
+    share.onclick = async () => {
+      try { await navigator.share({ files: [file], title: 'The Bitter' }); say(label + ' : feuille de partage ouverte puis fermée sans erreur'); }
+      catch (e) { say(label + ' : partage refusé (' + (e && e.name) + ' : ' + (e && e.message) + ')'); }
+    };
+    const dl = document.createElement('a'); dl.href = url; dl.download = file.name; dl.textContent = 'Télécharger';
+    dl.style.cssText = 'color:#fff;align-self:center;font-weight:800';
+    row.append(share, dl); out.appendChild(row);
+  }
+
+  // ─── 1. WebCodecs + MP4 ───────────────────────────────────────────────────
+  document.getElementById('btn-wc').onclick = async () => {
+    const t0 = performance.now();
+    try {
+      if (typeof VideoEncoder !== 'function') throw new Error('VideoEncoder absent');
+      let config = null;
+      for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42003e']) {
+        const c = { codec, width: W, height: H, bitrate: 8_000_000, framerate: FPS };
+        const r = await VideoEncoder.isConfigSupported(c).catch(() => ({ supported: false }));
+        if (r.supported) { config = c; break; }
+      }
+      if (!config) throw new Error('aucun codec H.264 accepté');
+      say('WebCodecs : codec ' + config.codec);
+      const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H }, fastStart: 'in-memory' });
+      let failure = null;
+      const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { failure = e; } });
+      encoder.configure(config);
+      for (let i = 0; i < FRAMES; i++) {
+        draw(i / FPS);
+        const frame = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+        encoder.encode(frame, { keyFrame: i % FPS === 0 });
+        frame.close();
+        if (encoder.encodeQueueSize > 10) await new Promise((r) => setTimeout(r, 0));
+      }
+      await encoder.flush();
+      if (failure) throw failure;
+      muxer.finalize();
+      show('out-wc', new Blob([muxer.target.buffer], { type: 'video/mp4' }), 'WebCodecs', Math.round(performance.now() - t0));
+    } catch (e) {
+      say('WebCodecs : échec (' + (e && e.message) + ')');
+    }
+  };
+
+  // ─── 2. MediaRecorder ─────────────────────────────────────────────────────
+  document.getElementById('btn-mr').onclick = async () => {
+    const t0 = performance.now();
+    try {
+      if (typeof MediaRecorder !== 'function') throw new Error('MediaRecorder absent');
+      const mime = types.find((t) => MediaRecorder.isTypeSupported(t));
+      if (!mime) throw new Error('aucun format accepté');
+      draw(0);
+      const stream = canvas.captureStream(FPS);
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+      const parts = [];
+      rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+      const done = new Promise((r) => (rec.onstop = r));
+      rec.start();
+      const start = performance.now();
+      await new Promise((resolve) => {
+        const tick = () => {
+          const t = (performance.now() - start) / 1000;
+          draw(Math.min(t, SECONDS));
+          if (t < SECONDS) requestAnimationFrame(tick); else resolve();
+        };
+        requestAnimationFrame(tick);
+      });
+      rec.stop();
+      await done;
+      show('out-mr', new Blob(parts, { type: mime.split(';')[0] }), 'MediaRecorder', Math.round(performance.now() - t0));
+    } catch (e) {
+      say('MediaRecorder : échec (' + (e && e.message) + ')');
+    }
+  };
+
+  document.getElementById('btn-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(report.textContent); document.getElementById('btn-copy').textContent = 'Copié'; }
+    catch { document.getElementById('btn-copy').textContent = 'Copie impossible : sélectionne le texte'; }
+  };
+})();
+</script>
+</body>
+</html>
