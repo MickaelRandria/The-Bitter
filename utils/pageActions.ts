@@ -53,5 +53,5 @@ export interface DiscoverActionRequest {
 }
 export interface SpaceActionRequest {
   id: number;
-  kind: 'organize' | 'invite';
+  kind: 'organize' | 'invite' | 'recommend';
 }
