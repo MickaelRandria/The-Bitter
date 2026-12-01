@@ -97,6 +97,11 @@ import { resizeTmdbImage } from './utils/tmdbImage';
 import { countCustomVibes, MIN_MOVIES_FOR_VIBES, totalWatchHours } from './utils/movieStats';
 import { RELEASE_HISTORY } from './constants/changelog';
 import { haptics } from './utils/haptics';
+import { useTheme } from './contexts/ThemeContext';
+import { isHolidaySeason, readHolidayOn, writeHolidayOn, readHolidayIntroSeen, writeHolidayIntroSeen } from './utils/holiday';
+import HolidaySnow from './components/holiday/HolidaySnow';
+import HolidayTree from './components/holiday/HolidayTree';
+import HolidayIntro from './components/holiday/HolidayIntro';
 import { CompanionPhase } from './utils/episodeSession';
 import { useEpisodeReturn } from './utils/useEpisodeSession';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -914,6 +919,45 @@ const App: React.FC = () => {
     () => profiles.find((p) => p.id === activeProfileId) || null,
     [profiles, activeProfileId]
   );
+
+  // Les fêtes (1er décembre → 6 janvier) : la neige de l'accueil et le sapin doré de
+  // l'en-tête, qui l'éteint ou la rallume. L'intro passe une fois par saison, sur
+  // l'accueil, quand aucune visite guidée n'est en cours.
+  const { theme } = useTheme();
+  const holidaySeason = useMemo(() => isHolidaySeason(), []);
+  const [holidayOn, setHolidayOn] = useState(readHolidayOn);
+  const [holidayIntro, setHolidayIntro] = useState<'none' | 'open' | 'closing'>('none');
+  const holidayHome = holidaySeason && viewMode === 'Feed' && !!activeProfile;
+  useEffect(() => {
+    if (!holidayHome || holidayIntro !== 'none' || tourActive || pendingTour !== null || readHolidayIntroSeen()) return;
+    // Les fenêtres du démarrage (nouveautés, notifications, invitation…) arrivent dans
+    // les premières secondes : on leur laisse la place, puis on attend qu'aucune ne soit
+    // ouverte, sinon le sapin irait se poser sous elle.
+    const tryOpen = () => {
+      const busy = Array.from(document.querySelectorAll('[role="dialog"]')).some((d) => d.getClientRects().length > 0);
+      if (!busy) setHolidayIntro('open');
+      return !busy;
+    };
+    let id = 0;
+    const first = window.setTimeout(() => {
+      if (tryOpen()) return;
+      id = window.setInterval(() => {
+        if (tryOpen()) window.clearInterval(id);
+      }, 1200);
+    }, 2500);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, [holidayHome, holidayIntro, tourActive, pendingTour]);
+  const toggleHoliday = useCallback(() => {
+    haptics.soft();
+    const next = !holidayOn;
+    writeHolidayOn(next);
+    setHolidayOn(next);
+    setToastMessage(t(next ? 'holiday.on' : 'holiday.off'));
+  }, [holidayOn, t]);
+  const holidaySnowing = holidayHome && holidayOn && holidayIntro !== 'open';
 
 
   useEffect(() => {
@@ -4197,9 +4241,11 @@ const App: React.FC = () => {
 
   return (
     <div
-      className="app-root min-h-[100dvh] flex flex-col text-charcoal dark:text-white font-sans relative bg-cream dark:bg-[#0c0c0c] transition-colors"
+      className={`app-root min-h-[100dvh] flex flex-col text-charcoal dark:text-white font-sans relative bg-cream dark:bg-[#0c0c0c] transition-colors ${holidayHome ? 'hol-snow' : ''} ${holidaySnowing ? 'hol-sky' : ''}`}
     >
       <style>{`@keyframes shimmer { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }`}</style>
+      {/* La neige des fêtes, derrière tout le contenu de l'accueil. */}
+      {holidayHome && <HolidaySnow on={holidaySnowing} />}
 
       {viewMode !== 'SharedSpace' && (
         <header
@@ -4209,7 +4255,16 @@ const App: React.FC = () => {
           }`}
           style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1.25rem)' }}
         >
-          <div className="flex items-center justify-between h-14 max-w-2xl mx-auto w-full">
+          <div className="relative flex items-center justify-between h-14 max-w-2xl mx-auto w-full">
+            {/* Le sapin des fêtes, au milieu : le toucher éteint ou rallume la neige. */}
+            {holidayHome && (
+              <HolidayTree
+                on={holidayOn}
+                hidden={holidayIntro === 'open'}
+                dark={theme === 'dark'}
+                onToggle={toggleHoliday}
+              />
+            )}
             <div className="flex flex-col justify-center">
               <div className="flex items-center gap-2">
                 {viewMode === 'Deck' && (
@@ -5940,6 +5995,16 @@ const App: React.FC = () => {
           }
           onAccept={acceptTour}
           onDecline={declineTour}
+        />
+      )}
+
+      {holidayIntro !== 'none' && (
+        <HolidayIntro
+          onLanded={() => {
+            writeHolidayIntroSeen();
+            setHolidayIntro('closing');
+          }}
+          onClosed={() => setHolidayIntro('none')}
         />
       )}
 

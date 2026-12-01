@@ -453,3 +453,115 @@ input[type='range']::-webkit-slider-runnable-track {
   .bo-beat, .bo-ambient, .bo-eq, .bo-player-in, .bo-glow { animation: none !important; }
   .bo-wait { opacity: 1; }
 }
+
+/*
+ * Fêtes de fin d'année (1er décembre → 6 janvier) : le sapin doré et la neige.
+ * Le sapin est dessiné par components/holiday/goldTree.ts ; ces règles l'animent.
+ * `.hol-play` le dessine (rubans du haut vers le bas, paillettes, puis l'étoile),
+ * `.hol-done` l'affiche terminé. Un seul passage, jamais en boucle.
+ */
+.hol-tree { display: block; overflow: visible; }
+.hol-tree .hol-rib { stroke-linecap: round; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); }
+.hol-tree .hol-dust { opacity: 0; }
+.hol-tree .hol-spk { opacity: 0; transform: scale(0.3); transform-box: fill-box; transform-origin: center; }
+.hol-tree .hol-star { opacity: 0; transform: scale(0.2) rotate(-30deg); transform-box: fill-box; transform-origin: center; }
+.hol-tree .hol-glow { opacity: 0; }
+.hol-play .hol-tree .hol-rib { transition: stroke-dashoffset 0.7s cubic-bezier(0.45, 0, 0.2, 1); transition-delay: var(--d); stroke-dashoffset: 0; }
+.hol-play .hol-tree .hol-dust { transition: opacity 0.9s ease; transition-delay: var(--d); opacity: var(--o); }
+.hol-play .hol-tree .hol-spk { transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--d); opacity: 1; transform: none; }
+.hol-play .hol-tree .hol-star { transition: opacity 0.6s ease 1.55s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.55s; opacity: 1; transform: none; }
+.hol-play .hol-tree .hol-glow { transition: opacity 1s ease 1.6s; opacity: 1; }
+.hol-done .hol-tree .hol-rib { stroke-dashoffset: 0; }
+.hol-done .hol-tree .hol-dust { opacity: var(--o); }
+.hol-done .hol-tree .hol-spk,
+.hol-done .hol-tree .hol-star { opacity: 1; transform: none; }
+.hol-done .hol-tree .hol-glow { opacity: 1; }
+
+/*
+ * Le ciel de l'accueil quand la neige tombe. L'en-tête devient transparent pour
+ * laisser voir la neige derrière lui. En clair, un ciel d'hiver gris-bleu qui se fond
+ * dans le crème ; en sombre, une nuit à peine bleutée.
+ */
+.app-root.hol-sky {
+  isolation: isolate;
+  background-image: linear-gradient(180deg, #D5DEE4 0, #E6EBEC 110px, #F4F3EE 210px, #FDFCF8 300px);
+  background-repeat: no-repeat;
+}
+.dark .app-root.hol-sky {
+  background-image: linear-gradient(180deg, #151C24 0, #10151B 120px, #0c0c0c 260px);
+}
+.app-root.hol-snow { isolation: isolate; }
+.app-root.hol-sky > header {
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* L'intro, une fois par saison. */
+.hol-intro {
+  background: radial-gradient(120% 80% at 50% 32%, #12271C, #08130D 70%);
+  transition: opacity 0.5s ease 0.25s;
+}
+.hol-intro.is-gone { opacity: 0; pointer-events: none; }
+.hol-intro-tree {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  height: 44%;
+  aspect-ratio: 100 / 124;
+  transform: translateX(-50%);
+  transform-origin: 0 0;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.hol-intro-tree > svg { width: 100%; height: 100%; }
+.hol-intro-text {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 0;
+  text-align: center;
+  color: #F2EFE9;
+}
+.hol-intro-text small {
+  display: block;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #E2C77E;
+  margin-bottom: 12px;
+}
+.hol-intro-text p {
+  margin: 0 auto 22px;
+  max-width: 22rem;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.hol-intro-text button {
+  height: 48px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #D9FF00;
+  color: #111;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hol-intro-text button:focus { outline: none; }
+.hol-intro-text button:focus-visible { outline: 2px solid #D9FF00; outline-offset: 3px; }
+.hol-intro:focus { outline: none; }
+.hol-intro-text > * {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hol-intro.is-ready .hol-intro-text small { opacity: 1; transform: none; transition-delay: 1.7s; }
+.hol-intro.is-ready .hol-intro-text p { opacity: 1; transform: none; transition-delay: 1.9s; }
+.hol-intro.is-ready .hol-intro-text button { opacity: 1; transform: none; transition-delay: 2.15s; }
+.hol-intro.is-ready.is-leaving .hol-intro-text > *,
+.hol-intro.is-leaving .hol-intro-text > * { opacity: 0; transform: none; transition-delay: 0s; transition-duration: 0.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .hol-tree *, .hol-intro, .hol-intro-tree, .hol-intro-text > * { transition: none !important; }
+}

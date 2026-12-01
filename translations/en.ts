@@ -1,4 +1,11 @@
 export const en: Record<string, string> = {
+  "holiday.turnOff": "Turn off the snow",
+  "holiday.turnOn": "Turn the snow back on",
+  "holiday.off": "Snow off",
+  "holiday.on": "Snow back on",
+  "holiday.introKicker": "December on The Bitter",
+  "holiday.introText": "Tap the tree to turn the snow off or on.",
+  "holiday.introGo": "Let’s go",
   "boStats.title": "Your ears for film",
   "boStats.aside": "Soundtracks",
   "boStats.average": "your Sound rating",
