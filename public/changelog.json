@@ -1,7 +1,11 @@
 {
-  "version": "2026-11-29-fiche-verdict-d",
-  "label": "Version du 29 novembre",
+  "version": "2026-12-01-fetes",
+  "label": "Version du 1er décembre",
   "items": [
+    {
+      "title": "La neige et le sapin des fêtes",
+      "body": "Jusqu’au 6 janvier, la neige tombe doucement derrière ton accueil et un sapin doré s’installe dans l’en-tête. Touche le sapin pour éteindre la neige, et touche-le encore pour la rallumer : ton choix est gardé."
+    },
     {
       "title": "Ce qui ressort de vos avis",
       "body": "Dès que deux membres d’un espace ont écrit un avis sur un film, la fiche du verdict résume ce que vous en dites : ce qui vous rassemble, ce qui vous divise, et ce qu’une seule personne a remarqué, avec vos propres mots et vos notes à côté. Le résumé est refait seulement quand un avis change."
@@ -268,6 +272,9 @@
     }
   ],
   "highlights": [
+    {
+      "title": "La neige et le sapin des fêtes"
+    },
     {
       "icon": "spaces",
       "title": "Vos films en commun"
