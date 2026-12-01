@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { X, Film, Pencil, RotateCcw, Share2, Info, ChevronRight } from 'lucide-react';
 import { Movie } from '../types';
 import { resizeTmdbImage } from '../utils/tmdbImage';
+import { platformById } from '../utils/platforms';
 import { getDisplayWeightedRating } from '../utils/rating';
 import { getPublicRating, ratingSourceLabel } from '../utils/publicRating';
 import { currentCriterionLabel } from '../config/ratingProfiles';
@@ -72,7 +73,7 @@ const MyRatingSheet: React.FC<MyRatingSheetProps> = ({ movie, userId, onClose, o
     ctx?.locationType === 'cinema'
       ? ctx.cinemaName || t('myRating.atCinema')
       : ctx?.locationType === 'home'
-        ? t('myRating.atHome')
+        ? platformById(ctx.platformId)?.name ?? t('myRating.atHome')
         : null;
   const watchCount = movie.watch_count ?? movie.watches?.length ?? 0;
 
@@ -151,7 +152,7 @@ const MyRatingSheet: React.FC<MyRatingSheetProps> = ({ movie, userId, onClose, o
               {place && (
                 <>
                   <br />
-                  {place}
+                  {place}{ctx?.companions ? ' · ' + ctx.companions : ''}
                 </>
               )}
               {watchCount > 1 && (

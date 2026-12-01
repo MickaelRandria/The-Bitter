@@ -1,4 +1,4 @@
-﻿import {
+import {
   Plus,
   Search,
   SlidersHorizontal,
@@ -102,6 +102,9 @@ import { isHolidaySeason, readHolidayOn, writeHolidayOn, readHolidayIntroSeen, w
 import HolidaySnow from './components/holiday/HolidaySnow';
 import HolidayTree from './components/holiday/HolidayTree';
 import HolidayIntro from './components/holiday/HolidayIntro';
+import { useAdventDate } from './components/holiday/useAdventDate';
+import { adventAvailable, readAdventEntry } from './utils/adventProgress';
+const AdventCalendar = lazy(() => import('./components/holiday/AdventCalendar'));
 import { CompanionPhase } from './utils/episodeSession';
 import { useEpisodeReturn } from './utils/useEpisodeSession';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -924,7 +927,13 @@ const App: React.FC = () => {
   // l'en-tête, qui l'éteint ou la rallume. L'intro passe une fois par saison, sur
   // l'accueil, quand aucune visite guidée n'est en cours.
   const { theme } = useTheme();
-  const holidaySeason = useMemo(() => isHolidaySeason(), []);
+  const holidayDate = useAdventDate();
+  const holidaySeason = isHolidaySeason(holidayDate);
+  const adventDays = adventAvailable(holidayDate);
+  const [adventProfile, setAdventProfile] = useState<string | null>(null);
+  const adventEdit = useRef<{ profileId: string; movieId: string; saved: (film: Movie) => void } | null>(null);
+  const adventPending = !!activeProfile && !!adventDays && holidayDate.getDate() <= 24
+    && !readAdventEntry(activeProfile.id, holidayDate.getFullYear(), adventDays)?.opened;
   const [holidayOn, setHolidayOn] = useState(readHolidayOn);
   const [holidayIntro, setHolidayIntro] = useState<'none' | 'open' | 'closing'>('none');
   const holidayHome = holidaySeason && viewMode === 'Feed' && !!activeProfile;
@@ -2239,6 +2248,10 @@ const App: React.FC = () => {
     // Deux ajouts rapides peuvent finir avant le prochain rendu React.
     // Le second doit retrouver la fiche que le premier vient d'enregistrer.
     profilesRef.current = profilesRef.current.map(applySavedMovie);
+    if (adventEdit.current?.profileId === activeProfileId && adventEdit.current.movieId === finalMovie.id) {
+      adventEdit.current.saved(finalMovie);
+      adventEdit.current = null;
+    }
     setProfiles(prev => prev.map(applySavedMovie));
     /**
      * Juste après le geste, la question qui va avec : « le voir avec quelqu'un ? »
@@ -3635,6 +3648,7 @@ const App: React.FC = () => {
   };
 
   const closeAddModal = () => {
+    adventEdit.current = null;
     setIsModalOpen(false);
     ratingScreeningRef.current = null;
     setRatingScreening(null);
@@ -4256,13 +4270,15 @@ const App: React.FC = () => {
           style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1.25rem)' }}
         >
           <div className="relative flex items-center justify-between h-14 max-w-2xl mx-auto w-full">
-            {/* Le sapin des fêtes, au milieu : le toucher éteint ou rallume la neige. */}
+            {/* En décembre le sapin ouvre le calendrier ; un appui long règle la neige. */}
             {holidayHome && (
               <HolidayTree
                 on={holidayOn}
                 hidden={holidayIntro === 'open'}
                 dark={theme === 'dark'}
                 onToggle={toggleHoliday}
+                pending={adventPending}
+                onCalendar={adventDays ? () => setAdventProfile(activeProfile.id) : undefined}
               />
             )}
             <div className="flex flex-col justify-center">
@@ -5996,6 +6012,43 @@ const App: React.FC = () => {
           onAccept={acceptTour}
           onDecline={declineTour}
         />
+      )}
+
+      {holidayHome && adventDays > 0 && !isModalOpen && !showFavoriteCinema && activeProfile && adventProfile === activeProfile.id && (
+        <Suspense fallback={null}><AdventCalendar key={activeProfile.id + ':' + holidayDate.getFullYear()} date={holidayDate}
+          profile={activeProfile} dark={theme === 'dark'} snow={holidayOn} userId={session?.user?.id} spaces={mySpaces}
+          onToggleSnow={toggleHoliday} onClose={() => setAdventProfile(null)} onToast={setToastMessage}
+          actions={{
+            review: (movie, how, saved) => {
+              adventEdit.current = { profileId: activeProfile.id, movieId: movie.id, saved };
+              setAdventProfile(activeProfile.id);
+              openReviewOnly(movie, how);
+            },
+            firstFilm: () => { setAdventProfile(activeProfile.id); openAddModal('watched', 'movie'); },
+            edit: (movie, saved) => {
+              adventEdit.current = { profileId: activeProfile.id, movieId: movie.id, saved };
+              setAdventProfile(activeProfile.id); setSeasonDraft(null); setTmdbIdToLoad(null);
+              setAddReviewOnly(null); setAddFocusReview(false); setEditingMovie(movie);
+              setAddModalSeq(n => n + 1); setIsModalOpen(true);
+            },
+            update: (id, change) => {
+              const current = profilesRef.current.find(p => p.id === activeProfile.id)?.movies.find(m => m.id === id);
+              if (!current) return;
+              const next = change(current);
+              const apply = (p: UserProfile) => p.id === activeProfile.id ? { ...p, movies: p.movies.map(m => m.id === id ? next : m) } : p;
+              profilesRef.current = profilesRef.current.map(apply);
+              setProfiles(prev => prev.map(apply));
+              if (session?.user?.id) void syncMovieToSupabase(session.user.id, next);
+            },
+            platforms: streamingPlatforms => handleUpdateHabits({ streamingPlatforms }),
+            add: id => handleQuickWatchlist(id, 'movie'),
+            details: film => openFilm(film.tmdbId, 'movie', activeProfile.movies.find(m => m.id === film.id)),
+            invite: id => { void openWatchWith(id, 'movie'); },
+            cinemas: () => { setAdventProfile(activeProfile.id); setShowFavoriteCinema(true); },
+            programme: () => { setMediaMode('movie'); setViewMode('Calendar'); setCalendarPlanRequest(n => n + 1); },
+            ticket: openTicketImport,
+            space: (id, movieId) => { void openSpaceFromNotification(id, movieId, false); },
+          }} /></Suspense>
       )}
 
       {holidayIntro !== 'none' && (

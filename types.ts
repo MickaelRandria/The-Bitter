@@ -177,6 +177,9 @@ export type CinemaViewingPaymentType = 'subscription' | 'paid' | 'invitation' | 
  */
 export interface ViewingContext {
   locationType: ViewingLocationType;
+  /** Précisions facultatives sur la séance, conservées avec le visionnage. */
+  platformId?: string;
+  companions?: string;
   cinemaProvider?: CinemaSubscriptionProvider | 'other';
   cinemaName?: string;
   paymentType?: CinemaViewingPaymentType;

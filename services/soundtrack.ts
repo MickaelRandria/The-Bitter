@@ -110,9 +110,9 @@ async function load(tmdbId: number, localTitle?: string): Promise<SoundtrackAlbu
 }
 
 /** Les albums du film, la musique composée d'abord. Vide quand rien ne correspond. */
-export function getSoundtrack(tmdbId: number, localTitle?: string): Promise<SoundtrackAlbum[]> {
+export function getSoundtrack(tmdbId: number, localTitle?: string, refresh = false): Promise<SoundtrackAlbum[]> {
   const known = cache.get(tmdbId);
-  if (known && Date.now() - known.at < FRESH_MS) return known.pending;
+  if (!refresh && known && Date.now() - known.at < FRESH_MS) return known.pending;
   const pending = load(tmdbId, localTitle).catch((error) => {
     // Un échec réseau ne doit pas condamner le film pour toute la session.
     cache.delete(tmdbId);

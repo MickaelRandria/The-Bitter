@@ -82,7 +82,7 @@ const HolidayIntro: React.FC<{ onLanded: () => void; onClosed: () => void }> = (
       />
       <div className="hol-intro-text" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 56px)' }}>
         <small>{t('holiday.introKicker')}</small>
-        <p id="holiday-intro-text">{t('holiday.introText')}</p>
+        <p id="holiday-intro-text">{t(new Date().getMonth() === 11 ? 'advent.intro' : 'holiday.introText')}</p>
         <button type="button" onClick={go}>
           {t('holiday.introGo')}
         </button>

@@ -156,7 +156,7 @@ export type PartialCriteria = Partial<Record<CriterionKey, number>>;
  * critères sont identiques et sans grille ne nous apprend rien : on l'écarte
  * plutôt que de conclure que tout le monde est d'accord sur tout.
  */
-export const partialCriteriaOf = (r: VerdictRating): PartialCriteria | null => {
+export const partialCriteriaOf = (r: Pick<VerdictRating, 'adaptive_rating' | 'story' | 'visuals' | 'acting' | 'sound'>): PartialCriteria | null => {
   const list = r.adaptive_rating?.criteria;
   if (Array.isArray(list) && list.length) {
     const out: PartialCriteria = {};

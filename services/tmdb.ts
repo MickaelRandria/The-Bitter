@@ -282,6 +282,41 @@ export const getSeriesDetails = async (tmdbId: number): Promise<TmdbSeriesDetail
   }
 };
 
+/**
+ * Des films de Noël (mot-clé TMDB « christmas »), les plus populaires, disponibles
+ * en France sur les plateformes données (identifiants TMDB séparés par « | »).
+ * Sans plateforme, les classiques les plus vus. Sert aux cases « Noël » de l'avent.
+ */
+export const getChristmasMovies = async (providers: string): Promise<{ id: number; title: string; year?: number; poster?: string }[]> => {
+  const key = `xmas:${providers || 'all'}`;
+  const cached = getCachedData<{ id: number; title: string; year?: number; poster?: string }[]>(key);
+  if (cached) return cached;
+  try {
+    const res = await fetch(
+      `${TMDB_BASE_URL}/discover/movie?api_key=${TMDB_API_KEY}&language=fr-FR&with_keywords=207317` +
+        `&sort_by=popularity.desc&vote_count.gte=150&page=1` +
+        (providers ? `&watch_region=FR&with_watch_monetization_types=flatrate&with_watch_providers=${encodeURIComponent(providers)}` : ''),
+      { signal: AbortSignal.timeout(6000) }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list = (data.results || [])
+      .filter((m: any) => m.poster_path)
+      .slice(0, 12)
+      .map((m: any) => ({
+        id: m.id,
+        title: m.title,
+        year: m.release_date ? Number(String(m.release_date).slice(0, 4)) : undefined,
+        poster: `${TMDB_IMAGE_URL}${m.poster_path}`,
+      }));
+    setCachedData(key, list);
+    return list;
+  } catch (error) {
+    if (import.meta.env.DEV) console.error('Error fetching Christmas movies:', error);
+    return [];
+  }
+};
+
 export const getRecommendationsByGenres = async (
   genreNames: string[],
   existingTmdbIds: Set<number>

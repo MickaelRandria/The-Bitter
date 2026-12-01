@@ -1,51 +1,46 @@
-import React, { useMemo, useRef, useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { goldTreeSvg } from './goldTree';
 import { prefersReducedMotion, takeHolidayDraw } from '../../utils/holiday';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-/**
- * Le sapin doré au milieu de l'en-tête de l'accueil. Le toucher éteint ou rallume
- * la neige ; éteint, il pâlit jusqu'à rester à peine visible, pour qu'on sache
- * toujours où rappuyer.
- *
- * `hidden` : pendant l'intro, c'est le grand sapin de l'intro qui vient se poser ici.
- */
-const HolidayTree: React.FC<{
-  on: boolean;
-  hidden: boolean;
-  dark: boolean;
-  onToggle: () => void;
-}> = ({ on, hidden, dark, onToggle }) => {
+interface Props {
+  on: boolean; hidden: boolean; dark: boolean; pending: boolean;
+  onToggle: () => void; onCalendar?: () => void;
+}
+
+export default function HolidayTree({ on, hidden, dark, pending, onToggle, onCalendar }: Props) {
   const { t } = useLanguage();
   const svg = useMemo(() => goldTreeSvg(dark ? 'bright' : 'deep', 'h'), [dark]);
-  // Dessiné une fois par session à la première arrivée sur l'accueil ; ensuite déjà là.
   const [draw] = useState(() => !hidden && !prefersReducedMotion() && takeHolidayDraw());
   const [stage, setStage] = useState<'idle' | 'play' | 'done'>(draw ? 'idle' : 'done');
-  const raf = useRef(0);
+  const held = useRef(false);
+  const timer = useRef(0);
+  const cancel = () => window.clearTimeout(timer.current);
 
   useEffect(() => {
     if (stage !== 'idle') return;
-    raf.current = requestAnimationFrame(() => {
-      raf.current = requestAnimationFrame(() => setStage('play'));
-    });
-    return () => cancelAnimationFrame(raf.current);
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setStage('play')); });
+    return () => cancelAnimationFrame(frame);
   }, [stage]);
+  useEffect(() => cancel, []);
 
-  return (
-    <button
-      id="holiday-tree"
-      type="button"
-      onClick={onToggle}
-      aria-pressed={on}
-      aria-label={on ? t('holiday.turnOff') : t('holiday.turnOn')}
-      className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[38px] w-[31px] max-[340px]:hidden transition-opacity duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bitter-lime rounded-md ${
-        hidden ? 'opacity-0 pointer-events-none' : on ? 'opacity-100' : 'opacity-[0.16]'
-      } ${stage === 'play' ? 'hol-play' : stage === 'done' ? 'hol-done' : ''}`}
-      style={{ WebkitTapHighlightColor: 'transparent' }}
-    >
-      <span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
-    </button>
-  );
-};
-
-export default HolidayTree;
+  return <button id="holiday-tree" type="button" disabled={hidden}
+    aria-label={onCalendar ? t(pending ? 'advent.openPending' : 'advent.open') : t(on ? 'holiday.turnOff' : 'holiday.turnOn')}
+    aria-haspopup={onCalendar ? 'dialog' : undefined} aria-pressed={onCalendar ? undefined : on}
+    onPointerDown={e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      cancel(); held.current = false;
+      if (onCalendar) timer.current = window.setTimeout(() => { held.current = true; onToggle(); }, 520);
+    }}
+    onPointerCancel={cancel} onPointerLeave={cancel} onPointerUp={cancel}
+    onContextMenu={e => { if (onCalendar) e.preventDefault(); }}
+    onClick={e => {
+      if (!held.current || e.detail === 0) (onCalendar ?? onToggle)();
+      held.current = false;
+    }}
+    className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-11 w-11 rounded-md focus-visible:ring-2 focus-visible:ring-bitter-lime ${hidden ? 'opacity-0 pointer-events-none' : ''} ${stage === 'play' ? 'hol-play' : stage === 'done' ? 'hol-done' : ''}`}
+    style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}>
+    <span className={`mx-auto block h-[38px] w-[31px] [&>svg]:h-full [&>svg]:w-full ${!on && !onCalendar ? 'opacity-30' : ''}`} dangerouslySetInnerHTML={{ __html: svg }} />
+    {pending && <span aria-hidden="true" className="absolute right-0.5 top-1.5 h-2 w-2 rounded-full bg-bitter-lime ring-1 ring-forest" />}
+  </button>;
+}
