@@ -18,6 +18,8 @@ interface Props {
   /** Le talon orange : qui manque, la relance, « toujours d'actualité ? ». */
   onOpenWaiting: (space: SharedSpace) => void;
   onCreate: () => void;
+  /** Dans une feuille qui porte déjà le titre : ni en-tête ni pastilles, les billets seuls. */
+  bare?: boolean;
 }
 
 
@@ -41,14 +43,14 @@ const dotOf = (state: ReturnType<typeof stubStateOf>) =>
  * Réduits, les billets deviennent une ligne de pastilles (affiche ronde, nom, ce
  * qui attend) qui ouvrent l'espace.
  */
-const SpaceTickets: React.FC<Props> = ({ spaces, overview, currentUserId, onOpen, onOpenWaiting, onCreate }) => {
+const SpaceTickets: React.FC<Props> = ({ spaces, overview, currentUserId, onOpen, onOpenWaiting, onCreate, bare = false }) => {
   const { t } = useLanguage();
   const pendingOf = (space: SharedSpace) => overview.get(space.id)?.pending ?? 0;
   const sorted = [...spaces].sort((a, b) => pendingOf(b) - pendingOf(a));
   const totalPending = spaces.reduce((sum, space) => sum + pendingOf(space), 0);
   const [page, setPage] = useState(0);
   const pages = sorted.length + 1;
-  const [collapsed, setCollapsed] = useState(() => {
+  const [storedCollapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem(COLLAPSED_KEY) === '1';
     } catch {
@@ -56,6 +58,7 @@ const SpaceTickets: React.FC<Props> = ({ spaces, overview, currentUserId, onOpen
     }
   });
 
+  const collapsed = !bare && storedCollapsed;
   const toggle = () => {
     haptics.soft();
     const next = !collapsed;
@@ -74,6 +77,7 @@ const SpaceTickets: React.FC<Props> = ({ spaces, overview, currentUserId, onOpen
 
   return (
     <section aria-label={t('spaces.bubblesTitle')} className="-mx-6">
+      {!bare && (
       <div className="flex items-center gap-2 px-6">
         <h2 className="mr-auto text-[17px] font-black tracking-[-0.04em] text-charcoal dark:text-white">
           {t('spaces.bubblesTitle')} <span className="font-extrabold text-stone-400">{spaces.length}</span>
@@ -96,6 +100,7 @@ const SpaceTickets: React.FC<Props> = ({ spaces, overview, currentUserId, onOpen
           <ChevronDown size={14} strokeWidth={2.8} className={`transition-transform ${collapsed ? '' : 'rotate-180'}`} />
         </button>
       </div>
+      )}
 
       {collapsed ? (
         <div

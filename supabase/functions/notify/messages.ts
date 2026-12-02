@@ -33,7 +33,8 @@ export type SocialKind =
   | 'verdict_debate'
   | 'running_late'
   | 'space_ping'
-  | 'booking_check';
+  | 'booking_check'
+  | 'wrapped';
 
 /** Un créneau tel que le serveur le range dans `notifications.payload`. */
 export interface PlanSlot {
@@ -347,6 +348,12 @@ export const socialMessage = (input: SocialMessageInput): SocialMessage => {
         body: `${[when, where].filter(Boolean).join(' · ') || 'Ta séance'}. Confirme en un geste, ou libère la séance.`,
       };
     }
+    // Annonce du Wrapped de fin d'année, envoyée une fois à chaque compte qui a la cloche.
+    case 'wrapped':
+      return {
+        title: 'Spotify a sorti son Wrapped.',
+        body: 'On n’allait pas te laisser sans le tien : ton année ciné t’attend.',
+      };
     default:
       return { title: 'The Bitter', body: title };
   }

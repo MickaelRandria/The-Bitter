@@ -48,6 +48,8 @@ import { haptics } from '../utils/haptics';
 import { dominantGenre } from '../utils/movieStats';
 import HowItWorksModal from './HowItWorksModal';
 import { RELEASE_HISTORY } from '../constants/changelog';
+import { WrappedReplayRow, openWrapped } from './wrapped/WrappedEntry';
+import { wrappedEligible } from './wrapped/wrappedData';
 import {
   NotificationPrefs,
   getNotificationPrefs,
@@ -454,6 +456,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 </span>
               </div>
             </button>
+          )}
+
+          {/* Le Wrapped de l'année : on le revoit ici, même après l'avoir passé. */}
+          {wrappedEligible(profile.movies) && (
+            <WrappedReplayRow
+              onOpen={() => {
+                onClose();
+                window.setTimeout(openWrapped, 250);
+              }}
+            />
           )}
 
           {/* SECTION 3: STATS GRID */}

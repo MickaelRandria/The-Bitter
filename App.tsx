@@ -34,6 +34,7 @@ import {
   Shuffle,
   Trash2,
   Filter,
+  ChevronDown,
 } from 'lucide-react';
 import React, { useState, useEffect, useMemo, lazy, Suspense, memo, useRef, useCallback } from 'react';
 import { flushSync } from 'react-dom';
@@ -181,7 +182,10 @@ import {
 } from './services/spaceSync';
 import SpaceVerdictPrompt from './components/SpaceVerdictPrompt';
 import SpaceTickets from './components/SpaceTickets';
-import FilmWall, { FilmViewSwitch } from './components/FilmWall';
+import FilmWall, { FilmViewSwitch, FILTERS as WALL_FILTERS, FILTER_KEYS as WALL_FILTER_KEYS, readWallFilter, saveWallFilter } from './components/FilmWall';
+import type { WallFilter } from './utils/filmWall';
+import SpacesStack from './components/SpacesStack';
+import { WrappedHomeCard, requestWrappedFromLink, useWrapped } from './components/wrapped/WrappedEntry';
 import AgendaSyncSheet from './components/AgendaSyncSheet';
 import SeancePrompt from './components/SeancePrompt';
 import type { SeanceChoice } from './components/SeanceCard';
@@ -566,6 +570,13 @@ const App: React.FC = () => {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [feedPage, setFeedPage] = useState(1);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  /** La loupe de l'accueil : fermée, elle n'occupe qu'un bouton dans la ligne de commandes. */
+  const [searchOpen, setSearchOpen] = useState(false);
+  /** Le tri du mur, choisi dans le menu « Récents ▾ ». */
+  const [wallFilter, setWallFilter] = useState<WallFilter>(readWallFilter);
+  const [showWallSort, setShowWallSort] = useState(false);
+  /** Les billets des espaces, ouverts depuis les avatars empilés à côté du titre. */
+  const [showSpacesSheet, setShowSpacesSheet] = useState(false);
 
   /**
    * La « stance » : l'application est-elle en mode Films ou en mode Séries ?
@@ -1811,7 +1822,10 @@ const App: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        if (viewMode === 'Feed') searchInputRef.current?.focus();
+        if (viewMode === 'Feed') {
+          setSearchOpen(true);
+          setTimeout(() => searchInputRef.current?.focus(), 0);
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -1984,6 +1998,11 @@ const App: React.FC = () => {
       setViewMode('Calendar');
       if (/^[0-9a-f-]{36}$/i.test(screeningLink)) setRouteScreeningId(screeningLink);
     }
+    // Notification du Wrapped : il se lance dès que les films sont chargés.
+    if (url.searchParams.has('wrapped')) {
+      setViewMode('Feed');
+      requestWrappedFromLink();
+    }
     // Lien d'une relance de vote : la carte du film s'ouvre en tête de l'accueil.
     const vote = url.searchParams.get('vote');
     if (vote && /^[0-9a-f-]{36}$/i.test(vote)) {
@@ -2017,7 +2036,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const incoming = ['invite', 'notif', 'screening', 'join', 'vote', 'spotify', 'space', 'movie', 'story'].filter((key) => params.has(key));
+    const incoming = ['invite', 'notif', 'screening', 'join', 'vote', 'spotify', 'space', 'movie', 'story', 'wrapped'].filter((key) => params.has(key));
     const hadInvite = params.has('invite');
     if (incoming.length) {
       // L'adresse est arrivée : la destination gardée par le service worker ne sert plus.
@@ -2999,6 +3018,18 @@ const App: React.FC = () => {
   /** Mes places à venir, film par film : la même source pour toute l'app. */
   const myPlaces = useMyPlaces(session?.user?.id);
   const upcomingScreenings = useUpcomingScreenings(session?.user?.id);
+
+  /** Le Wrapped 2026 : lien de la notification, lancement unique, carte de l'accueil. */
+  const wrapped = useWrapped({
+    movies: allMovies,
+    userId: session?.user?.id,
+    firstName: activeProfile?.firstName,
+    ready: viewMode === 'Feed' && !!activeProfile,
+    onToast: setToastMessage,
+  });
+  const wrappedCard = wrapped.card;
+  const openWrapped = (_from: 'home') => wrapped.open();
+  const dismissWrappedCard = wrapped.dismissCard;
 
   /**
    * « Alors, tu as tes places ? » : au retour d'UGC, depuis la carte « à
@@ -4366,6 +4397,8 @@ const App: React.FC = () => {
               est (fil, découverte, statistiques), celle-ci dit CE QUE l'on
               regarde. Deux questions différentes, deux commandes séparées.
               Absente des espaces partagés, qui ont leur propre contenu. */}
+          {/* Sur l'accueil, c'est le titre « Films · Séries » qui fait la bascule. */}
+          {viewMode !== 'Feed' && (
           <div className="max-w-2xl mx-auto w-full pb-3">
             <div
               role="tablist"
@@ -4405,6 +4438,7 @@ const App: React.FC = () => {
               ))}
             </div>
           </div>
+          )}
         </header>
       )}
 
@@ -4673,8 +4707,46 @@ const App: React.FC = () => {
               ) : (
                 <div className="space-y-4">
                   <div className="space-y-3">
-                    <h1 className="text-[28px] font-black tracking-tight text-charcoal dark:text-white">{t(mediaMode === 'tv' ? 'tv.mySeries' : 'nav.feed')} <span className="text-lg font-medium text-stone-400">· {uniqueMovies.length}</span></h1>
-                    {renderHomeSpaces()}
+                    {/* Le titre fait la bascule Films ⇄ Séries : le mot blanc est ouvert,
+                        toucher le mot gris bascule. Les espaces se rangent à sa droite. */}
+                    <div className="flex items-center gap-3">
+                      <div role="tablist" data-tour="media-switch" aria-label={t('nav.modeMovies') + ' / ' + t('nav.modeSeries')} className="flex min-w-0 items-baseline gap-3">
+                        {(['movie', 'tv'] as const).map((mode) => (
+                          <button
+                            key={mode}
+                            type="button"
+                            role="tab"
+                            aria-selected={mediaMode === mode}
+                            onClick={() => {
+                              if (mediaMode === mode) return;
+                              haptics.soft();
+                              setMediaMode(mode);
+                            }}
+                            className={`shrink-0 text-[30px] font-black leading-none tracking-[-0.05em] transition-colors ${
+                              mediaMode === mode ? 'text-charcoal dark:text-white' : 'text-stone-300 dark:text-stone-600'
+                            }`}
+                          >
+                            {t(mode === 'movie' ? 'home.titleMovies' : 'home.titleSeries')}
+                            {mediaMode === mode && (
+                              <span className="ml-1.5 text-[17px] font-semibold tracking-normal text-stone-400">{uniqueMovies.length}</span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                      {session?.user?.email && mySpaces.length > 0 && (
+                        <SpacesStack
+                          spaces={mySpaces}
+                          overview={spaceOverview}
+                          onOpen={() => setShowSpacesSheet(true)}
+                        />
+                      )}
+                    </div>
+                    {mediaMode === 'movie' && wrappedCard && (
+                      <WrappedHomeCard
+                        onOpen={() => openWrapped('home')}
+                        onLater={dismissWrappedCard}
+                      />
+                    )}
                   </div>
                   {mediaMode === 'tv' && (
                     <Suspense fallback={null}>
@@ -4797,41 +4869,110 @@ const App: React.FC = () => {
                       </div>
                     </div>
                   )}
-                  <div className="flex items-center justify-center gap-2 w-full mb-2">
-                    <div data-tour="series-tabs" className="relative bg-stone-100 dark:bg-[#161616] p-1 rounded-full flex w-full max-w-[280px] shadow-inner border border-stone-200/50 dark:border-white/5 transition-colors">
-                      <div
-                        className="absolute top-1 bottom-1 w-[calc(50%-4px)] bg-white dark:bg-[#2a2a2a] rounded-full shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                        style={{
-                          transform: feedTab === 'history' ? 'translateX(0)' : 'translateX(100%)',
-                        }}
-                      />
+                  {/* Une seule ligne de commandes : Vus / À voir en onglets, le tri du mur,
+                      la loupe (qui s'ouvre au toucher) et les filtres. */}
+                  {searchOpen ? (
+                    <div className="flex h-11 items-center gap-2 animate-[fadeIn_0.2s_ease-out]">
+                      <div className="relative flex-1">
+                        <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+                        <input
+                          ref={searchInputRef}
+                          type="search"
+                          autoFocus
+                          placeholder={t(mediaMode === 'tv' ? 'tv.search' : 'feed.search')}
+                          className="h-11 w-full rounded-full border border-transparent bg-stone-100 pl-10 pr-4 text-[14px] font-medium text-charcoal outline-none transition-all focus:border-stone-200 dark:bg-[#1a1a1a] dark:text-white dark:focus:border-white/10"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                      </div>
                       <button
+                        type="button"
                         onClick={() => {
                           haptics.soft();
-                          setFeedTab('history');
-                          setHistoryGenreFilter('all');
-                          setSelectedMood(null);
-                          setActiveVibeSort(null);
+                          setSearchQuery('');
+                          setSearchOpen(false);
                         }}
-                        className={`relative z-10 flex-1 py-3 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors duration-300 ${feedTab === 'history' ? 'text-charcoal dark:text-white' : 'text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-400'}`}
+                        className="h-11 shrink-0 px-2 text-[13px] font-bold text-stone-500 dark:text-stone-400"
                       >
-                        {t(mediaMode === 'tv' ? 'tv.followedTab' : 'feed.watched')} {feedStats ? `(${feedStats.watchedCount})` : ''}
-                      </button>
-                      <button
-                        onClick={() => {
-                          haptics.soft();
-                          setFeedTab('queue');
-                          setWatchlistGenreFilter('all');
-                        }}
-                        className={`relative z-10 flex-1 py-3 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors duration-300 ${feedTab === 'queue' ? 'text-charcoal dark:text-white' : 'text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-400'}`}
-                      >
-                        {t('feed.toWatch')} {feedStats ? `(${feedStats.queueCount})` : ''}
+                        {t('common.cancel')}
                       </button>
                     </div>
-                    {mediaMode === 'movie' && feedTab === 'history' && (
-                      <FilmViewSwitch view={historyView} onChange={changeHistoryView} />
-                    )}
-                  </div>
+                  ) : (
+                    <div className="flex h-11 items-center gap-1.5">
+                      <div role="tablist" data-tour="series-tabs" className="mr-auto flex min-w-0 items-center gap-4">
+                        {(['history', 'queue'] as const).map((tab) => (
+                          <button
+                            key={tab}
+                            type="button"
+                            role="tab"
+                            aria-selected={feedTab === tab}
+                            onClick={() => {
+                              if (feedTab === tab) return;
+                              haptics.soft();
+                              setFeedTab(tab);
+                              if (tab === 'history') {
+                                setHistoryGenreFilter('all');
+                                setSelectedMood(null);
+                                setActiveVibeSort(null);
+                              } else {
+                                setWatchlistGenreFilter('all');
+                              }
+                            }}
+                            className={`flex h-11 shrink-0 items-center gap-1 border-b-2 text-[15px] font-bold tracking-[-0.01em] transition-colors ${
+                              feedTab === tab
+                                ? 'border-charcoal text-charcoal dark:border-white dark:text-white'
+                                : 'border-transparent text-stone-400 dark:text-stone-500'
+                            }`}
+                          >
+                            {tab === 'history' ? t(mediaMode === 'tv' ? 'tv.followedTab' : 'home.tabWatched') : t('feed.toWatch')}
+                            {feedStats && (
+                              <span className="text-[13px] font-medium text-stone-400 dark:text-stone-500">
+                                {tab === 'history' ? feedStats.watchedCount : feedStats.queueCount}
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                      {mediaMode === 'movie' && feedTab === 'history' && historyView === 'wall' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            haptics.soft();
+                            setShowWallSort(true);
+                          }}
+                          aria-label={t('home.sortLabel')}
+                          className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-stone-200 bg-white pl-3 pr-2 text-[12px] font-bold text-charcoal dark:border-white/10 dark:bg-[#1a1a1a] dark:text-white"
+                        >
+                          {t(WALL_FILTER_KEYS[wallFilter])}
+                          <ChevronDown size={14} strokeWidth={2.6} className="text-stone-400" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          haptics.soft();
+                          setSearchOpen(true);
+                        }}
+                        aria-label={t('home.searchLabel')}
+                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border ${searchQuery ? 'border-forest bg-forest text-white dark:border-bitter-lime dark:bg-bitter-lime dark:text-charcoal' : 'border-stone-200 bg-white text-stone-500 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-stone-300'}`}
+                      >
+                        <Search size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          haptics.soft();
+                          setShowAdvancedFilters((open) => !open);
+                        }}
+                        aria-expanded={showAdvancedFilters}
+                        aria-label={t('feed.filters')}
+                        className={`flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full border px-2.5 text-[11px] font-black transition-colors ${showAdvancedFilters || activeCollectionFilterCount > 0 ? 'border-forest bg-forest text-white dark:border-bitter-lime dark:bg-bitter-lime dark:text-charcoal' : 'border-stone-200 bg-white text-stone-500 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-stone-300'}`}
+                      >
+                        <SlidersHorizontal size={15} />
+                        {activeCollectionFilterCount > 0 && <span>{activeCollectionFilterCount}</span>}
+                      </button>
+                    </div>
+                  )}
                   </div>
                   {feedTab === 'queue' &&
                     activeProfile &&
@@ -4895,45 +5036,7 @@ const App: React.FC = () => {
                       ))}
                     </div>
                   )}
-                  <div className="space-y-4 border-b border-sand dark:border-white/5 pb-6">
-                    <div className="flex items-center gap-2">
-                      <div className="relative flex-1">
-                        <Search
-                          size={14}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"
-                        />
-                        <input
-                          ref={searchInputRef}
-                          type="search"
-                          placeholder={t(mediaMode === 'tv' ? 'tv.search' : 'feed.search')}
-                          className="w-full bg-stone-100 dark:bg-[#1a1a1a] border border-transparent focus:border-stone-200 dark:focus:border-white/10 py-3 pl-9 pr-8 rounded-full font-medium text-xs outline-none transition-all text-charcoal dark:text-white"
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        {searchQuery && (
-                          <button
-                            type="button"
-                            onClick={() => setSearchQuery('')}
-                            aria-label={t('feed.clearFilter')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-charcoal dark:hover:text-white"
-                          >
-                            <X size={14} />
-                          </button>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          haptics.soft();
-                          setShowAdvancedFilters((open) => !open);
-                        }}
-                        aria-expanded={showAdvancedFilters}
-                        className={`grid h-10 min-w-10 place-items-center rounded-full border px-3 text-[10px] font-black uppercase tracking-widest transition-colors ${showAdvancedFilters || activeCollectionFilterCount > 0 ? 'border-forest bg-forest text-white dark:border-bitter-lime dark:bg-bitter-lime dark:text-charcoal' : 'border-stone-200 bg-white text-stone-500 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-stone-400'}`}
-                      >
-                        <span className="flex items-center gap-1.5"><SlidersHorizontal size={14} /> <span className="hidden sm:inline">{t('feed.filters')}</span>{activeCollectionFilterCount > 0 && <span>· {activeCollectionFilterCount}</span>}</span>
-                      </button>
-                    </div>
-
+                  <div className="space-y-4 empty:hidden">
                     {/* ── FILTRES AVANCÉS ── */}
                     <div className="hidden">
                       <button
@@ -4978,6 +5081,13 @@ const App: React.FC = () => {
 
                     {showAdvancedFilters && (
                       <div className="bg-white dark:bg-[#1a1a1a] border border-sand dark:border-white/5 rounded-2xl p-4 space-y-5 animate-[fadeIn_0.2s_ease-out]">
+                        {/* Cartes ou mur : un réglage qu'on fait une fois, rangé avec les filtres. */}
+                        {mediaMode === 'movie' && feedTab === 'history' && (
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-[10px] font-black uppercase tracking-widest text-stone-400">{t('feed.viewLabel')}</span>
+                            <FilmViewSwitch view={historyView} onChange={changeHistoryView} />
+                          </div>
+                        )}
                         <div className="grid grid-cols-2 gap-3">
                           <label className="space-y-2">
                             <span className="block text-[10px] font-black uppercase tracking-widest text-stone-400">
@@ -5123,6 +5233,7 @@ const App: React.FC = () => {
                     <FilmWall
                       movies={filteredAndSortedMovies}
                       profileId={activeProfile.id}
+                      filter={wallFilter}
                       onOpen={(m) => setWallMovieId(m.id)}
                     />
                   ) : (
@@ -5207,6 +5318,58 @@ const App: React.FC = () => {
         />
       )}
       {showPageActions && <PageActionsSheet title={paletteLabel} subtitle={paletteSubtitle} actions={paletteActions} onAction={handlePageAction} onClose={() => setShowPageActions(false)} onAllAdd={() => { setShowPageActions(false); setGlobalAddRequest(n => n + 1); }} series={mediaMode === 'tv'} />}
+      {wrapped.viewer}
+      {showWallSort && (
+        <ActionSheet title={t('home.sortTitle')} onClose={() => setShowWallSort(false)}>
+          <div className="space-y-2">
+            {WALL_FILTERS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => {
+                  haptics.soft();
+                  setWallFilter(f);
+                  saveWallFilter(f);
+                  setShowWallSort(false);
+                }}
+                aria-pressed={wallFilter === f}
+                className={`flex h-12 w-full items-center justify-between rounded-2xl px-4 text-[15px] font-bold ${
+                  wallFilter === f
+                    ? 'bg-charcoal text-white dark:bg-white dark:text-charcoal'
+                    : 'bg-white text-charcoal dark:bg-[#1a1a1a] dark:text-white'
+                }`}
+              >
+                {t(WALL_FILTER_KEYS[f])}
+                {wallFilter === f && <Check size={16} strokeWidth={3} />}
+              </button>
+            ))}
+          </div>
+        </ActionSheet>
+      )}
+      {showSpacesSheet && session?.user?.id && (
+        <ActionSheet title={t('spaces.bubblesTitle')} onClose={() => setShowSpacesSheet(false)}>
+          <SpaceTickets
+            bare
+            spaces={mySpaces}
+            overview={spaceOverview}
+            currentUserId={session.user.id}
+            onOpen={(space) => {
+              setShowSpacesSheet(false);
+              setActiveSharedSpace(space);
+              setViewMode('SharedSpace');
+              haptics.medium();
+            }}
+            onOpenWaiting={(space) => {
+              setShowSpacesSheet(false);
+              setWaitingSpace(space);
+            }}
+            onCreate={() => {
+              setShowSpacesSheet(false);
+              setShowSharedSpaces(true);
+            }}
+          />
+        </ActionSheet>
+      )}
       {showTonightControls && <ActionSheet title={t('pageActions.tonight')} onClose={() => setShowTonightControls(false)}><div className="space-y-4 rounded-[1.7rem] border border-stone-200/70 bg-white p-4 animate-[fadeIn_0.25s_ease-out] dark:border-white/10 dark:bg-[#161616]">
                             {isPickAnimating && <Loader2 size={20} className="animate-spin" />}
                             <MoodPicker

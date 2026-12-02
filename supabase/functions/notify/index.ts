@@ -140,7 +140,9 @@ Deno.serve(async (req) => {
     // « Tu as bien tes places ? » ouvre directement la question, pas la cloche.
     data: {
       url:
-        notification.kind === 'booking_check' && /^[0-9a-f-]{36}$/.test(String(notification.payload?.screening_id ?? ''))
+        notification.kind === 'wrapped'
+          ? '/?wrapped=2026'
+          : notification.kind === 'booking_check' && /^[0-9a-f-]{36}$/.test(String(notification.payload?.screening_id ?? ''))
           ? `/?booking=${notification.payload.screening_id}`
           : `/?notif=${notification.id}`,
     },
