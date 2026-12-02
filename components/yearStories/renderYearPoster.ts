@@ -45,6 +45,9 @@ export function ensurePosterFonts(): Promise<void> {
     const faces: [string, string, FontFaceDescriptors][] = [
       ['Anton', '/fonts/anton-latin.woff2', { weight: '400' }],
       ['Antonio', '/fonts/antonio-latin.woff2', { weight: '100 700' }],
+      // Archivo figée en deux graisses (Wrapped) : large 800 pour les titres, 112 % 700 pour les listes.
+      ['ArchivoWide', '/fonts/archivo-wide-800.woff2', { weight: '400' }],
+      ['ArchivoSemi', '/fonts/archivo-semi-700.woff2', { weight: '400' }],
     ];
     const work = Promise.all([
       ...faces.map(async ([family, url, descriptors]) => {

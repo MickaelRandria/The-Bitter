@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { Volume2, VolumeX, X } from 'lucide-react';
 import type { Movie } from '../../types';
 import { haptics } from '../../utils/haptics';
 import { resizeTmdbImage } from '../../utils/tmdbImage';
@@ -9,9 +9,21 @@ import { useBackdrops, backdropKey } from '../../services/backdrops';
 import { loadActorPhotos } from '../../services/actorPhotos';
 import { listPastScreenings } from '../../services/screenings';
 import { ensurePosterFonts } from '../yearStories/renderYearPoster';
-import { computeWrapped, fr1, WRAPPED_YEAR, yearFilms, type WrappedFilm } from './wrappedData';
+import {
+  computeWrapped,
+  fr1,
+  releaseCandidates,
+  releasedThisYear,
+  WRAPPED_RELEASES_MIN,
+  WRAPPED_YEAR,
+  yearFilms,
+  type WrappedFilm,
+  type WrappedScope,
+} from './wrappedData';
+import { frReleaseDates } from '../../services/frRelease';
 import WrappedTalk from './WrappedTalk';
-import { renderWrappedHeart, renderWrappedRecap } from './renderWrappedStory';
+import { recapFilms, renderWrappedHeart, renderWrappedRecap } from './renderWrappedStory';
+import { isMusicMuted, setMusicMuted, startMusic, stopMusic, switchMusic } from './wrappedAudio';
 
 /**
  * Le Wrapped 2026 : l'année de cinéma en stories, puis la conversation qui
@@ -29,7 +41,6 @@ const GREEN = '#102819';
 const INK = '#101710';
 const CREAM = '#F1EDE1';
 const GREEN2 = '#1B3825';
-const LIME = '#D9FF00';
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
 const CSS = `
@@ -112,13 +123,21 @@ interface Props {
 }
 
 export default function WrappedViewer({ movies, firstName, userId, onClose, onOptOut, onToast }: Props) {
-  const [screenings, setScreenings] = useState<{ count: number; tmdb: Set<number> } | null>(null);
+  const [screenings, setScreenings] = useState<{ count: number; tmdb: Set<number>; ids: (number | undefined)[] } | null>(null);
+  /** Toute l'année, ou seulement les sorties françaises de l'année (choisi à l'ouverture). */
+  const [scope, setScope] = useState<WrappedScope>('year');
+  const [fr, setFr] = useState<Map<number, string | null> | null>(null);
   const [index, setIndex] = useState(0);
   const [talk, setTalk] = useState(false);
   const [paused, setPaused] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [photos, setPhotos] = useState<Record<string, string | null>>({});
   const [scale, setScale] = useState(1);
+  const [muted, setMuted] = useState(isMusicMuted);
+  /** Couleur de l'écran de la conversation, pour que les bords de l'écran la suivent. */
+  const [talkBg, setTalkBg] = useState('#080e0a');
+
+  useEffect(() => () => stopMusic(), []);
 
   useEffect(() => {
     void ensurePosterFonts();
@@ -135,16 +154,50 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
       .then((list) => {
         if (!alive) return;
         const year = list.filter((s) => new Date(s.startsAt).getFullYear() === WRAPPED_YEAR && s.status !== 'cancelled');
-        setScreenings({ count: year.length, tmdb: new Set(year.map((s) => s.tmdbId).filter((id): id is number => !!id)) });
+        setScreenings({ count: year.length, tmdb: new Set(year.map((s) => s.tmdbId).filter((id): id is number => !!id)), ids: year.map((s) => s.tmdbId) });
       })
-      .catch(() => alive && setScreenings({ count: 0, tmdb: new Set() }));
+      .catch(() => alive && setScreenings({ count: 0, tmdb: new Set(), ids: [] }));
     return () => {
       alive = false;
     };
   }, [userId]);
 
-  const stats = useMemo(() => computeWrapped(movies, screenings?.count ?? null), [movies, screenings]);
-  const works = useMemo(() => yearFilms(movies).slice(0, 40).map((m) => ({ tmdbId: m.tmdbId, mediaType: 'movie' })), [movies]);
+  // Les dates de sortie en France : elles décident si le Wrapped des sorties est proposé.
+  useEffect(() => {
+    let alive = true;
+    frReleaseDates(releaseCandidates(movies))
+      .then((map) => alive && setFr(map))
+      .catch(() => alive && setFr(new Map()));
+    return () => {
+      alive = false;
+    };
+  }, [movies]);
+  const releases = useMemo(() => (fr ? yearFilms(movies).filter(releasedThisYear(fr)) : []), [movies, fr]);
+  const offerReleases = releases.length >= WRAPPED_RELEASES_MIN;
+  const R = scope === 'releases' && !!fr;
+
+  const stats = useMemo(() => {
+    if (!R) return computeWrapped(movies, screenings?.count ?? null);
+    const ids = new Set(releases.map((m) => m.tmdbId).filter(Boolean));
+    const count = screenings ? screenings.ids.filter((id) => id && ids.has(id)).length : null;
+    return computeWrapped(movies, count, releasedThisYear(fr!));
+  }, [movies, screenings, R, fr, releases]);
+  /** « vus en 2026 » ou « sortis en 2026 », selon le Wrapped choisi. */
+  const seenIn = R ? `sortis en ${WRAPPED_YEAR}` : `vus en ${WRAPPED_YEAR}`;
+  const topLabel = R ? `MON TOP 5 DES SORTIES ${WRAPPED_YEAR}` : `MON TOP 5 DE ${WRAPPED_YEAR}`;
+  // Les images des films affichés d'abord (film de l'année, top 5, réalisateur,
+  // acteur, genre), puis les mieux notés : ce sont eux que la conversation montre.
+  const works = useMemo(() => {
+    if (!stats) return [];
+    const featured = [stats.best, ...stats.top5, stats.director?.film, stats.actor?.film, stats.genre?.film];
+    const ids: number[] = [];
+    for (const f of [...featured, ...stats.films]) {
+      if (f?.tmdbId && !ids.includes(f.tmdbId)) ids.push(f.tmdbId);
+      if (ids.length >= 40) break;
+    }
+    return ids.map((tmdbId) => ({ tmdbId, mediaType: 'movie' as const }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stats?.films]);
   const backdropMap = useBackdrops(works);
   const backdropOf = (f?: WrappedFilm | null) => (f?.tmdbId ? backdropMap.get(backdropKey({ tmdbId: f.tmdbId, mediaType: 'movie' })) ?? null : null);
   const backdropsById = useMemo(() => {
@@ -165,12 +218,23 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
     if (names.length) loadActorPhotos(names, ids).then(setPhotos).catch(() => undefined);
   }, [stats?.director?.name, stats?.actor?.name]);
 
+  // Le récap B, préparé un écran à l'avance : à l'écran, c'est l'image qu'on partage.
+  const [recap, setRecap] = useState<{ key: string; url: string } | null>(null);
+  const recapKey = stats ? `${scope}|${stats.films.length}|${recapFilms(stats).map((f) => (backdropOf(f) ? 1 : 0)).join('')}` : '';
+  const makeRecap = async () => {
+    if (!stats) return null;
+    if (recap?.key === recapKey) return recap.url;
+    const url = await renderWrappedRecap(stats, firstName, recapFilms(stats).map((f) => backdropOf(f)), R ? `MES SORTIES ${WRAPPED_YEAR}` : undefined);
+    setRecap({ key: recapKey, url });
+    return url;
+  };
+
   const shareRecap = async () => {
     if (!stats || sharing) return;
     haptics.medium();
     setSharing(true);
     try {
-      const url = await renderWrappedRecap(stats, firstName, backdropOf(stats.best));
+      const url = (await makeRecap())!;
       const outcome = await shareImage(url, 'the-bitter-wrapped-2026.png', { title: 'Mon Wrapped 2026', text: 'Mon année de cinéma sur The Bitter' });
       if (outcome === 'downloaded') onToast?.('Image enregistrée');
     } catch {
@@ -184,7 +248,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
     haptics.medium();
     setSharing(true);
     try {
-      const url = await renderWrappedHeart(final, rest, line, backdropOf(final));
+      const url = await renderWrappedHeart(final, rest, backdropOf(final), rest.map((f) => backdropOf(f)), topLabel);
       const outcome = await shareImage(url, 'the-bitter-top-du-coeur-2026.png', { title: 'Mon top du cœur 2026', text: 'Mon film de l’année sur The Bitter' });
       if (outcome === 'downloaded') onToast?.('Image enregistrée');
     } catch {
@@ -221,9 +285,33 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
             {firstName ? `${firstName}, ton` : 'Ton'} année de cinéma est prête.
           </p>
           <div className="wr-in absolute bottom-[34px] left-[34px] right-[34px] space-y-2" style={{ animationDelay: '2.2s' }}>
-            <button type="button" data-tap="ignore" onClick={() => go(1)} className="h-[52px] w-full rounded-full text-[16px] font-semibold" style={{ background: CREAM, color: GREEN }}>
-              C’est parti
+            <button
+              type="button"
+              data-tap="ignore"
+              onClick={() => {
+                setScope('year');
+                startMusic();
+                go(1);
+              }}
+              className="h-[52px] w-full rounded-full text-[16px] font-semibold"
+              style={{ background: CREAM, color: GREEN }}
+            >
+              {offerReleases ? 'Toute mon année' : 'C’est parti'}
             </button>
+            {offerReleases && (
+              <button
+                type="button"
+                data-tap="ignore"
+                onClick={() => {
+                  setScope('releases');
+                  startMusic();
+                  go(1);
+                }}
+                className="h-[52px] w-full rounded-full border border-[#F1EDE1]/45 text-[16px] font-semibold"
+              >
+                Seulement les sorties {WRAPPED_YEAR} · {releases.length} films
+              </button>
+            )}
             <button type="button" data-tap="ignore" onClick={onOptOut} className="h-10 w-full text-[13px] font-medium text-[#F1EDE1]/65">
               Je ne veux pas le voir
             </button>
@@ -281,7 +369,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
               </p>
             )}
             <p className="absolute bottom-[34px] left-[32px] right-[32px] text-[11px] leading-[1.5] text-[#F1EDE1]/60">
-              Estimation d’après la durée des {stats.films.length} films vus en {WRAPPED_YEAR}.
+              Estimation d’après la durée des {stats.films.length} films {seenIn}.
             </p>
           </>
         ),
@@ -337,7 +425,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
           <p className="wr-in absolute left-[30px] top-[600px] text-[13px] tracking-[0.12em] text-[#F1EDE1]/80" style={{ animationDelay: '1.4s' }}>
             {fr1(best.note)} / 10 · TA MEILLEURE NOTE
           </p>
-          <span className="absolute bottom-[30px] right-[30px] text-[22px] font-extrabold" style={{ color: LIME }}>
+          <span className="absolute bottom-[30px] right-[30px] text-[22px] font-extrabold" style={{ color: CREAM }}>
             B.
           </span>
         </>
@@ -465,12 +553,13 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
             <p className="wr-in absolute left-[30px] top-[102px] text-[12px] tracking-[0.22em]" style={{ animationDelay: '0.1s' }}>
               TON GENRE DE PRÉDILECTION
             </p>
-            <div className="wr-in absolute left-0 right-0 top-[130px] h-[254px] overflow-hidden" style={{ background: CREAM, animationDelay: '0.3s' }}>
-              {backdropOf(stats.genre.film) && (
+            {/* Sans image du film, pas de bandeau crème vide : le titre reste seul sur le vert. */}
+            {backdropOf(stats.genre.film) && (
+              <div className="wr-in absolute left-0 right-0 top-[130px] h-[254px] overflow-hidden" style={{ background: CREAM, animationDelay: '0.3s' }}>
                 <img src={backdropOf(stats.genre.film)!} alt="" className="h-full w-full object-cover" style={{ filter: 'grayscale(1) contrast(1.1)', mixBlendMode: 'multiply' }} />
-              )}
-              <div className="absolute inset-0" style={{ background: GREEN, mixBlendMode: 'screen' }} />
-            </div>
+                <div className="absolute inset-0" style={{ background: GREEN, mixBlendMode: 'screen' }} />
+              </div>
+            )}
             <h1
               className="wr-up wr-anton absolute left-[-10px] right-[-10px] top-[338px] whitespace-nowrap text-center uppercase leading-[0.86]"
               style={{ fontSize: Math.min(118, Math.floor(700 / Math.max(4, stats.genre.name.length))), animationDelay: '0.6s' }}
@@ -483,7 +572,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
             <p className="absolute bottom-[34px] left-[30px] right-[70px] text-[11px] leading-[1.5] text-[#F1EDE1]/60">
               {stats.genre.count} films sur {stats.films.length}. Un film peut compter dans plusieurs genres.
             </p>
-            <span className="absolute bottom-[30px] right-[30px] text-[22px] font-extrabold" style={{ color: LIME }}>
+            <span className="absolute bottom-[30px] right-[30px] text-[22px] font-extrabold" style={{ color: CREAM }}>
               B.
             </span>
           </>
@@ -506,7 +595,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
             <span className="text-[190px] font-black leading-[0.8] tracking-[-0.045em]">{fr1(stats.avg)}</span>
             <span className="text-[30px]">/ 10</span>
           </div>
-          <p className="absolute bottom-[34px] left-[34px] right-[34px] text-[11px] text-[#F1EDE1]/60">Moyenne de tes {stats.films.length} films vus en {WRAPPED_YEAR}.</p>
+          <p className="absolute bottom-[34px] left-[34px] right-[34px] text-[11px] text-[#F1EDE1]/60">Moyenne de tes {stats.films.length} films {seenIn}.</p>
         </>
       ),
     });
@@ -537,13 +626,13 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
                     <span>{fr1(c.avg)}</span>
                   </div>
                   <div className="mt-1.5 h-[6px] overflow-hidden rounded-full bg-[#F1EDE1]/15">
-                    <div className="wr-bar h-full rounded-full" style={{ width: `${c.avg * 10}%`, background: c.key === top.key ? LIME : CREAM, animationDuration: '0.9s', animationDelay: `${1.3 + i * 0.18}s` }} />
+                    <div className="wr-bar h-full rounded-full" style={{ width: `${c.avg * 10}%`, background: c.key === top.key ? CREAM : 'rgba(241,237,225,0.45)', animationDuration: '0.9s', animationDelay: `${1.3 + i * 0.18}s` }} />
                   </div>
                 </div>
               ))}
             </div>
             <p className="absolute bottom-[34px] left-[30px] right-[30px] text-[11px] leading-[1.5] text-[#F1EDE1]/60">
-              Moyennes sur tes {stats.rated} films notés en {WRAPPED_YEAR}. Un critère « sans objet » n’est pas compté.
+              Moyennes sur tes {stats.rated} films {R ? seenIn : `notés en ${WRAPPED_YEAR}`}. Un critère « sans objet » n’est pas compté.
             </p>
           </>
         ),
@@ -581,45 +670,27 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
 
     list.push({
       id: 'recap',
-      bg: GREEN,
+      bg: CREAM,
+      dark: true,
       dur: 0,
       wait: true,
       node: (
         <>
-          {backdropOf(best) && <img src={backdropOf(best)!} alt="" className="wr-zoom absolute inset-x-0 top-0 h-[400px] w-full object-cover" />}
-          <span className="absolute inset-x-0 top-0 h-[400px]" style={{ background: `linear-gradient(180deg, rgba(16,40,25,0.55) 0%, rgba(16,40,25,0) 25%, rgba(16,40,25,0) 55%, ${GREEN} 100%)` }} />
-          <Head />
-          <div className="wr-up wr-anton absolute left-[24px] top-[268px] text-[150px] leading-[0.86]" style={{ animationDelay: '0.6s' }}>
-            {WRAPPED_YEAR}
-          </div>
-          <p className="wr-in absolute left-[30px] top-[408px] text-[12px] font-bold tracking-[0.14em]" style={{ animationDelay: '1.1s' }}>
-            MON ANNÉE DE CINÉMA{firstName ? ` · ${firstName.toUpperCase()}` : ''}
-          </p>
-          <div className="wr-in absolute left-[30px] right-[30px] top-[436px] grid grid-cols-3 gap-y-3" style={{ animationDelay: '1.4s' }}>
-            {[
-              [String(stats.films.length), 'FILMS VUS'],
-              [`${stats.hours} H`, 'DE FILMS'],
-              [stats.screenings ? String(stats.screenings) : fr1(stats.avg), stats.screenings ? 'SÉANCES' : 'NOTE MOYENNE'],
-              ...(stats.screenings ? [[fr1(stats.avg), 'NOTE MOYENNE']] : []),
-              ...(stats.genre ? [[stats.genre.name.toUpperCase(), 'GENRE N°1']] : []),
-              ...(stats.month ? [[MONTHS[stats.month.index].toUpperCase(), 'MOIS RECORD']] : []),
-            ]
-              .slice(0, 6)
-              .map(([v, l]) => (
-                <div key={l} className="min-w-0">
-                  <p className="wr-anton truncate text-[26px] leading-none">{v}</p>
-                  <p className="mt-1 text-[9px] tracking-[0.08em] text-[#F1EDE1]/70">{l}</p>
-                </div>
-              ))}
-          </div>
-          <p className="wr-in absolute left-[30px] right-[30px] top-[560px] text-[11px] leading-snug text-[#F1EDE1]/80" style={{ animationDelay: '1.8s' }}>
-            <b className="tracking-[0.1em]">TOP 5</b> · {stats.top5.map((f) => f.title).join(' · ')}
-          </p>
-          <div className="wr-in absolute bottom-[26px] left-[30px] right-[30px] flex gap-2" style={{ animationDelay: '2.2s' }}>
-            <button type="button" data-tap="ignore" onClick={shareRecap} className="h-12 flex-1 rounded-full text-[15px] font-semibold" style={{ background: CREAM, color: GREEN }}>
+          {/* Le récap B tel qu'il sera partagé, posé sur le même crème. */}
+          {recap?.key === recapKey ? (
+            <div className="wr-in absolute inset-x-0 top-[40px] flex justify-center">
+              <img src={recap.url} alt={`Mon année de cinéma : ${stats.films.length} films`} className="h-[590px] w-auto" />
+            </div>
+          ) : (
+            <div className="absolute inset-x-0 top-[300px] flex justify-center" style={{ color: GREEN }}>
+              <span className="text-[13px] opacity-60">Ton récap se prépare…</span>
+            </div>
+          )}
+          <div className="wr-in absolute bottom-[22px] left-[30px] right-[30px] flex gap-2" style={{ animationDelay: '0.4s' }}>
+            <button type="button" data-tap="ignore" onClick={shareRecap} className="h-12 flex-1 rounded-full text-[15px] font-semibold" style={{ background: GREEN, color: CREAM }}>
               {sharing ? 'Préparation…' : 'Partager'}
             </button>
-            <button type="button" data-tap="ignore" onClick={() => go(index + 1)} className="h-12 flex-1 rounded-full border border-[#F1EDE1]/40 text-[15px] font-semibold">
+            <button type="button" data-tap="ignore" onClick={() => go(index + 1)} className="h-12 flex-1 rounded-full border text-[15px] font-semibold" style={{ borderColor: 'rgba(16,40,25,0.35)', color: GREEN }}>
               Continuer
             </button>
           </div>
@@ -658,6 +729,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
               data-tap="ignore"
               onClick={() => {
                 haptics.medium();
+                switchMusic('soft');
                 setTalk(true);
               }}
               className="h-12 flex-1 rounded-full text-[15px] font-semibold"
@@ -674,7 +746,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
     });
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stats, backdropMap, photos, sharing, index, firstName, screenings]);
+  }, [stats, backdropMap, photos, sharing, index, firstName, screenings, recap, recapKey]);
 
   const timer = useRef<number | null>(null);
   const go = (i: number) => {
@@ -684,6 +756,14 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
     setIndex(i);
   };
   const slide = slides[Math.min(index, slides.length - 1)];
+
+  // Préparer le récap deux écrans avant le sien, pour qu'il soit prêt à l'arrivée.
+  const recapIndex = slides.findIndex((x) => x.id === 'recap');
+  useEffect(() => {
+    if (recapIndex < 0 || index < recapIndex - 2 || recap?.key === recapKey) return;
+    void makeRecap();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, recapIndex, recapKey]);
 
   useEffect(() => {
     if (!slide || talk || paused || !slide.dur) return;
@@ -711,7 +791,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stats, screenings]);
 
-  const bg = talk ? '#080e0a' : slide?.bg ?? GREEN;
+  const bg = talk ? talkBg : slide?.bg ?? GREEN;
   const dark = !talk && slide?.dark;
 
   return createPortal(
@@ -735,6 +815,8 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
             backdrops={backdropsById}
             firstName={firstName}
             onShare={shareHeart}
+            onBg={setTalkBg}
+            storyLabel={topLabel}
             onDone={onClose}
           />
         ) : (
@@ -757,7 +839,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
               <div className="wr-grain pointer-events-none absolute inset-0" />
             </div>
             {index > 0 && (
-              <div className="pointer-events-none absolute left-[12px] right-[56px] top-[22px] flex gap-[3px]" aria-hidden="true">
+              <div className="pointer-events-none absolute left-[12px] right-[100px] top-[22px] flex gap-[3px]" aria-hidden="true">
                 {slides.slice(1).map((s, i) => {
                   const k = i + 1;
                   return (
@@ -776,6 +858,20 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
               </div>
             )}
           </>
+        )}
+        {(index > 0 || talk) && (
+          <button
+            type="button"
+            onClick={() => {
+              setMusicMuted(!muted);
+              setMuted(!muted);
+            }}
+            aria-label={muted ? 'Remettre le son' : 'Couper le son'}
+            className="absolute right-[54px] top-[10px] z-40 flex h-10 w-10 items-center justify-center rounded-full"
+            style={{ color: dark ? GREEN : CREAM }}
+          >
+            {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+          </button>
         )}
         <button
           type="button"

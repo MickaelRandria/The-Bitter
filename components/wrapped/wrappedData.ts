@@ -6,6 +6,23 @@ import { isSeason, isSeries } from '../../utils/workKey';
 export const WRAPPED_YEAR = 2026;
 /** En dessous, il n'y a pas d'année à raconter : ni carte, ni lancement. */
 export const WRAPPED_MIN_FILMS = 5;
+/** À partir de là, le Wrapped des sorties de l'année est proposé en plus. */
+export const WRAPPED_RELEASES_MIN = 10;
+
+/** Toute l'année vue, ou seulement les films sortis en France dans l'année. */
+export type WrappedScope = 'year' | 'releases';
+
+/** Les films dont on demande la date française : une sortie en France suit parfois la première de deux ans. */
+export const releaseCandidates = (movies: Movie[]) =>
+  yearFilms(movies)
+    .filter((m) => m.tmdbId && (m.year || 0) >= WRAPPED_YEAR - 2)
+    .map((m) => m.tmdbId!);
+
+/** Sorti en France dans l'année ; sans date française connue, l'année mondiale. */
+export const releasedThisYear = (fr: Map<number, string | null>) => (m: Movie) => {
+  const date = m.tmdbId ? fr.get(m.tmdbId) : null;
+  return (date ? Number(date.slice(0, 4)) : m.year) === WRAPPED_YEAR;
+};
 
 export interface WrappedFilm {
   id: string;
@@ -77,8 +94,8 @@ export const wrappedEligible = (movies: Movie[]) => yearFilms(movies).length >= 
 
 const top = <T,>(map: Map<string, T[]>) => [...map.entries()].sort((a, b) => b[1].length - a[1].length)[0];
 
-export function computeWrapped(movies: Movie[], screenings: number | null): WrappedStats | null {
-  const source = yearFilms(movies);
+export function computeWrapped(movies: Movie[], screenings: number | null, keep?: (m: Movie) => boolean): WrappedStats | null {
+  const source = keep ? yearFilms(movies).filter(keep) : yearFilms(movies);
   if (source.length < WRAPPED_MIN_FILMS) return null;
   const films = source.map(filmOf).sort((a, b) => b.note - a.note);
   const byId = new Map(films.map((f) => [f.id, f]));
