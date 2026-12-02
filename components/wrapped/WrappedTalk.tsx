@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, Check, X } from 'lucide-react';
 import { haptics } from '../../utils/haptics';
@@ -742,9 +743,19 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
           </p>
         </div>
       )}
-      {s.sheet && (
-        <div className="absolute inset-0 z-30 flex flex-col justify-end bg-black/50" onClick={() => setS({ ...s, sheet: null })}>
-          <div className="flex max-h-[85%] flex-col overflow-hidden rounded-t-[22px] pb-3" style={{ background: '#121a14' }} onClick={(event) => event.stopPropagation()}>
+      {/* La feuille sort du Wrapped mis à l'échelle (portail sur body) : sur iPhone, une liste
+          qui défile dans un bloc agrandi par transform ne dessine plus les films hors de l'écran. */}
+      {s.sheet && createPortal(
+        <div
+          className="fixed inset-0 z-[310] flex flex-col items-center justify-end bg-black/50"
+          style={{ fontFamily: 'Inter, system-ui, sans-serif', color: CREAM }}
+          onClick={() => setS({ ...s, sheet: null })}
+        >
+          <div
+            className="flex max-h-[85dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[22px]"
+            style={{ background: '#121a14', paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="flex shrink-0 items-center justify-between px-5 pb-2 pt-4">
               <p className="text-[17px] font-bold">{s.sheet.title}</p>
               <button type="button" aria-label="Fermer" onClick={() => setS({ ...s, sheet: null })} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10">
@@ -769,7 +780,7 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
             </div>
             {/* La liste prend la place qui reste dans la feuille : en vh, elle débordait de la feuille
                 mise à l'échelle et les derniers films devenaient inaccessibles. */}
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 [touch-action:pan-y]">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 [-webkit-overflow-scrolling:touch]">
               {lib.map((f) => {
                 const list = s.sheet?.mode === 'top5' ? s.mine : s.cited;
                 const k2 = s.sheet?.mode === 'cite' || s.sheet?.mode === 'top5' ? list.indexOf(f.id) : -1;
@@ -800,7 +811,7 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
             )}
           </div>
         </div>
-      )}
+      , document.body)}
     </>
   );
 }
