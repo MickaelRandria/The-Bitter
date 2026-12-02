@@ -2,7 +2,8 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from
 import { ChevronRight } from 'lucide-react';
 import type { Movie } from '../../types';
 import { haptics } from '../../utils/haptics';
-import { WRAPPED_YEAR, wrappedEligible } from './wrappedData';
+import { WRAPPED_YEAR, computeWrapped, wrappedEligible } from './wrappedData';
+import { backdropKey, useBackdrops } from '../../services/backdrops';
 
 const WrappedViewer = lazy(() => import('./WrappedViewer'));
 
@@ -171,21 +172,39 @@ export function useWrapped({ movies, userId, firstName, ready, onToast }: Option
 }
 
 /** La carte de l'accueil, au-dessus du mur : pour le voir, puis pour le rejouer. */
-export const WrappedHomeCard: React.FC<{ seen?: boolean; onOpen: () => void; onLater: () => void }> = ({ seen, onOpen, onLater }) => (
-  <div className="grid grid-cols-[auto_1fr] items-end gap-x-3.5 gap-y-1 overflow-hidden rounded-[24px] bg-[#102819] px-[18px] py-4 animate-[fadeIn_0.4s_ease-out]">
-    <span className="col-span-2 text-[10px] font-bold tracking-[0.2em] text-[#F1EDE1]/70">WRAPPED {WRAPPED_YEAR}</span>
-    <span className="row-span-2 font-['Anton',Impact,sans-serif] text-[44px] leading-[0.95] text-[#F1EDE1]">{WRAPPED_YEAR}</span>
-    <p className="text-[14px] font-medium leading-snug text-[#F1EDE1]">{seen ? 'Ton année ciné, à rejouer.' : 'Ton année ciné est prête.'}</p>
-    <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1">
-      <button type="button" onClick={onOpen} className="h-9 whitespace-nowrap rounded-full bg-[#F1EDE1] px-3 text-[13px] font-bold text-[#102819] active:scale-95">
-        {seen ? 'Revoir mon Wrapped' : 'Voir mon Wrapped'}
-      </button>
-      <button type="button" onClick={onLater} className="h-9 whitespace-nowrap px-1.5 text-[12px] font-semibold text-[#F1EDE1]/65">
-        Plus tard
-      </button>
+export const WrappedHomeCard: React.FC<{ movies: Movie[]; seen?: boolean; onOpen: () => void; onLater: () => void }> = ({ movies, seen, onOpen, onLater }) => {
+  // « 2026 » rempli de l'image du film de l'année, comme sur la maquette.
+  const best = useMemo(() => computeWrapped(movies, null)?.best ?? null, [movies]);
+  const refs = useMemo(() => (best?.tmdbId ? [{ tmdbId: best.tmdbId, mediaType: 'movie' }] : []), [best?.tmdbId]);
+  const backdrops = useBackdrops(refs);
+  const image = best?.tmdbId ? backdrops.get(backdropKey({ tmdbId: best.tmdbId, mediaType: 'movie' })) ?? null : null;
+  return (
+    <div className="grid grid-cols-[auto_1fr] items-end gap-x-3.5 gap-y-1.5 overflow-hidden rounded-[24px] bg-[#102819] px-[18px] pb-4 pt-3.5 animate-[fadeIn_0.4s_ease-out]">
+      <div className="col-span-2 flex items-center justify-between">
+        <span className="text-[10px] font-bold tracking-[0.2em] text-[#F1EDE1]/70">WRAPPED {WRAPPED_YEAR}</span>
+        <button type="button" onClick={onLater} className="-my-2 -mr-1.5 h-8 whitespace-nowrap px-1.5 text-[12px] font-semibold text-[#F1EDE1]/60">
+          Plus tard
+        </button>
+      </div>
+      <span
+        className="row-span-2 font-['Anton',Impact,sans-serif] text-[52px] leading-[0.95]"
+        style={
+          image
+            ? { backgroundImage: `url(${image})`, backgroundSize: 'cover', backgroundPosition: '40% 45%', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }
+            : { color: '#F1EDE1' }
+        }
+      >
+        {WRAPPED_YEAR}
+      </span>
+      <p className="text-[14px] font-medium leading-snug text-[#F1EDE1]">{seen ? 'Ton année ciné, à rejouer.' : 'Ton année ciné est prête.'}</p>
+      <div className="mt-1">
+        <button type="button" onClick={onOpen} className="h-9 whitespace-nowrap rounded-full bg-[#F1EDE1] px-3.5 text-[13px] font-bold text-[#102819] active:scale-95">
+          {seen ? 'Revoir mon Wrapped' : 'Voir mon Wrapped'}
+        </button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /** L'entrée « Revoir mon Wrapped » du Profil et des Stats. */
 export const WrappedReplayRow: React.FC<{ onOpen?: () => void }> = ({ onOpen }) => (
