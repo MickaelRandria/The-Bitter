@@ -744,14 +744,14 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
       )}
       {s.sheet && (
         <div className="absolute inset-0 z-30 flex flex-col justify-end bg-black/50" onClick={() => setS({ ...s, sheet: null })}>
-          <div className="max-h-[78%] overflow-hidden rounded-t-[22px] pb-3" style={{ background: '#121a14' }} onClick={(event) => event.stopPropagation()}>
-            <div className="flex items-center justify-between px-5 pb-2 pt-4">
+          <div className="flex max-h-[85%] flex-col overflow-hidden rounded-t-[22px] pb-3" style={{ background: '#121a14' }} onClick={(event) => event.stopPropagation()}>
+            <div className="flex shrink-0 items-center justify-between px-5 pb-2 pt-4">
               <p className="text-[17px] font-bold">{s.sheet.title}</p>
               <button type="button" aria-label="Fermer" onClick={() => setS({ ...s, sheet: null })} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10">
                 <X size={16} />
               </button>
             </div>
-            <div className="flex items-center gap-2 px-5 pb-2 text-[12px]">
+            <div className="flex shrink-0 items-center gap-2 px-5 pb-2 text-[12px]">
               <span className="text-[#F1EDE1]/60">
                 {s.sheet.mode === 'cite'
                   ? 'Touche-les dans l’ordre où ils te reviennent.'
@@ -761,13 +761,15 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
               </span>
               <span className="ml-auto flex gap-1">
                 {(['note', 'nom'] as const).map((v) => (
-                  <button key={v} type="button" onClick={() => setS({ ...s, sort: v })} className={`h-7 rounded-full px-2.5 font-semibold ${s.sort === v ? 'bg-[#F1EDE1] text-[#102819]' : 'bg-white/10'}`}>
+                  <button key={v} type="button" onClick={() => setS({ ...s, sort: v })} className={`h-7 whitespace-nowrap rounded-full px-2.5 font-semibold ${s.sort === v ? 'bg-[#F1EDE1] text-[#102819]' : 'bg-white/10'}`}>
                     {v === 'note' ? 'Par note' : 'Par nom'}
                   </button>
                 ))}
               </span>
             </div>
-            <div className="max-h-[52vh] overflow-y-auto px-3">
+            {/* La liste prend la place qui reste dans la feuille : en vh, elle débordait de la feuille
+                mise à l'échelle et les derniers films devenaient inaccessibles. */}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 [touch-action:pan-y]">
               {lib.map((f) => {
                 const list = s.sheet?.mode === 'top5' ? s.mine : s.cited;
                 const k2 = s.sheet?.mode === 'cite' || s.sheet?.mode === 'top5' ? list.indexOf(f.id) : -1;
@@ -784,7 +786,7 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
               })}
             </div>
             {(s.sheet.mode === 'cite' || s.sheet.mode === 'top5') && (
-              <div className="px-5 pt-3">
+              <div className="shrink-0 px-5 pt-3">
                 <button
                   type="button"
                   onClick={doneSheet}
