@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Anton, servie par le site : les grands chiffres du Wrapped et des stories. Chargée seulement si un écran l'utilise. */
+@font-face {
+  font-family: 'Anton';
+  src: url('/fonts/anton-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
 .cinema-fil-compact-title { display: none; }
 /* Sur un petit écran, le titre d'une actu reste lisible dans son bloc de contenu. */
 @media (max-height: 690px) {

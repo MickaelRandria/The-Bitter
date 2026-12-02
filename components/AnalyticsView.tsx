@@ -49,6 +49,8 @@ import StatsOnboarding from './analytics/StatsOnboarding';
 import FriendsTab from './analytics/FriendsTab';
 import { CinemasSection, YearGoalSection } from './analytics/ActivitySections';
 import { YearInReviewBanner } from './analytics/YearInReview';
+import { WrappedReplayRow } from './wrapped/WrappedEntry';
+import { WRAPPED_YEAR, wrappedEligible } from './wrapped/wrappedData';
 import { periodMovies, periodYears, readPeriod, savePeriod, type StatsPeriod } from '../utils/statsPeriod';
 import GoutsTab from './analytics/GoutsTab';
 import StatsConstats from './StatsConstats';
@@ -1704,7 +1706,14 @@ const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           tabs={<>{tabsNode}{periodNode}</>}
           archetypeNote={previousArchetype ? t('statsPeriod.previous', { year: String(activePeriod === 'all' ? '' : activePeriod - 1), title: previousArchetype }) : undefined}
           constats={<StatsConstats movies={movies} />}
-          yearReview={reviewYear != null ? <YearInReviewBanner year={reviewYear} movies={allMovies} userProfile={userProfile} currentUserId={currentUserId} /> : undefined}
+          yearReview={
+            // En 2026, le bilan de l'année est le Wrapped : il remplace la bannière « Ton année ».
+            reviewYear === WRAPPED_YEAR && wrappedEligible(allMovies) ? (
+              <WrappedReplayRow />
+            ) : reviewYear != null ? (
+              <YearInReviewBanner year={reviewYear} movies={allMovies} userProfile={userProfile} currentUserId={currentUserId} />
+            ) : undefined
+          }
           goal={activePeriod === 'all' || activePeriod === new Date().getFullYear() ? <YearGoalSection movies={allMovies} /> : undefined}
           cinemas={<CinemasSection movies={movies} currentUserId={currentUserId} fromYear={activePeriod === 'all' ? null : activePeriod} userProfile={userProfile} onViewMovie={(movie) => onViewMovie?.(movie)} />}
           isSharing={isSharing}

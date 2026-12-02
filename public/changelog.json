@@ -1,7 +1,15 @@
 {
-  "version": "2026-12-01-fetes",
-  "label": "Version du 1er décembre",
+  "version": "2026-12-02-wrapped",
+  "label": "Version du 2 décembre",
   "items": [
+    {
+      "title": "Ton Wrapped 2026",
+      "body": "Ton année ciné en quelques écrans : tes films, tes heures en salle, ton film de l’année, ton réalisateur et ton acteur, ta signature de critique. Puis on en parle, chapitre par chapitre, pour trouver ton vrai film de cœur, à partager en story. Tu le revois quand tu veux depuis ton profil ou tes stats, et tu peux aussi choisir de ne pas le voir."
+    },
+    {
+      "title": "Un accueil plus léger",
+      "body": "Films et Séries deviennent le titre de l’accueil, tes espaces tiennent dans une petite pile d’affiches à côté, et la recherche, le tri et les filtres se rangent sur une seule ligne avec Vus et À voir."
+    },
     {
       "title": "La neige et le sapin des fêtes",
       "body": "Jusqu’au 6 janvier, la neige tombe doucement derrière ton accueil et un sapin doré s’installe dans l’en-tête. Touche le sapin pour éteindre la neige, et touche-le encore pour la rallumer : ton choix est gardé."
@@ -273,19 +281,13 @@
   ],
   "highlights": [
     {
+      "title": "Ton Wrapped 2026"
+    },
+    {
+      "title": "Un accueil plus léger"
+    },
+    {
       "title": "La neige et le sapin des fêtes"
-    },
-    {
-      "icon": "spaces",
-      "title": "Vos films en commun"
-    },
-    {
-      "icon": "spaces",
-      "title": "Inviter dans un espace, en un toucher"
-    },
-    {
-      "icon": "spaces",
-      "title": "Les liens d’espace, droit au but"
     }
   ]
 }

@@ -27,10 +27,12 @@ interface Props {
   movies: Movie[];
   profileId: string;
   onOpen: (movie: Movie) => void;
+  /** Le tri choisi hors du mur (menu « Récents ▾ » de l'accueil) : la rangée de pastilles disparaît. */
+  filter?: WallFilter;
 }
 
-const FILTERS: WallFilter[] = ['recent', 'top', 'genre', 'year'];
-const FILTER_KEYS: Record<WallFilter, string> = {
+export const FILTERS: WallFilter[] = ['recent', 'top', 'genre', 'year'];
+export const FILTER_KEYS: Record<WallFilter, string> = {
   recent: 'wall.filterRecent',
   top: 'wall.filterTop',
   genre: 'wall.filterGenre',
@@ -42,6 +44,24 @@ const HEIGHTS = [230, 180, 200, 250, 190, 210];
 const PAGE = 40;
 
 const FILTER_KEY = 'bitter_wall_filter';
+
+/** Le tri du mur gardé sur ce téléphone. */
+export const readWallFilter = (): WallFilter => {
+  try {
+    const saved = localStorage.getItem(FILTER_KEY) as WallFilter | null;
+    return saved && FILTERS.includes(saved) ? saved : 'recent';
+  } catch {
+    return 'recent';
+  }
+};
+
+export const saveWallFilter = (next: WallFilter) => {
+  try {
+    localStorage.setItem(FILTER_KEY, next);
+  } catch {
+    // Sans stockage, le tri vaut pour cette visite.
+  }
+};
 const pinKey = (profileId: string) => `bitter_wall_pin_${profileId}`;
 
 const readPin = (profileId: string): WallPin | null => {
@@ -88,16 +108,10 @@ const Tile: React.FC<{ movie: Movie; height: number; onOpen: (movie: Movie) => v
  * utils/filmWall). En « Récents », le film en grand se choisit (« Changer ») ;
  * le choix vaut jusqu'à la fin du mois et reste sur ce téléphone.
  */
-const FilmWall: React.FC<Props> = ({ movies, profileId, onOpen }) => {
+const FilmWall: React.FC<Props> = ({ movies, profileId, onOpen, filter: outerFilter }) => {
   const { t, language } = useLanguage();
-  const [filter, setFilter] = useState<WallFilter>(() => {
-    try {
-      const saved = localStorage.getItem(FILTER_KEY) as WallFilter | null;
-      return saved && FILTERS.includes(saved) ? saved : 'recent';
-    } catch {
-      return 'recent';
-    }
-  });
+  const [innerFilter, setFilter] = useState<WallFilter>(readWallFilter);
+  const filter = outerFilter ?? innerFilter;
   const [choice, setChoice] = useState<string | null>(null);
   const [showAllChoices, setShowAllChoices] = useState(false);
   const [limit, setLimit] = useState(PAGE);
@@ -132,11 +146,7 @@ const FilmWall: React.FC<Props> = ({ movies, profileId, onOpen }) => {
     haptics.soft();
     setFilter(next);
     setShowAllChoices(false);
-    try {
-      localStorage.setItem(FILTER_KEY, next);
-    } catch {
-      // Sans stockage, le filtre vaut pour cette visite.
-    }
+    saveWallFilter(next);
   };
 
   const savePin = (next: WallPin | null) => {
@@ -166,6 +176,7 @@ const FilmWall: React.FC<Props> = ({ movies, profileId, onOpen }) => {
 
   return (
     <div className="space-y-4">
+      {!outerFilter && (
       <div className="-mx-6 flex gap-1.5 overflow-x-auto px-6 no-scrollbar">
         {FILTERS.map((f) => (
           <button
@@ -183,6 +194,7 @@ const FilmWall: React.FC<Props> = ({ movies, profileId, onOpen }) => {
           </button>
         ))}
       </div>
+      )}
 
       {choices.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

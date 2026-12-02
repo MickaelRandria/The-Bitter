@@ -19,6 +19,7 @@ import {
   subscribeToNotifications,
 } from '../services/social';
 import { socialMessage, formatSlot, listNames } from '../supabase/functions/notify/messages.ts';
+import { openWrapped } from './wrapped/WrappedEntry';
 import { acceptSlot } from '../services/plans';
 import { enablePushNotifications, hasPushSubscription, isPushSupported } from '../services/pushNotifications';
 import { avatarSrc } from '../utils/avatar';
@@ -236,6 +237,12 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     markSocialRead(n);
     // « Tu as bien tes places ? » : la question elle-même, pas un espace.
     const screeningId = (n.payload as { screening_id?: string } | null)?.screening_id;
+    // L'annonce du Wrapped le relance, même déjà vu.
+    if (n.kind === 'wrapped') {
+      setOpen(false);
+      openWrapped();
+      return;
+    }
     if (n.kind === 'booking_check' && screeningId) {
       setOpen(false);
       openBookingReturn(screeningId);
@@ -392,7 +399,11 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
                       } ${unread ? 'bg-lime-50 dark:bg-stone-800/60' : ''}`}
                     >
                       <div className="relative shrink-0">
-                        {n.poster_url ? (
+                        {n.kind === 'wrapped' ? (
+                          <span className="w-10 h-14 rounded-lg bg-[#102819] flex items-center justify-center font-['Anton',Impact,sans-serif] text-[15px] text-[#F1EDE1]">
+                            26
+                          </span>
+                        ) : n.poster_url ? (
                           <img src={n.poster_url} alt="" className="w-10 h-14 rounded-lg object-cover" />
                         ) : (
                           <span className="w-10 h-14 rounded-lg bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-lg">🎬</span>
