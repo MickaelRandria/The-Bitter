@@ -3,6 +3,7 @@ import { ArrowUp, Check, X } from 'lucide-react';
 import { haptics } from '../../utils/haptics';
 import { resizeTmdbImage } from '../../utils/tmdbImage';
 import { fr1, type WrappedFilm } from './wrappedData';
+import { renderWrappedHeart } from './renderWrappedStory';
 
 /**
  * « On en parle ? » : la conversation en chapitres qui compose le top du cœur.
@@ -99,9 +100,13 @@ interface Props {
   firstName?: string;
   onShare: (final: WrappedFilm, rest: WrappedFilm[], line: string) => void;
   onDone: () => void;
+  /** La couleur de l'écran affiché, pour que les bords de l'écran du téléphone la suivent. */
+  onBg?: (color: string) => void;
+  /** Le titre de la story : « MON TOP 5 DE 2026 » ou « MON TOP 5 DES SORTIES 2026 ». */
+  storyLabel?: string;
 }
 
-export default function WrappedTalk({ films: source, salle, backdrops, onShare, onDone }: Props) {
+export default function WrappedTalk({ films: source, salle, backdrops, onShare, onDone, onBg, storyLabel = 'MON TOP 5 DE 2026' }: Props) {
   const F = useMemo(() => {
     const map: Record<string, Film> = {};
     const best = source[0]?.note ?? 10;
@@ -144,6 +149,27 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
   stateRef.current = s;
   const [card, setCard] = useState<number | null>(null);
   const [n, setN] = useState(0);
+
+  const screenBg = card != null ? '#000' : s.step === 'story' && s.final ? '#102819' : DEEP;
+  useEffect(() => onBg?.(screenBg), [screenBg, onBg]);
+
+  // L'écran de fin montre la story telle qu'elle sera partagée.
+  const [story, setStory] = useState<{ key: string; url: string } | null>(null);
+  const storyKey = s.step === 'story' && s.final ? [s.final, ...s.rest].join('|') + storyLabel : '';
+  useEffect(() => {
+    if (!storyKey || story?.key === storyKey) return;
+    let alive = true;
+    const final = F[s.final!];
+    const rest = s.rest.map((id) => F[id]).filter(Boolean);
+    const backdropOnly = (f?: WrappedFilm) => (f?.tmdbId ? backdrops.get(f.tmdbId) ?? null : null);
+    renderWrappedHeart(final, rest, backdropOnly(final), rest.map(backdropOnly), storyLabel)
+      .then((url) => alive && setStory({ key: storyKey, url }))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storyKey]);
 
   // Le carton noir de chaque chapitre : tenu quatre secondes, puis il s'efface.
   useEffect(() => {
@@ -593,49 +619,31 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
     );
   } else if (s.step === 'story' && s.final) {
     const f = F[s.final];
-    const src = bd(s.final);
-    const line = s.final === BEST ? 'Mes notes et mon cœur sont d’accord : ' + f.title + '.' : 'Mes notes disaient ' + title(BEST) + '. Mon cœur dit ' + f.title + '.';
-    const size = Math.min(92, Math.floor(600 / Math.max(5, f.title.length)));
+    const ready = story?.key === storyKey ? story.url : null;
     body = (
       <div key={'s' + n} className="absolute inset-0" style={{ background: '#102819' }}>
-        {src && <img src={src} alt="" className="wr-zoom absolute inset-x-0 top-0 h-[64%] w-full object-cover" style={d(0)} />}
-        <span className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(16,40,25,0.15) 0%, rgba(16,40,25,0.4) 42%, #102819 64%)' }} />
-        <div className="absolute left-[30px] right-[30px] top-[60px] flex items-center justify-between">
-          <span className="text-[17px] font-black tracking-[-0.05em]">The Bitter</span>
-          <span className="text-[9px] tracking-[0.2em]">MON TOP DU CŒUR 2026</span>
-        </div>
-        <h2 className="wr-in wr-anton absolute left-[26px] right-[26px] uppercase leading-[0.9]" style={{ ...d(0.6), fontSize: size, top: 420 - size }}>
-          {f.title}
-        </h2>
-        <p className="wr-in absolute left-[30px] right-[30px] top-[432px] text-[14px] leading-snug text-[#F1EDE1]/85" style={d(1.2)}>
-          {line}
-        </p>
-        <div className="wr-in absolute left-[30px] right-[30px] top-[488px] flex gap-2" style={d(1.8)}>
-          {s.rest.map((id, i) => (
-            <div key={id} className="w-[calc((100%-24px)/4)] min-w-0 shrink-0">
-              {F[id]?.poster ? (
-                <img src={resizeTmdbImage(F[id].poster, 'w154')} alt={title(id)} className="aspect-[2/3] w-full object-cover" />
-              ) : (
-                <div className="aspect-[2/3] w-full bg-[#1B3825]" />
-              )}
-              <p className="mt-1 text-[10px] font-semibold text-[#F1EDE1]/70">0{i + 2}</p>
-            </div>
-          ))}
-        </div>
-        <div className="wr-in absolute bottom-[24px] left-[30px] right-[30px] space-y-2" style={d(2.4)}>
+        {/* La story sur le même vert que l'écran : elle s'y fond, sans cadre. */}
+        {ready ? (
+          <div className="wr-in absolute inset-x-0 top-[40px] flex justify-center" style={d(0)}>
+            <img src={ready} alt={`Mon top 5 : ${[f, ...s.rest.map((id) => F[id])].map((x) => x?.title).join(', ')}`} className="h-[557px] w-auto" />
+          </div>
+        ) : (
+          <div className="absolute inset-x-0 top-[260px] text-center text-[13px] text-[#F1EDE1]/60">Ta story se prépare…</div>
+        )}
+        <div className="wr-in absolute bottom-[20px] left-[30px] right-[30px]" style={d(0.6)}>
           <button
             type="button"
-            onClick={() => onShare(f, s.rest.map((id) => F[id]), line)}
+            onClick={() => onShare(f, s.rest.map((id) => F[id]), '')}
             className="h-12 w-full rounded-full text-[15px] font-semibold"
             style={{ background: CREAM, color: '#102819' }}
           >
             Partager ma story
           </button>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => openSheet('top5', 'Compose ton top 5')} className="h-11 flex-1 rounded-full border border-[#F1EDE1]/40 text-[14px] font-semibold">
+          <div className="mt-1.5 flex">
+            <button type="button" onClick={() => openSheet('top5', 'Compose ton top 5')} className="h-9 flex-1 text-[13px] font-semibold text-[#F1EDE1]/75">
               Choisir moi-même
             </button>
-            <button type="button" onClick={onDone} className="h-11 flex-1 rounded-full border border-[#F1EDE1]/40 text-[14px] font-semibold">
+            <button type="button" onClick={onDone} className="h-9 flex-1 text-[13px] font-semibold text-[#F1EDE1]/75">
               Terminer
             </button>
           </div>

@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-02-wrapped",
+  "version": "2026-12-02-wrapped-2",
   "label": "Version du 2 décembre",
   "items": [
+    {
+      "title": "Ton Wrapped, en musique",
+      "body": "Le Wrapped se joue maintenant en musique (coupe le son d’un toucher en haut). Ton récap se partage en story avec « 2026 » rempli des images de tes films, et ton top 5 a la même story en vert. Si tu as vu au moins 10 films sortis en France en 2026, tu peux aussi lancer un Wrapped des seules sorties de l’année. Et la carte reste sur ton accueil pour le rejouer."
+    },
     {
       "title": "Ton Wrapped 2026",
       "body": "Ton année ciné en quelques écrans : tes films, tes heures en salle, ton film de l’année, ton réalisateur et ton acteur, ta signature de critique. Puis on en parle, chapitre par chapitre, pour trouver ton vrai film de cœur, à partager en story. Tu le revois quand tu veux depuis ton profil ou tes stats, et tu peux aussi choisir de ne pas le voir."

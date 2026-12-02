@@ -4,6 +4,16 @@
 
 /* Anton, servie par le site : les grands chiffres du Wrapped et des stories. Chargée seulement si un écran l'utilise. */
 @font-face {
+  font-family: 'ArchivoWide';
+  src: url('/fonts/archivo-wide-800.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'ArchivoSemi';
+  src: url('/fonts/archivo-semi-700.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
   font-family: 'Anton';
   src: url('/fonts/anton-latin.woff2') format('woff2');
   font-weight: 400;

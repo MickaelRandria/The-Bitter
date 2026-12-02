@@ -4743,6 +4743,7 @@ const App: React.FC = () => {
                     </div>
                     {mediaMode === 'movie' && wrappedCard && (
                       <WrappedHomeCard
+                        seen={wrapped.seen}
                         onOpen={() => openWrapped('home')}
                         onLater={dismissWrappedCard}
                       />

@@ -133,7 +133,8 @@ export function useWrapped({ movies, userId, firstName, ready, onToast }: Option
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, [eligible, show, onToast]);
 
-  const card = eligible && inCampaign && !!userId && !memo.seen && !memo.later && !memo.optOut;
+  // La carte reste après un premier visionnage, pour le rejouer depuis l'accueil.
+  const card = eligible && inCampaign && !!userId && !memo.later && !memo.optOut;
 
   const viewer = open ? (
     <Suspense fallback={null}>
@@ -154,6 +155,7 @@ export function useWrapped({ movies, userId, firstName, ready, onToast }: Option
 
   return {
     card,
+    seen: !!memo.seen,
     eligible,
     open: () => {
       haptics.medium();
@@ -168,15 +170,15 @@ export function useWrapped({ movies, userId, firstName, ready, onToast }: Option
   };
 }
 
-/** La carte de l'accueil, au-dessus du mur, tant que le Wrapped n'a pas été vu. */
-export const WrappedHomeCard: React.FC<{ onOpen: () => void; onLater: () => void }> = ({ onOpen, onLater }) => (
+/** La carte de l'accueil, au-dessus du mur : pour le voir, puis pour le rejouer. */
+export const WrappedHomeCard: React.FC<{ seen?: boolean; onOpen: () => void; onLater: () => void }> = ({ seen, onOpen, onLater }) => (
   <div className="grid grid-cols-[auto_1fr] items-end gap-x-3.5 gap-y-1 overflow-hidden rounded-[24px] bg-[#102819] px-[18px] py-4 animate-[fadeIn_0.4s_ease-out]">
     <span className="col-span-2 text-[10px] font-bold tracking-[0.2em] text-[#F1EDE1]/70">WRAPPED {WRAPPED_YEAR}</span>
     <span className="row-span-2 font-['Anton',Impact,sans-serif] text-[44px] leading-[0.95] text-[#F1EDE1]">{WRAPPED_YEAR}</span>
-    <p className="text-[14px] font-medium leading-snug text-[#F1EDE1]">Ton année ciné est prête.</p>
+    <p className="text-[14px] font-medium leading-snug text-[#F1EDE1]">{seen ? 'Ton année ciné, à rejouer.' : 'Ton année ciné est prête.'}</p>
     <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1">
       <button type="button" onClick={onOpen} className="h-9 whitespace-nowrap rounded-full bg-[#F1EDE1] px-3 text-[13px] font-bold text-[#102819] active:scale-95">
-        Voir mon Wrapped
+        {seen ? 'Revoir mon Wrapped' : 'Voir mon Wrapped'}
       </button>
       <button type="button" onClick={onLater} className="h-9 whitespace-nowrap px-1.5 text-[12px] font-semibold text-[#F1EDE1]/65">
         Plus tard
