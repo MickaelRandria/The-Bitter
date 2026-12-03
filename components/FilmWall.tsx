@@ -230,35 +230,27 @@ const FilmWall: React.FC<Props> = ({ movies, profileId, onOpen, filter: outerFil
       )}
 
       {hero && (
-        <section aria-label={heroKicker()} className="relative h-[230px] overflow-hidden rounded-[30px] bg-[#111] text-white">
+        <section aria-label={heroKicker()} className="relative h-[150px] overflow-hidden rounded-[24px] bg-[#111] text-white">
           {hero.film.posterUrl && (
-            <>
-              <img
-                src={resizeTmdbImage(hero.film.posterUrl, 'w154')}
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-[30px] h-[calc(100%+60px)] w-[calc(100%+60px)] max-w-none object-cover opacity-60 blur-[24px]"
-              />
-              <span aria-hidden="true" className="absolute inset-0 bg-black/35" />
-              <button
-                type="button"
-                onClick={() => onOpen(hero.film)}
-                aria-label={hero.film.title}
-                className="absolute right-[22px] top-[22px] h-[186px] w-[124px] rotate-[5deg] overflow-hidden rounded-2xl shadow-[0_18px_36px_rgba(0,0,0,0.5)]"
-              >
-                <img src={resizeTmdbImage(hero.film.posterUrl, 'w342')} alt="" className="h-full w-full object-cover" />
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => onOpen(hero.film)}
+              aria-label={hero.film.title}
+              className="absolute inset-y-0 right-0 w-[62%]"
+            >
+              <img src={resizeTmdbImage(hero.film.posterUrl, 'w342')} alt="" className="h-full w-full object-cover object-[center_25%]" />
+            </button>
           )}
-          <div className="pointer-events-none absolute bottom-[22px] left-[22px] top-[22px] flex w-[170px] flex-col">
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-bitter-lime">{heroKicker()}</p>
-            <p className="mt-2 line-clamp-3 text-[28px] font-black leading-[0.95] tracking-[-0.055em]">{hero.film.title}</p>
-            <p className="mt-1.5 line-clamp-2 text-[11px] font-bold text-white/70">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#111_38%,rgba(17,17,17,0.25)_72%,transparent)]" />
+          <div className="pointer-events-none absolute bottom-3 left-[18px] top-[18px] flex w-[56%] flex-col">
+            <p className="truncate text-[9.5px] font-black uppercase tracking-[0.12em] text-bitter-lime">{heroKicker()}</p>
+            <p className="mt-1.5 line-clamp-2 pb-0.5 text-[19px] font-black leading-[1.1] tracking-[-0.04em]">{hero.film.title}</p>
+            <p className="mt-1 line-clamp-1 text-[10.5px] font-bold text-white/65">
               {filter === 'recent' && current?.note
                 ? `« ${current.note} »`
                 : [hero.film.year, hero.film.director].filter(Boolean).join(' · ')}
             </p>
-            <p className="mt-auto text-[52px] font-black leading-[0.85] tracking-[-0.07em] text-bitter-lime">{fmt1(noteOf(hero.film))}</p>
+            <p className="mt-auto text-[34px] font-black leading-none tracking-[-0.06em] text-bitter-lime">{fmt1(noteOf(hero.film))}</p>
           </div>
           {filter === 'recent' && (
             <button
@@ -268,10 +260,9 @@ const FilmWall: React.FC<Props> = ({ movies, profileId, onOpen, filter: outerFil
                 setPicking(true);
               }}
               aria-label={t('wall.changeLabel')}
-              className="absolute bottom-3.5 right-3.5 z-10 flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-black/60 pl-2.5 pr-3 text-[11px] font-black backdrop-blur-md active:scale-95"
+              className="absolute bottom-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/60 backdrop-blur-md active:scale-95"
             >
               <Pencil size={13} strokeWidth={2.6} />
-              {t('wall.change')}
             </button>
           )}
         </section>

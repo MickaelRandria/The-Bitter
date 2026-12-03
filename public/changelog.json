@@ -3,6 +3,10 @@
   "label": "Version du 3 décembre",
   "items": [
     {
+      "title": "Un accueil qui respire",
+      "body": "Le haut de l’accueil s’allège : « Films ▾ » devient le titre (touche-le pour passer aux séries), le sapin se place au centre, et le Fil du jour rejoint tes espaces dans une rangée de bulles, comme des stories. Un espace qui t’attend est entouré de vert. Les outils perdent leur cadre et le coup de cœur du mois tient dans une bannière plus basse : tes films arrivent plus vite."
+    },
+    {
       "title": "Des notifications rangées",
       "body": "La cloche montre la plus récente en haut, avec ce qui attend ta réponse dans « À faire ». Trie par Espaces, Films, Séances, Séries ou Tes stats, supprime une notification en la glissant vers la gauche, ou tout un filtre d’un coup, ou vide les lues. Appuie longtemps sur une notification pour couper ce type ou un espace, et règle tout dans les réglages de la cloche. Ce qui n’a plus d’intérêt s’efface tout seul, et ton Wrapped reste épinglé en haut."
     },

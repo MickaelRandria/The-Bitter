@@ -184,7 +184,6 @@ import SpaceVerdictPrompt from './components/SpaceVerdictPrompt';
 import SpaceTickets from './components/SpaceTickets';
 import FilmWall, { FilmViewSwitch, FILTERS as WALL_FILTERS, FILTER_KEYS as WALL_FILTER_KEYS, readWallFilter, saveWallFilter } from './components/FilmWall';
 import type { WallFilter } from './utils/filmWall';
-import SpacesStack from './components/SpacesStack';
 import { WrappedHomeCard, requestWrappedFromLink, useWrapped } from './components/wrapped/WrappedEntry';
 import AgendaSyncSheet from './components/AgendaSyncSheet';
 import SeancePrompt from './components/SeancePrompt';
@@ -220,7 +219,8 @@ const EmailConsentSheet = lazy(() => import('./components/EmailConsentSheet'));
 const CinemaFil = lazy(() => import('./components/CinemaFil'));
 import { soundScore } from './utils/soundScore';
 import { criterionFocus } from './utils/criterionFocus';
-import DailyFilButton from './components/DailyFilButton';
+import HomeStories from './components/HomeStories';
+import MediaSwitchTitle from './components/MediaSwitchTitle';
 import { CommonRating, getCommonRatings } from './services/commonFilms';
 const AccountMergeModal = lazy(() => import('./components/AccountMergeModal'));
 const CinemaSubscriptionSetupModal = lazy(
@@ -4327,15 +4327,22 @@ const App: React.FC = () => {
                     />
                   </button>
                 )}
-                <h1 className="text-lg font-black tracking-tighter leading-none text-charcoal dark:text-white">
-                  The Bitter
-                </h1>
+                {viewMode === 'Feed' ? (
+                  <MediaSwitchTitle
+                    mode={mediaMode}
+                    count={uniqueMovies.length}
+                    onChange={(mode) => setMediaMode(mode)}
+                  />
+                ) : (
+                  <h1 className="text-lg font-black tracking-tighter leading-none text-charcoal dark:text-white">
+                    The Bitter
+                  </h1>
+                )}
               </div>
 
             </div>
             <div className="flex items-center gap-1.5 sm:gap-2">
               {/* Le Fil du jour : sur l'accueil, avant la cloche. */}
-              {viewMode === 'Feed' && activeProfile && <DailyFilButton profileId={session?.user?.id || activeProfile.id} onOpen={() => setShowCinemaFil(true)} />}
               {/* Les notifications suivent la partie ouverte : leurs libellés
                   parlent de films, et une série n'a rien à y faire. */}
               <NotificationCenter
@@ -4710,38 +4717,21 @@ const App: React.FC = () => {
                   <div className="space-y-3">
                     {/* Le titre fait la bascule Films ⇄ Séries : le mot blanc est ouvert,
                         toucher le mot gris bascule. Les espaces se rangent à sa droite. */}
-                    <div className="flex items-center gap-3">
-                      <div role="tablist" data-tour="media-switch" aria-label={t('nav.modeMovies') + ' / ' + t('nav.modeSeries')} className="flex min-w-0 items-baseline gap-3">
-                        {(['movie', 'tv'] as const).map((mode) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            role="tab"
-                            aria-selected={mediaMode === mode}
-                            onClick={() => {
-                              if (mediaMode === mode) return;
-                              haptics.soft();
-                              setMediaMode(mode);
-                            }}
-                            className={`shrink-0 text-[30px] font-black leading-none tracking-[-0.05em] transition-colors ${
-                              mediaMode === mode ? 'text-charcoal dark:text-white' : 'text-stone-300 dark:text-stone-600'
-                            }`}
-                          >
-                            {t(mode === 'movie' ? 'home.titleMovies' : 'home.titleSeries')}
-                            {mediaMode === mode && (
-                              <span className="ml-1.5 text-[17px] font-semibold tracking-normal text-stone-400">{uniqueMovies.length}</span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                      {session?.user?.email && mySpaces.length > 0 && (
-                        <SpacesStack
-                          spaces={mySpaces}
-                          overview={spaceOverview}
-                          onOpen={() => setShowSpacesSheet(true)}
-                        />
-                      )}
-                    </div>
+                    {activeProfile && (
+                      <HomeStories
+                        profileId={session?.user?.id || activeProfile.id}
+                        onOpenFil={() => setShowCinemaFil(true)}
+                        spaces={session?.user?.email ? mySpaces : []}
+                        overview={spaceOverview}
+                        onOpenSpace={(space) => {
+                          setActiveSharedSpace(space);
+                          setViewMode('SharedSpace');
+                          haptics.medium();
+                        }}
+                        onOpenWaiting={setWaitingSpace}
+                        onCreate={session?.user?.email ? () => setShowSharedSpaces(true) : undefined}
+                      />
+                    )}
                     {mediaMode === 'movie' && wrappedCard && (
                       <WrappedHomeCard
                         movies={allMovies}
@@ -4944,7 +4934,7 @@ const App: React.FC = () => {
                             setShowWallSort(true);
                           }}
                           aria-label={t('home.sortLabel')}
-                          className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-stone-200 bg-white pl-3 pr-2 text-[12px] font-bold text-charcoal dark:border-white/10 dark:bg-[#1a1a1a] dark:text-white"
+                          className="flex h-9 shrink-0 items-center gap-0.5 rounded-full pl-2 pr-1 text-[13px] font-bold text-stone-500 dark:text-stone-400"
                         >
                           {t(WALL_FILTER_KEYS[wallFilter])}
                           <ChevronDown size={14} strokeWidth={2.6} className="text-stone-400" />
@@ -4957,9 +4947,9 @@ const App: React.FC = () => {
                           setSearchOpen(true);
                         }}
                         aria-label={t('home.searchLabel')}
-                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border ${searchQuery ? 'border-forest bg-forest text-white dark:border-bitter-lime dark:bg-bitter-lime dark:text-charcoal' : 'border-stone-200 bg-white text-stone-500 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-stone-300'}`}
+                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${searchQuery ? 'bg-forest text-white dark:bg-bitter-lime dark:text-charcoal' : 'text-charcoal dark:text-stone-200'}`}
                       >
-                        <Search size={16} />
+                        <Search size={19} strokeWidth={2.2} />
                       </button>
                       <button
                         type="button"
@@ -4969,9 +4959,9 @@ const App: React.FC = () => {
                         }}
                         aria-expanded={showAdvancedFilters}
                         aria-label={t('feed.filters')}
-                        className={`flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full border px-2.5 text-[11px] font-black transition-colors ${showAdvancedFilters || activeCollectionFilterCount > 0 ? 'border-forest bg-forest text-white dark:border-bitter-lime dark:bg-bitter-lime dark:text-charcoal' : 'border-stone-200 bg-white text-stone-500 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-stone-300'}`}
+                        className={`flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full px-2 text-[11px] font-black transition-colors ${showAdvancedFilters || activeCollectionFilterCount > 0 ? 'bg-forest text-white dark:bg-bitter-lime dark:text-charcoal' : 'text-charcoal dark:text-stone-200'}`}
                       >
-                        <SlidersHorizontal size={15} />
+                        <SlidersHorizontal size={19} strokeWidth={2.2} />
                         {activeCollectionFilterCount > 0 && <span>{activeCollectionFilterCount}</span>}
                       </button>
                     </div>
