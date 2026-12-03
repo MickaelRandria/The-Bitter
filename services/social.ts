@@ -37,6 +37,8 @@ export interface SocialNotification {
   payload?: PlanPayload | null;
   created_at: string;
   read_at: string | null;
+  /** Passée cette date, la notification n'a plus d'intérêt (ménage automatique). */
+  expires_at?: string | null;
   actor?: { first_name: string | null; avatar_url: string | null } | null;
 }
 
@@ -462,6 +464,46 @@ export async function markNotificationsRead(ids?: string[]): Promise<void> {
   if (!supabase) return;
   const { error } = await supabase.rpc('mark_notifications_read', { p_ids: ids ?? null });
   if (error) console.warn('[Social] Lecture non enregistrée', error);
+}
+
+/** Supprime des notifications du compte (la base n'accepte que les siennes). */
+export async function deleteNotifications(ids: string[]): Promise<boolean> {
+  if (!supabase || ids.length === 0) return true;
+  const { error } = await supabase.from('notifications').delete().in('id', ids);
+  if (error) console.warn('[Social] Suppression non enregistrée', error);
+  return !error;
+}
+
+export interface NotifServerPrefs {
+  muted_categories: string[];
+  muted_spaces: string[];
+  auto_clean: boolean;
+}
+export const DEFAULT_NOTIF_PREFS: NotifServerPrefs = { muted_categories: [], muted_spaces: [], auto_clean: true };
+
+/** Catégories et espaces coupés, ménage automatique. Sans ligne : tout est reçu. */
+export async function getNotifServerPrefs(userId: string): Promise<NotifServerPrefs> {
+  if (!supabase) return DEFAULT_NOTIF_PREFS;
+  const { data, error } = await supabase
+    .from('notification_prefs')
+    .select('muted_categories, muted_spaces, auto_clean')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error || !data) return DEFAULT_NOTIF_PREFS;
+  return {
+    muted_categories: data.muted_categories ?? [],
+    muted_spaces: data.muted_spaces ?? [],
+    auto_clean: data.auto_clean ?? true,
+  };
+}
+
+export async function saveNotifServerPrefs(userId: string, prefs: NotifServerPrefs): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase
+    .from('notification_prefs')
+    .upsert({ user_id: userId, ...prefs, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+  if (error) console.warn('[Social] Préférences non enregistrées', error);
+  return !error;
 }
 
 /** Temps réel : rappelle `onChange` à chaque notification reçue ou modifiée. */

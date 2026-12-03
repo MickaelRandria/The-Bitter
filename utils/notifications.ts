@@ -61,6 +61,29 @@ export function markAllAsRead(ids: string[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify([...existing]));
 }
 
+const DISMISSED_KEY = 'bitter_dismissed_notifications';
+
+/** Les notifications de l'appareil supprimées de la cloche. */
+export function getDismissedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DISMISSED_KEY);
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function dismissNotifications(ids: string[]): void {
+  try {
+    const all = getDismissedIds();
+    ids.forEach((id) => all.add(id));
+    // On garde les 300 dernières : les identifiants des bilans changent chaque semaine.
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify([...all].slice(-300)));
+  } catch {
+    /* stockage indisponible : la suppression vaut pour la session */
+  }
+}
+
 export function sendTestNotification(movies: Movie[]): void {
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const count = movies.filter(

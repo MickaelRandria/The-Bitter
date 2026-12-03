@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { openBookingReturn } from '../services/bookingReturn';
-import { Bell, Loader2, X } from 'lucide-react';
+import { BarChart3, Bell, Check, Clock, Loader2, SlidersHorizontal, Trash2, Users, X, BellOff } from 'lucide-react';
 import { CinemaScreening, Movie } from '../types';
 import {
   AppNotification,
@@ -8,6 +8,10 @@ import {
   markAsRead,
   markAllAsRead,
   getNotificationPrefs,
+  saveNotificationPrefs,
+  getDismissedIds,
+  dismissNotifications,
+  NotificationPrefs,
 } from '../utils/notifications';
 import {
   SocialNotification,
@@ -17,7 +21,28 @@ import {
   getNotifications,
   markNotificationsRead,
   subscribeToNotifications,
+  deleteNotifications,
+  getNotifServerPrefs,
+  saveNotifServerPrefs,
+  DEFAULT_NOTIF_PREFS,
+  NotifServerPrefs,
 } from '../services/social';
+import {
+  FeedEntry,
+  NOTIF_FILTERS,
+  NotifFilter,
+  clearable,
+  daysLeft,
+  filterOfKind,
+  filterOfLocal,
+  groupOf,
+  isExpired,
+  isTodoKind,
+  prefCategoryOf,
+  sortFeed,
+} from '../utils/notificationFeed';
+import SwipeRow from './notifications/SwipeRow';
+import NotificationSettings from './notifications/NotificationSettings';
 import { socialMessage, formatSlot, listNames } from '../supabase/functions/notify/messages.ts';
 import { openWrapped } from './wrapped/WrappedEntry';
 import { acceptSlot } from '../services/plans';
@@ -49,7 +74,13 @@ interface NotificationCenterProps {
   onPending?: (count: number) => void;
   /** Le nombre de notifications non lues, pour le bandeau d'accueil « Active les notifications ». */
   onUnreadChange?: (count: number) => void;
+  /** Les espaces du compte : les couper un par un dans les réglages. */
+  spaces?: { id: string; name: string }[];
 }
+
+type FeedItem = { src: 'social'; n: SocialNotification } | { src: 'local'; n: AppNotification };
+const NO_SPACES: { id: string; name: string }[] = [];
+const LOCAL_PREF_KEYS: (keyof NotificationPrefs)[] = ['streak', 'weekly', 'unrated', 'monthly'];
 
 const typeIcon: Record<AppNotification['type'], string> = {
   screening: '🎟️',
@@ -83,6 +114,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
   onEngaged,
   onPending,
   onUnreadChange,
+  spaces = NO_SPACES,
 }) => {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -100,10 +132,26 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
   /** E-mail de secours : `null` tant qu'on ne sait pas, ou sans adresse. */
   const [emailPref, setEmailPrefState] = useState<boolean | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const [filter, setFilter] = useState<NotifFilter | 'all'>('all');
+  const [view, setView] = useState<'list' | 'settings'>('list');
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [menuKey, setMenuKey] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState<Set<string>>(() => getDismissedIds());
+  const [serverPrefs, setServerPrefs] = useState<NotifServerPrefs>(DEFAULT_NOTIF_PREFS);
+  const [localPrefs, setLocalPrefs] = useState<NotificationPrefs>(() => getNotificationPrefs());
 
   useEffect(() => {
-    setNotifications(computeNotifications(movies, getNotificationPrefs(), screenings));
-  }, [movies, screenings]);
+    setNotifications(computeNotifications(movies, localPrefs, screenings));
+  }, [movies, screenings, localPrefs]);
+
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    getNotifServerPrefs(userId).then((prefs) => alive && setServerPrefs(prefs));
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
 
   const loadSocial = useCallback(async () => {
     if (!userId) {
@@ -146,6 +194,13 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
   }, [open, userId]);
 
   useEffect(() => {
+    if (open) return;
+    setView('list');
+    setConfirmClear(false);
+    setMenuKey(null);
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
     const handleClick = (e: MouseEvent) => {
       if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
@@ -164,12 +219,95 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     };
   }, [open]);
 
+  const now = Date.now();
+  // Le ménage : ce qui a passé sa date de fin ne s'affiche plus.
+  const liveSocial = social.filter((n) => !(serverPrefs.auto_clean && isExpired(n.expires_at, now)));
+  const wrappedNotif = liveSocial.find((n) => n.kind === 'wrapped') ?? null;
+  const feed: FeedEntry<FeedItem>[] = sortFeed<FeedItem>([
+    ...liveSocial
+      .filter((n) => n.kind !== 'wrapped')
+      .map((n) => ({
+        key: 's:' + n.id,
+        ts: new Date(n.created_at).getTime(),
+        filter: filterOfKind(n.kind),
+        todo: isTodoKind(n.kind, !!n.read_at),
+        read: !!n.read_at,
+        item: { src: 'social' as const, n },
+      })),
+    ...notifications
+      .filter((n) => !dismissed.has(n.id))
+      .map((n) => ({
+        key: 'l:' + n.id,
+        ts: n.createdAt,
+        filter: filterOfLocal(n.type),
+        todo: n.type === 'screening' && !n.read,
+        read: n.read,
+        item: { src: 'local' as const, n },
+      })),
+  ]);
+  const counts = Object.fromEntries(NOTIF_FILTERS.map((f) => [f, feed.filter((e) => e.filter === f).length])) as Record<NotifFilter, number>;
+  const shown = filter === 'all' ? feed : feed.filter((e) => e.filter === filter);
+  const todoEntries = shown.filter((e) => e.todo);
+  const infoEntries = shown.filter((e) => !e.todo);
+  const todoCount = feed.filter((e) => e.todo).length;
+  const menuEntry = menuKey ? feed.find((e) => e.key === menuKey) ?? null : null;
+
   const socialUnread = social.filter((n) => !n.read_at).length;
-  const unreadCount = notifications.filter((n) => !n.read).length + socialUnread;
+  const unreadCount = notifications.filter((n) => !n.read && !dismissed.has(n.id)).length + socialUnread;
   useEffect(() => {
     onUnreadChange?.(unreadCount);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unreadCount]);
+
+  useEffect(() => {
+    if (!userId || !serverPrefs.auto_clean) return;
+    const expired = social.filter((n) => isExpired(n.expires_at, Date.now())).map((n) => n.id);
+    if (expired.length) deleteNotifications(expired);
+  }, [social, userId, serverPrefs.auto_clean]);
+
+  /** Supprime des entrées de la liste : en base pour le compte, sur l'appareil sinon. */
+  const removeEntries = (entries: FeedEntry<FeedItem>[]) => {
+    const socialIds = entries.flatMap((e) => (e.item.src === 'social' ? [e.item.n.id] : []));
+    const localIds = entries.flatMap((e) => (e.item.src === 'local' ? [e.item.n.id] : []));
+    if (socialIds.length) {
+      const gone = new Set(socialIds);
+      setSocial((prev) => prev.filter((n) => !gone.has(n.id)));
+      deleteNotifications(socialIds).then((ok) => {
+        if (!ok) {
+          onToast?.(t('social.failed'));
+          loadSocial();
+        }
+      });
+    }
+    if (localIds.length) {
+      dismissNotifications(localIds);
+      setDismissed((prev) => new Set([...prev, ...localIds]));
+    }
+    haptics.soft();
+    trackEvent('notifications', 'deleted', String(entries.length));
+  };
+
+  const removeMany = (entries: FeedEntry<FeedItem>[]) => {
+    if (!entries.length) return;
+    removeEntries(entries);
+    onToast?.(entries.length === 1 ? t('notifCenter.deletedOne') : t('notifCenter.deleted', { n: String(entries.length) }));
+  };
+
+  const updateServerPrefs = async (next: NotifServerPrefs) => {
+    if (!userId) return;
+    const previous = serverPrefs;
+    setServerPrefs(next);
+    const ok = await saveNotifServerPrefs(userId, next);
+    if (!ok) {
+      setServerPrefs(previous);
+      onToast?.(t('social.failed'));
+    }
+  };
+
+  const updateLocalPrefs = (next: NotificationPrefs) => {
+    saveNotificationPrefs(next);
+    setLocalPrefs(next);
+  };
 
   const handleMarkOne = (id: string) => {
     markAsRead(id);
@@ -273,68 +411,22 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     }
   };
 
-  const isEmpty = notifications.length === 0 && social.length === 0;
+  const expiryLabel = (n: SocialNotification): string | null => {
+    if (!serverPrefs.auto_clean || isTodoKind(n.kind, !!n.read_at)) return null;
+    const left = daysLeft(n.expires_at, now);
+    if (left === null) return null;
+    return left <= 1 ? t('notifCenter.expiresSoon') : t('notifCenter.expiresIn', { n: String(left) });
+  };
 
-  return (
-    <div className="relative" ref={panelRef}>
-      <button
-        onClick={() => {
-          setOpen((v) => !v);
-          if (!open) {
-            setLimit(PAGE);
-            loadSocial();
-          }
-        }}
-        data-tour="notif-bell"
-        className="relative p-2 rounded-full text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-        aria-label="Notifications"
-      >
-        <Bell size={20} />
-        {unreadCount > 0 && (
-          <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 bg-bitter-lime text-stone-900 text-[10px] font-black rounded-full flex items-center justify-center px-0.5 leading-none">
-            {unreadCount > 9 ? '9+' : unreadCount}
-          </span>
-        )}
-      </button>
+  // Le Wrapped épinglé : l'année de l'annonce et trois affiches de l'année.
+  const wrappedYear = wrappedNotif ? new Date(wrappedNotif.created_at).getFullYear() : new Date().getFullYear();
+  const wrappedPosters = movies
+    .filter((m) => m.status === 'watched' && m.posterUrl && m.dateWatched && new Date(m.dateWatched).getFullYear() === wrappedYear)
+    .sort((x, y) => (y.dateWatched || 0) - (x.dateWatched || 0))
+    .slice(0, 3)
+    .map((m) => m.posterUrl as string);
 
-      {open && (
-        <div className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 w-auto sm:w-96 top-14 sm:top-full sm:mt-2 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-2xl shadow-xl z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100 dark:border-stone-800">
-            <span className="font-bold text-stone-900 dark:text-stone-100 text-sm">
-              Notifications
-            </span>
-            {/* Sur téléphone la fenêtre couvre l'écran : toucher à côté ne
-                suffisait pas toujours à la refermer, il fallait une croix. */}
-            <div className="flex items-center gap-1">
-              {unreadCount > 0 && (
-                <button
-                  onClick={handleMarkAll}
-                  className="h-9 px-2 text-xs text-stone-500 dark:text-stone-400 hover:text-forest dark:hover:text-bitter-lime transition-colors font-semibold"
-                >
-                  {t('notifications.markAllRead')}
-                </button>
-              )}
-              <button
-                onClick={() => setOpen(false)}
-                aria-label={t('common.close')}
-                className="w-9 h-9 -mr-1.5 rounded-full flex items-center justify-center text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-              >
-                <X size={18} strokeWidth={2.5} />
-              </button>
-            </div>
-          </div>
-
-          {/* Activer les notifications d'ici aussi, tant que cet appareil ne les reçoit pas. */}
-          {userId && <PushStatusCard variant="compact" hideWhenOn source="bell" onToast={onToast} />}
-
-          <div className="max-h-[70vh] sm:max-h-96 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800">
-            {isEmpty ? (
-              <div className="px-4 py-8 text-center text-stone-400 dark:text-stone-500 text-sm">
-                Aucune notification pour le moment.
-              </div>
-            ) : (
-              <>
-                {social.slice(0, limit).map((n) => {
+  const renderSocialRow = (n: SocialNotification) => {
                   // Un film dont la séance est déjà proposée ou calée : plus besoin de « on y va quand ? ».
                   const planned = social.some(
                     (x) =>
@@ -426,6 +518,12 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
                         <p className="text-xs text-stone-500 dark:text-stone-500 mt-0.5 leading-snug">
                           {message.body} · {ago(n.created_at)}
                         </p>
+                        {expiryLabel(n) && (
+                          <p className="mt-1 flex items-center gap-1 text-[10.5px] font-bold text-stone-400 dark:text-stone-500">
+                            <Clock size={11} strokeWidth={2.6} />
+                            {expiryLabel(n)}
+                          </p>
+                        )}
                         {offersSlots && (
                           <div className="mt-2.5 space-y-1.5">
                             {openSlots.map((slot) => (
@@ -529,9 +627,9 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
                       </div>
                     </div>
                   );
-                })}
+  };
 
-                {notifications.slice(0, Math.max(0, limit - social.length)).map((n) => (
+  const renderLocalRow = (n: AppNotification) => (
                   <div
                     key={n.id}
                     role="button"
@@ -561,11 +659,288 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
                       <p className="text-xs text-stone-500 dark:text-stone-500 mt-0.5 leading-snug">
                         {n.type === 'screening' ? t('lifecycle.screeningNotification', { title: screenings.find(row => row.id === n.screeningId)?.title || '' }) : n.body}
                       </p>
+                      {n.type === 'screening' && !n.read && serverPrefs.auto_clean && (
+                        <p className="mt-1 flex items-center gap-1 text-[10.5px] font-bold text-stone-400 dark:text-stone-500">
+                          <Clock size={11} strokeWidth={2.6} />
+                          {t('notifCenter.expiresOnRate')}
+                        </p>
+                      )}
                     </div>
                   </div>
-                ))}
+  );
 
-                {social.length + notifications.length > limit && (
+  const renderEntry = (entry: FeedEntry<FeedItem>) => (
+    <div key={entry.key} className="border-b border-stone-100 dark:border-stone-800 last:border-b-0">
+      <SwipeRow onDelete={() => removeEntries([entry])} onMenu={() => { haptics.soft(); setMenuKey(entry.key); }}>
+        {entry.item.src === 'social' ? renderSocialRow(entry.item.n) : renderLocalRow(entry.item.n)}
+      </SwipeRow>
+    </div>
+  );
+
+  // Le menu d'appui long : supprimer, couper la catégorie ou l'espace, réglages.
+  const menuOptions = (() => {
+    if (!menuEntry) return null;
+    const item = menuEntry.item;
+    const close = () => setMenuKey(null);
+    const options: { icon: React.ElementType; label: string; hint?: string; danger?: boolean; run: () => void }[] = [
+      { icon: Trash2, label: t('notifCenter.menu.delete'), danger: true, run: () => { removeEntries([menuEntry]); close(); } },
+    ];
+    if (item.src === 'social' && userId) {
+      const cat = prefCategoryOf(item.n.kind);
+      if (cat !== 'invites' && cat !== 'stats' && !serverPrefs.muted_categories.includes(cat)) {
+        options.push({
+          icon: BellOff,
+          label: t('notifCenter.menu.mute', { cat: t(`notifCenter.cat.${cat}`) }),
+          hint: t('notifCenter.menu.muteHint'),
+          run: () => {
+            updateServerPrefs({ ...serverPrefs, muted_categories: [...serverPrefs.muted_categories, cat] });
+            onToast?.(t('notifCenter.muted'));
+            close();
+          },
+        });
+      }
+      const space = item.n.space_id ? spaces.find((x) => x.id === item.n.space_id) : undefined;
+      if (space && !serverPrefs.muted_spaces.includes(space.id)) {
+        options.push({
+          icon: Users,
+          label: t('notifCenter.menu.muteSpace', { name: space.name }),
+          hint: t('notifCenter.menu.muteSpaceHint'),
+          run: () => {
+            updateServerPrefs({ ...serverPrefs, muted_spaces: [...serverPrefs.muted_spaces, space.id] });
+            onToast?.(t('notifCenter.spaceMuted', { name: space.name }));
+            close();
+          },
+        });
+      }
+    }
+    if (item.src === 'local' && item.n.type !== 'screening') {
+      const key = item.n.type as keyof NotificationPrefs;
+      options.push({
+        icon: BarChart3,
+        label: t('notifCenter.menu.muteLocal'),
+        hint: t('notifCenter.menu.muteHint'),
+        run: () => {
+          updateLocalPrefs({ ...localPrefs, [key]: false });
+          onToast?.(t('notifCenter.muted'));
+          close();
+        },
+      });
+    }
+    if (userId) {
+      options.push({ icon: SlidersHorizontal, label: t('notifCenter.settings.title'), hint: t('notifCenter.menu.settingsHint'), run: () => { close(); setView('settings'); } });
+    }
+    return options;
+  })();
+
+  const clearRead = clearable(feed, true);
+  const clearAll = clearable(feed, false);
+
+  const isEmpty = notifications.length === 0 && social.length === 0;
+
+  return (
+    <div className="relative" ref={panelRef}>
+      <button
+        onClick={() => {
+          setOpen((v) => !v);
+          if (!open) {
+            setLimit(PAGE);
+            loadSocial();
+          }
+        }}
+        data-tour="notif-bell"
+        className="relative p-2 rounded-full text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+        aria-label="Notifications"
+      >
+        <Bell size={20} />
+        {todoCount > 0 ? (
+          <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 bg-bitter-lime text-stone-900 text-[10px] font-black rounded-full flex items-center justify-center px-0.5 leading-none">
+            {todoCount > 9 ? '9+' : todoCount}
+          </span>
+        ) : unreadCount > 0 ? (
+          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-bitter-lime rounded-full border-2 border-white dark:border-stone-900" />
+        ) : null}
+      </button>
+
+      {open && (
+        <div className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 w-auto sm:w-96 top-14 sm:top-full sm:mt-2 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-2xl shadow-xl z-50 overflow-hidden flex flex-col max-h-[calc(100dvh-4.5rem)] sm:max-h-[80vh]">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100 dark:border-stone-800">
+            <span className="font-bold text-stone-900 dark:text-stone-100 text-sm">
+              Notifications
+            </span>
+            {/* Sur téléphone la fenêtre couvre l'écran : toucher à côté ne
+                suffisait pas toujours à la refermer, il fallait une croix. */}
+            <div className="flex items-center gap-1">
+              {unreadCount > 0 && view === 'list' && (
+                <button
+                  onClick={handleMarkAll}
+                  className="h-9 px-2 flex items-center gap-1 text-xs text-forest dark:text-bitter-lime transition-colors font-black"
+                >
+                  <Check size={14} strokeWidth={2.8} />
+                  {t('notifications.markAllRead')}
+                </button>
+              )}
+              {userId && view === 'list' && (
+                <button
+                  onClick={() => setView('settings')}
+                  aria-label={t('notifCenter.settings.title')}
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                >
+                  <SlidersHorizontal size={17} strokeWidth={2.3} />
+                </button>
+              )}
+              {view === 'list' && feed.length > 0 && (
+                <button
+                  onClick={() => setConfirmClear(true)}
+                  aria-label={t('notifCenter.clear')}
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                >
+                  <Trash2 size={17} strokeWidth={2.3} />
+                </button>
+              )}
+              <button
+                onClick={() => setOpen(false)}
+                aria-label={t('common.close')}
+                className="w-9 h-9 -mr-1.5 rounded-full flex items-center justify-center text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+              >
+                <X size={18} strokeWidth={2.5} />
+              </button>
+            </div>
+          </div>
+
+          {/* Activer les notifications d'ici aussi, tant que cet appareil ne les reçoit pas. */}
+          {userId && <PushStatusCard variant="compact" hideWhenOn source="bell" onToast={onToast} />}
+
+          {view === 'settings' ? (
+            <div className="flex-1 min-h-0 overflow-y-auto">
+              <NotificationSettings
+                prefs={serverPrefs}
+                statsOn={LOCAL_PREF_KEYS.some((k) => localPrefs[k])}
+                spaces={spaces}
+                onChange={updateServerPrefs}
+                onStatsChange={(on) =>
+                  updateLocalPrefs(Object.fromEntries(LOCAL_PREF_KEYS.map((k) => [k, on])) as unknown as NotificationPrefs)
+                }
+                onBack={() => setView('list')}
+              />
+            </div>
+          ) : (
+          <>
+          {feed.length > 0 && (
+            <div role="tablist" className="flex gap-1.5 px-3 pb-2.5 pt-0.5 overflow-x-auto no-scrollbar border-b border-stone-100 dark:border-stone-800 shrink-0">
+              {(['all', ...NOTIF_FILTERS.filter((f) => counts[f] > 0)] as (NotifFilter | 'all')[]).map((f) => {
+                const on = filter === f;
+                return (
+                  <button
+                    key={f}
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => {
+                      haptics.soft();
+                      setFilter(f);
+                      setLimit(PAGE);
+                    }}
+                    className={`shrink-0 h-8 px-3 rounded-full flex items-center gap-1.5 text-xs font-black transition-colors ${
+                      on
+                        ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900'
+                        : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-stone-700'
+                    }`}
+                  >
+                    {f === 'all' ? t('notifCenter.all') : t(`notifCenter.filter.${f}`)}
+                    <span className="opacity-50">{f === 'all' ? feed.length : counts[f]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            {wrappedNotif && (filter === 'all' || filter === 'stats') && (
+              <button
+                onClick={() => openNotification(wrappedNotif)}
+                className="relative w-[calc(100%-1.5rem)] mx-3 mt-3 mb-1 rounded-[20px] overflow-hidden bg-[#111] text-white p-4 flex items-center gap-3.5 text-left"
+              >
+                <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(217,255,0,0.35),transparent_60%)]" />
+                {wrappedPosters.length > 0 && (
+                  <span className="relative flex shrink-0">
+                    {wrappedPosters.map((src, i) => (
+                      <img
+                        key={src}
+                        src={src}
+                        alt=""
+                        className="w-[30px] h-[45px] rounded-md object-cover shadow-lg"
+                        style={{ marginLeft: i ? -11 : 0, transform: `rotate(${(i - 1) * 8}deg)` }}
+                      />
+                    ))}
+                  </span>
+                )}
+                <span className="relative flex-1 min-w-0">
+                  <span className="block text-[10px] font-black uppercase tracking-[0.16em] text-bitter-lime">{t('notifCenter.wrapped.pinned')}</span>
+                  <span className="block mt-0.5 text-[15px] font-black tracking-tight leading-tight">
+                    {t('notifCenter.wrapped.title', { year: String(wrappedYear) })}
+                  </span>
+                  <span className="block mt-0.5 text-[11px] font-semibold opacity-70 leading-snug">{t('notifCenter.wrapped.body')}</span>
+                </span>
+                <span className="relative shrink-0 h-8 px-3.5 rounded-full bg-bitter-lime text-stone-900 flex items-center text-xs font-black">
+                  {t('notifCenter.wrapped.see')}
+                </span>
+              </button>
+            )}
+
+            {filter !== 'all' && clearable(shown, false).length > 0 && (
+              <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-stone-50 dark:bg-stone-800/50">
+                <span className="text-xs font-bold text-stone-700 dark:text-stone-200 truncate">
+                  {t('notifCenter.filterCount', { n: String(shown.length), label: t(`notifCenter.filter.${filter}`) })}
+                </span>
+                <button
+                  onClick={() => removeMany(clearable(shown, false))}
+                  className="shrink-0 h-8 px-3 rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 flex items-center gap-1.5 text-xs font-black text-[#C0392B] dark:text-red-400"
+                >
+                  <Trash2 size={13} strokeWidth={2.5} />
+                  {t('notifCenter.deleteThese', { n: String(clearable(shown, false).length) })}
+                </button>
+              </div>
+            )}
+
+            {feed.length === 0 && !wrappedNotif ? (
+              <div className="px-4 py-8 text-center text-stone-400 dark:text-stone-500 text-sm">
+                Aucune notification pour le moment.
+              </div>
+            ) : shown.length === 0 ? (
+              filter !== 'all' && filter !== 'stats' ? (
+                <div className="px-4 py-8 text-center text-stone-400 dark:text-stone-500 text-sm">{t('notifCenter.emptyFilter')}</div>
+              ) : null
+            ) : (
+              <>
+                {todoEntries.length > 0 && (
+                  <div className="flex items-center gap-2 px-4 pt-3.5 pb-2 bg-stone-50/70 dark:bg-stone-900">
+                    <span className="text-[15px] font-black tracking-tight text-stone-900 dark:text-stone-100">{t('notifCenter.todo')}</span>
+                    <span className="min-w-[20px] h-5 px-1 rounded-full bg-bitter-lime text-stone-900 text-[11px] font-black flex items-center justify-center">
+                      {todoEntries.length}
+                    </span>
+                    <span className="ml-auto text-[11px] font-semibold text-stone-500 dark:text-stone-400">{t('notifCenter.todoHint')}</span>
+                  </div>
+                )}
+                {todoEntries.map(renderEntry)}
+                {todoEntries.length > 0 && infoEntries.length > 0 && (
+                  <p className="px-4 pt-4 pb-0.5 text-[15px] font-black tracking-tight text-stone-900 dark:text-stone-100 bg-stone-50/70 dark:bg-stone-900">
+                    {t('notifCenter.info')}
+                  </p>
+                )}
+                {infoEntries.slice(0, limit).map((entry, i, list) => {
+                  const group = groupOf(entry.ts, now);
+                  const head = i === 0 || groupOf(list[i - 1].ts, now) !== group;
+                  return (
+                    <React.Fragment key={entry.key}>
+                      {head && (
+                        <p className="px-4 pt-3 pb-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 bg-stone-50/70 dark:bg-stone-900">
+                          {t(`notifCenter.group.${group}`)}
+                        </p>
+                      )}
+                      {renderEntry(entry)}
+                    </React.Fragment>
+                  );
+                })}
+                {infoEntries.length > limit && (
                   <button
                     onClick={() => {
                       haptics.soft();
@@ -573,12 +948,14 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
                     }}
                     className="w-full py-3 text-xs font-black text-forest dark:text-bitter-lime hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors"
                   >
-                    {t('notifications.showMore', { n: String(social.length + notifications.length - limit) })}
+                    {t('notifications.showMore', { n: String(infoEntries.length - limit) })}
                   </button>
                 )}
               </>
             )}
           </div>
+          </>
+          )}
 
           {userId && emailPref !== null && (
             <label className="flex items-center justify-between gap-3 px-4 py-3 border-t border-stone-100 dark:border-stone-800 text-xs text-stone-600 dark:text-stone-300 cursor-pointer">
@@ -614,6 +991,79 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 </button>
               </div>
             )
+          )}
+
+          {(confirmClear || menuEntry) && (
+            <>
+              <div
+                aria-hidden="true"
+                onClick={() => {
+                  setConfirmClear(false);
+                  setMenuKey(null);
+                }}
+                className="absolute inset-0 z-10 bg-black/45 dark:bg-black/65"
+              />
+              <section
+                role="dialog"
+                aria-label={confirmClear ? t('notifCenter.clearTitle') : t('notifCenter.menu.label')}
+                className="absolute left-0 right-0 bottom-0 z-20 bg-[#FDFCF8] dark:bg-stone-900 rounded-t-[26px] pt-2.5 pb-4 shadow-2xl"
+              >
+                <span aria-hidden="true" className="block mx-auto mb-3 w-10 h-1.5 rounded-full bg-stone-200 dark:bg-stone-700" />
+                {confirmClear ? (
+                  <div className="px-4 flex flex-col gap-2">
+                    <p className="text-lg font-black tracking-tight text-stone-900 dark:text-stone-100">{t('notifCenter.clearTitle')}</p>
+                    <p className="-mt-1 mb-1 text-xs font-semibold text-stone-500 dark:text-stone-400">{t('notifCenter.clearHint')}</p>
+                    <button
+                      disabled={clearRead.length === 0}
+                      onClick={() => {
+                        removeMany(clearRead);
+                        setConfirmClear(false);
+                      }}
+                      className="h-12 rounded-2xl px-4 flex items-center justify-between text-sm font-black bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-stone-100 disabled:opacity-40"
+                    >
+                      {t('notifCenter.clearRead')}
+                      <span className="opacity-60">{clearRead.length}</span>
+                    </button>
+                    <button
+                      disabled={clearAll.length === 0}
+                      onClick={() => {
+                        removeMany(clearAll);
+                        setConfirmClear(false);
+                        setFilter('all');
+                      }}
+                      className="h-12 rounded-2xl px-4 flex items-center justify-between text-sm font-black bg-[#C0392B] text-white disabled:opacity-40"
+                    >
+                      {t('notifCenter.clearAll')}
+                      <span className="opacity-75">{clearAll.length}</span>
+                    </button>
+                    <button onClick={() => setConfirmClear(false)} className="h-10 text-sm font-black text-stone-500 dark:text-stone-400">
+                      {t('notifCenter.cancel')}
+                    </button>
+                  </div>
+                ) : (
+                  <div>
+                    {menuOptions?.map((option) => {
+                      const Icon = option.icon;
+                      return (
+                        <button
+                          key={option.label}
+                          onClick={option.run}
+                          className="w-full flex items-center gap-3 px-4 py-3 border-t border-stone-100 dark:border-stone-800 text-left hover:bg-stone-50 dark:hover:bg-stone-800"
+                        >
+                          <Icon size={18} strokeWidth={2.2} className={option.danger ? 'text-[#C0392B] dark:text-red-400' : 'text-stone-800 dark:text-stone-100'} />
+                          <span className="flex-1 min-w-0">
+                            <span className={`block text-sm font-black ${option.danger ? 'text-[#C0392B] dark:text-red-400' : 'text-stone-900 dark:text-stone-100'}`}>
+                              {option.label}
+                            </span>
+                            {option.hint && <span className="block mt-0.5 text-[11px] font-semibold text-stone-500 dark:text-stone-400">{option.hint}</span>}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            </>
           )}
         </div>
       )}

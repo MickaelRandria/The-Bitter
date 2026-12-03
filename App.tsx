@@ -4361,6 +4361,7 @@ const App: React.FC = () => {
                 onEngaged={(source) => askPush(t('push.reasonAnswer'), source)}
                 onPending={(count) => askPush(t('push.reasonPending', { count: String(count) }), 'pending')}
                 onUnreadChange={setBellUnread}
+                spaces={mySpaces}
               />
               {/* Le feedback vit dans les paramètres du profil : le header n'a de
                   place que pour les actions vraiment fréquentes. */}

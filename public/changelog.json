@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-02-wrapped-2",
-  "label": "Version du 2 décembre",
+  "version": "2026-12-03-notifications",
+  "label": "Version du 3 décembre",
   "items": [
+    {
+      "title": "Des notifications rangées",
+      "body": "La cloche montre la plus récente en haut, avec ce qui attend ta réponse dans « À faire ». Trie par Espaces, Films, Séances, Séries ou Tes stats, supprime une notification en la glissant vers la gauche, ou tout un filtre d’un coup, ou vide les lues. Appuie longtemps sur une notification pour couper ce type ou un espace, et règle tout dans les réglages de la cloche. Ce qui n’a plus d’intérêt s’efface tout seul, et ton Wrapped reste épinglé en haut."
+    },
     {
       "title": "Ton Wrapped, en musique",
       "body": "Le Wrapped se joue maintenant en musique (coupe le son d’un toucher en haut). Ton récap se partage en story avec « 2026 » rempli des images de tes films, et ton top 5 a la même story en vert. Si tu as vu au moins 10 films sortis en France en 2026, tu peux aussi lancer un Wrapped des seules sorties de l’année. Et la carte reste sur ton accueil pour le rejouer."
