@@ -94,7 +94,7 @@ const describe = (draft: TicketDraft, existingScreenings: CinemaScreening[]) => 
 };
 
 /**
- * Importer des billets UGC depuis une capture d'écran.
+ * Importer des billets UGC ou mk2 depuis une capture d'écran.
  *
  * Le parcours tient en un geste : choisir la capture de « Mes billets ». Tout
  * le reste — lire, retrouver chaque séance dans le vrai programme, trouver la
@@ -359,7 +359,7 @@ const TicketImportModal: React.FC<TicketImportModalProps> = ({
             <p className="mt-1 text-xs font-medium text-stone-500 dark:text-stone-400">
               {phase === 'review'
                 ? 'Vérifie la liste, puis ajoute tout d’un coup.'
-                : 'Une image par séance, depuis l’app UGC. Avec le QR code, ton billet t’attend le jour J.'}
+                : 'Une image par séance, depuis l’app UGC ou ton billet mk2. Avec le QR code, ton billet t’attend le jour J.'}
             </p>
           </div>
           <button
@@ -438,7 +438,7 @@ const TicketImportModal: React.FC<TicketImportModalProps> = ({
                 <p className="text-sm font-black text-charcoal dark:text-white">
                   {phase === 'reading'
                     ? `Lecture de ${imageCount} image${imageCount > 1 ? 's' : ''}…`
-                    : 'Vérification dans le programme UGC…'}
+                    : 'Vérification dans le programme du cinéma…'}
                 </p>
                 <p className="mt-1 text-xs font-medium text-stone-500 dark:text-stone-400">
                   {phase === 'reading' ? 'Quelques secondes.' : 'Chaque séance est cherchée dans la grille publiée.'}
@@ -452,7 +452,7 @@ const TicketImportModal: React.FC<TicketImportModalProps> = ({
               {notice && <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">{notice}</p>}
               {drafts.length > 0 && drafts.every((draft) => draft.match === null) && (
                 <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
-                  Le programme UGC ne répond pas : les séances sont reprises telles que lues, vérifie-les.
+                  Le programme du cinéma ne répond pas : les séances sont reprises telles que lues, vérifie-les.
                 </p>
               )}
 
@@ -460,6 +460,7 @@ const TicketImportModal: React.FC<TicketImportModalProps> = ({
                 {drafts.map((draft) => {
                   const view = describe(draft, existingScreenings);
                   const checked = draft.selected && view.selectable;
+                  const brand = draft.match?.cinema?.chain === 'mk2' ? 'mk2' : 'UGC';
                   const status = view.isPast
                     ? { tone: 'muted', text: 'Séance déjà passée' }
                     : view.attachQr
@@ -474,13 +475,13 @@ const TicketImportModal: React.FC<TicketImportModalProps> = ({
                               text: `Déjà prévu ${dayFormatter.format(view.sameFilmElsewhere.startsAt)} à ${timeFormatter.format(view.sameFilmElsewhere.startsAt)}. Deux séances, c’est voulu ?`,
                             }
                         : draft.showing
-                          ? { tone: 'ok', text: 'Retrouvée dans le programme UGC' }
+                          ? { tone: 'ok', text: `Retrouvée dans le programme ${brand}` }
                           : draft.match?.status === 'time-mismatch'
                             ? { tone: 'warn', text: `Pas de séance à ${draft.scanned.time} dans le programme. Laquelle ?` }
                             : draft.match?.status === 'cinema-unknown'
-                              ? { tone: 'warn', text: 'Cinéma hors UGC : séance reprise telle que lue' }
+                              ? { tone: 'warn', text: 'Cinéma hors UGC et mk2 : séance reprise telle que lue' }
                               : draft.match?.status === 'not-found'
-                                ? { tone: 'warn', text: 'Absente du programme UGC : vérifie le jour et l’heure' }
+                                ? { tone: 'warn', text: `Absente du programme ${brand} : vérifie le jour et l’heure` }
                                 : { tone: 'warn', text: 'Non vérifiée : reprise telle que lue' };
 
                   return (

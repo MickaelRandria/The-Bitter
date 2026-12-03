@@ -1,0 +1,138 @@
+{
+ "films": [
+  {
+   "id": "HO00007028",
+   "title": "Camembert",
+   "runTime": 92,
+   "graphicUrl": "https://srv-web-vista.mk2.com/CDN/media/entity/get/FilmPosterGraphic/HO00007028"
+  }
+ ],
+ "sessions": [
+  {
+   "id": "0007-69837",
+   "filmId": "HO00007028",
+   "cinemaId": "0007",
+   "showTime": "2026-12-04T08:40:00.000Z",
+   "sessionId": "69837",
+   "isSoldOut": false,
+   "seatsAvailable": 56,
+   "screenName": "SALLE 4",
+   "attributes": [
+    {
+     "shortName": "VF"
+    },
+    {
+     "shortName": "2D"
+    }
+   ]
+  },
+  {
+   "id": "0007-69833",
+   "filmId": "HO00007028",
+   "cinemaId": "0007",
+   "showTime": "2026-12-04T10:40:00.000Z",
+   "sessionId": "69833",
+   "isSoldOut": false,
+   "seatsAvailable": 56,
+   "screenName": "SALLE 4",
+   "attributes": [
+    {
+     "shortName": "VF"
+    },
+    {
+     "shortName": "2D"
+    }
+   ]
+  },
+  {
+   "id": "0007-69845",
+   "filmId": "HO00007028",
+   "cinemaId": "0007",
+   "showTime": "2026-12-04T12:50:00.000Z",
+   "sessionId": "69845",
+   "isSoldOut": false,
+   "seatsAvailable": 56,
+   "screenName": "SALLE 4",
+   "attributes": [
+    {
+     "shortName": "2D"
+    },
+    {
+     "shortName": "VF"
+    }
+   ]
+  },
+  {
+   "id": "0007-69840",
+   "filmId": "HO00007028",
+   "cinemaId": "0007",
+   "showTime": "2026-12-04T14:50:00.000Z",
+   "sessionId": "69840",
+   "isSoldOut": false,
+   "seatsAvailable": 54,
+   "screenName": "SALLE 4",
+   "attributes": [
+    {
+     "shortName": "2D"
+    },
+    {
+     "shortName": "VF"
+    }
+   ]
+  },
+  {
+   "id": "0007-69853",
+   "filmId": "HO00007028",
+   "cinemaId": "0007",
+   "showTime": "2026-12-04T17:00:00.000Z",
+   "sessionId": "69853",
+   "isSoldOut": false,
+   "seatsAvailable": 92,
+   "screenName": "SALLE 2",
+   "attributes": [
+    {
+     "shortName": "VF"
+    },
+    {
+     "shortName": "2D"
+    }
+   ]
+  },
+  {
+   "id": "0007-69865",
+   "filmId": "HO00007028",
+   "cinemaId": "0007",
+   "showTime": "2026-12-04T19:00:00.000Z",
+   "sessionId": "69865",
+   "isSoldOut": false,
+   "seatsAvailable": 52,
+   "screenName": "SALLE 4",
+   "attributes": [
+    {
+     "shortName": "VF"
+    },
+    {
+     "shortName": "2D"
+    }
+   ]
+  },
+  {
+   "id": "0007-69861",
+   "filmId": "HO00007028",
+   "cinemaId": "0007",
+   "showTime": "2026-12-04T21:00:00.000Z",
+   "sessionId": "69861",
+   "isSoldOut": false,
+   "seatsAvailable": 56,
+   "screenName": "SALLE 4",
+   "attributes": [
+    {
+     "shortName": "2D"
+    },
+    {
+     "shortName": "VF"
+    }
+   ]
+  }
+ ]
+}

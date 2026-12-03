@@ -86,7 +86,7 @@ const parisToday = () => {
  * sur l'affiche, « HUNGER GAMES : L'EMBRASEMENT » dessous), et le siège (« E16 »)
  * imprimé près de la salle.
  */
-const instructions = (today: { iso: string; label: string }) => `Tu lis des captures d'écran de billets de cinéma : l'application ou le site UGC, un e-billet, un e-mail de confirmation, un billet papier photographié. Tu relèves chaque séance RÉSERVÉE qui y figure, et rien d'autre.
+const instructions = (today: { iso: string; label: string }) => `Tu lis des captures d'écran de billets de cinéma : l'application ou le site UGC, un billet mk2 (pass Wallet « mk2 Tickets », « SÉANCE DU jj/mm/aaaa hh:mm »), un e-billet, un e-mail de confirmation, un billet papier photographié. Tu relèves chaque séance RÉSERVÉE qui y figure, et rien d'autre.
 
 Nous sommes le ${today.label} (${today.iso}), à Paris.
 
@@ -96,7 +96,7 @@ Réponds uniquement par un objet JSON de cette forme :
 RÈGLES
 - Une entrée par séance réservée. Ignore les films simplement à l'affiche, mis en avant ou recommandés, les publicités, et les horaires seulement proposés à la réservation.
 - title : le titre du film tel qu'il est écrit en toutes lettres, SOUS ou à côté de l'affiche, en entier (sous-titre compris). Jamais le titre stylisé imprimé sur l'affiche, souvent tronqué.
-- cinema : le nom du cinéma tel qu'il est écrit, par exemple « UGC Ciné Cité Les Halles ». Chaîne vide s'il n'apparaît pas.
+- cinema : le nom du cinéma tel qu'il est écrit, par exemple « UGC Ciné Cité Les Halles » ou « MK2 NATION ». Chaîne vide s'il n'apparaît pas.
 - date : le jour de la séance. « Aujourd'hui », « ce soir », « cet après-midi » désignent aujourd'hui ; « demain » le jour suivant ; un jour écrit sans année (« samedi 17/10 ») la prochaine date correspondante à partir d'aujourd'hui.
 - Tout ce qui est imprimé SUR l'affiche du film (« De retour au cinéma », « À partir du 7 octobre », « Le 12 novembre au cinéma »…) est de la publicité : ce n'est jamais le jour, l'heure ni le titre de la séance.
 - time : l'heure de DÉBUT de la séance, sur 24 heures. Jamais l'heure de fin, ni celle de l'ouverture des portes.

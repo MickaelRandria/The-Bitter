@@ -10,6 +10,7 @@ import {
   resolveCinema,
   titleSimilarity,
 } from './ticketMatch.ts';
+import { isMk2Name, MK2_API_URL, MK2_CINEMAS, Mk2Showing, mk2ShowingsOn, parseMk2Sessions } from './mk2.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -334,6 +335,20 @@ const getCinemaDay = async (
   return day;
 };
 
+/** Toute la programmation d'une salle mk2 : une réponse, mise en cache trois heures. */
+const cachedMk2 = new Map<string, { expiresAt: number; showings: Mk2Showing[] }>();
+const getMk2Complex = async (complexSlug: string): Promise<Mk2Showing[]> => {
+  const cached = cachedMk2.get(complexSlug);
+  if (cached && cached.expiresAt > Date.now()) return cached.showings;
+  const response = await fetchWithTimeout(`${MK2_API_URL}/cinema-complex/${encodeURIComponent(complexSlug)}/sessions`, {
+    headers: { Accept: 'application/json', 'User-Agent': 'The-Bitter cinema directory (https://thebitter.watch)' },
+  });
+  if (!response.ok) throw new Error(`mk2 sessions ${response.status}`);
+  const showings = parseMk2Sessions(await response.json());
+  cachedMk2.set(complexSlug, { showings, expiresAt: Date.now() + SHOWTIMES_CACHE_MS });
+  return showings;
+};
+
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -611,6 +626,53 @@ Deno.serve(async (req) => {
 
     const items = [];
     for (const ticket of tickets) {
+      // Un billet mk2 se cherche dans la grille mk2, jamais dans un UGC ; un
+      // « mk2 » sans nom de salle lisible reste un cinéma inconnu.
+      const mk2Read = ticket.cinema.replace(/\bmk\s+2\b/gi, 'mk2');
+      if (isMk2Name(mk2Read)) {
+        const mk2 = isGenericCinemaName(mk2Read) ? null : resolveCinema(mk2Read, MK2_CINEMAS);
+        const mk2Cinema = mk2 ? MK2_CINEMAS.find((entry) => entry.id === mk2.id) ?? null : null;
+        const day = isoToUgcDate(ticket.date);
+        if (!mk2Cinema) {
+          items.push({ status: 'cinema-unknown', cinema: null, showing: null, alternatives: [] });
+          continue;
+        }
+        const cinemaOut = { id: mk2Cinema.id, name: mk2Cinema.name, city: mk2Cinema.city, chain: 'mk2' };
+        if (!day || !ticket.title || !ticket.time) {
+          items.push({ status: 'not-found', cinema: cinemaOut, showing: null, alternatives: [] });
+          continue;
+        }
+        let showings: Mk2Showing[];
+        try {
+          showings = mk2ShowingsOn(await getMk2Complex(mk2Cinema.complexSlug), mk2Cinema.vistaId, day);
+        } catch (error) {
+          console.warn('[Cinema directory] Grille mk2 indisponible pour un billet', { cinema: mk2Cinema.id, error: String(error) });
+          items.push({ status: 'unavailable', cinema: cinemaOut, showing: null, alternatives: [] });
+          continue;
+        }
+        const describeMk2 = (showing: ProgrammeShowing) => {
+          const full = showing as Mk2Showing;
+          return {
+            id: full.id,
+            title: full.title,
+            startsAt: new Date(full.startsAt).toISOString(),
+            version: full.version,
+            room: full.room,
+            endTime: full.endTime,
+            bookingUrl: full.bookingUrl,
+            posterUrl: full.posterUrl,
+          };
+        };
+        const result = findShowing(ticket, showings);
+        items.push({
+          status: result.status,
+          cinema: cinemaOut,
+          showing: result.showing ? describeMk2(result.showing) : null,
+          alternatives: result.alternatives.map(describeMk2),
+        });
+        continue;
+      }
+
       // Un billet sans nom de cinéma lisible est présumé pris dans le cinéma
       // habituel ; un nom lisible qui ne ressemble à aucun UGC ne l'est jamais.
       const cinema = isGenericCinemaName(ticket.cinema)

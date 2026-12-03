@@ -34,7 +34,7 @@ export interface ScannedTicket {
 
 export type TicketMatchStatus = 'matched' | 'time-mismatch' | 'not-found' | 'cinema-unknown' | 'unavailable';
 
-/** Une séance telle qu'UGC la publie. */
+/** Une séance telle qu'UGC ou mk2 la publie. */
 export interface TicketShowing {
   id: string;
   title: string;
@@ -48,7 +48,8 @@ export interface TicketShowing {
 
 export interface TicketMatch {
   status: TicketMatchStatus;
-  cinema: { id: string; name: string; city: string } | null;
+  /** `chain` vaut « mk2 » pour un billet mk2, absent pour UGC. */
+  cinema: { id: string; name: string; city: string; chain?: 'ugc' | 'mk2' } | null;
   /** Renseignée seulement quand le film ET l'heure figurent dans la grille. */
   showing: TicketShowing | null;
   /** Les autres horaires du même film ce jour-là, du plus proche au plus lointain. */

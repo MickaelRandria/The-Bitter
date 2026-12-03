@@ -60,7 +60,7 @@ export const normalizeText = (value: string) =>
  * Les Halles » qu'à « Bercy » — trois mots sur quatre en commun.
  */
 const CINEMA_STOPWORDS = new Set([
-  'ugc', 'cine', 'cite', 'cinema', 'cinemas', 'le', 'la', 'les', 'l', 'de', 'du', 'des', 'd',
+  'ugc', 'mk2', 'cine', 'cite', 'cinema', 'cinemas', 'le', 'la', 'les', 'l', 'de', 'du', 'des', 'd',
 ]);
 
 const distinctiveTokens = (value: string) =>
