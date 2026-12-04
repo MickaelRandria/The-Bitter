@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fonction 5 · Ton jumeau ciné (animation)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Animation de la Fonction 5 : l'onglet Amis des Stats, « Ton jumeau ciné ».
+   Le groupe des Fonctions 1 et 4 ; pourcentages et notes d'exemple dans l'objet A, en bas. Pas de vert citron. */
+:root{--sand:#F2EFE9;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.layer{position:absolute;inset:0;overflow:hidden}
+#green{background:radial-gradient(130% 90% at 0% 0%,#EDEAE0 0%,#9DB0A2 18%,#3D6450 36%,#143326 58%,#050C09 85%)}
+.shot{position:absolute;inset:0;visibility:hidden}
+.safe{position:absolute;top:190px;bottom:470px;left:84px;right:150px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.ctr{align-items:center;text-align:center}
+.d{font-weight:900;letter-spacing:-.05em;line-height:.98}
+.h1{font-size:118px}.h2{font-size:96px}.h3{font-size:72px;letter-spacing:-.045em;line-height:1.02}
+.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.cream{color:var(--cream)}.forest{color:var(--forest)}
+.lab{font-size:34px;font-weight:800;color:var(--mute);letter-spacing:-.01em}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;flex:none}
+.aff{display:flex;align-items:center;gap:28px}
+.aff .n{width:150px;font-size:46px;font-weight:900;letter-spacing:-.03em}
+.aff .tr{flex:1;height:22px;border-radius:22px;background:#E4DED3;overflow:hidden;position:relative}
+.aff .tr i{position:absolute;inset:0 auto 0 0;border-radius:22px;background:var(--ink)}
+.aff b{width:150px;text-align:right;font-size:58px;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.big{font-size:330px;font-weight:900;letter-spacing:-.075em;line-height:.85;font-variant-numeric:tabular-nums}
+.big span{font-size:150px;letter-spacing:-.03em;margin-left:14px}
+.poster{display:flex;align-items:center;gap:36px}
+.poster img{width:160px;height:236px;object-fit:cover;border-radius:28px;box-shadow:0 24px 60px rgba(26,26,26,.25)}
+.poster b{font-size:64px;font-weight:900;letter-spacing:-.045em;line-height:1}
+.rule{position:relative;height:470px;margin:0 90px}
+.rule .ln{position:absolute;left:0;right:0;top:229px;height:12px;border-radius:12px;background:#DCD5C8}
+.rule .tk{position:absolute;top:214px;font-size:34px;font-weight:800;color:#A29B90}
+.pin{position:absolute;width:0;display:flex;align-items:center}
+.pin.up{top:0;height:215px;flex-direction:column-reverse;justify-content:flex-start}
+.pin.dn{top:255px;flex-direction:column}
+.pin .v{margin:6px 0;font-size:54px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pin .who{font-size:30px;font-weight:800;color:var(--mute);white-space:nowrap}
+.logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1;color:var(--cream)}
+</style>
+</head>
+<body>
+<div class="layer" style="background:var(--sand)"></div>
+<div class="layer" id="green"></div>
+
+<!-- 1 · L'accroche -->
+<section class="shot" data-t="0 2.8"><div class="safe">
+  <p class="d h1" data-a="up .08 .5">Dans ma bande,</p>
+  <p class="d h1 forest" data-a="up .7 .5">qui a vraiment les mêmes goûts que moi&nbsp;?</p>
+</div></section>
+
+<!-- 2 · Les affinités -->
+<section class="shot" data-t="2.8 6.4"><div class="safe" style="gap:50px">
+  <div data-a="up 2.85 .4"><p class="d h3">Tes affinités</p><p class="lab" style="margin-top:12px">D’après les films notés en commun</p></div>
+  <div id="affs" style="display:flex;flex-direction:column;gap:44px"></div>
+</div></section>
+
+<!-- 3 · Le jumeau -->
+<section class="shot" data-t="6.4 10.4"><div class="safe" style="gap:34px">
+  <p class="d h3 cream" data-a="up 6.55 .4">Ton jumeau ciné</p>
+  <div style="display:flex;align-items:center;gap:30px" data-a="up 6.8 .45"><div class="av" id="twAv" style="width:150px;height:150px;font-size:66px;box-shadow:0 0 0 8px rgba(253,252,248,.25)"></div><p class="d cream" style="font-size:110px" id="twN"></p></div>
+  <p class="big cream" data-a="up 7.1 .5"><b id="twP" style="font-weight:900">0</b><span>%</span></p>
+  <p class="d cream" style="font-size:54px;letter-spacing:-.035em;line-height:1.1;opacity:.85" data-a="fade 8.3 .45" id="twL"></p>
+</div></section>
+
+<!-- 4 · D'accord -->
+<section class="shot" data-t="10.4 14.2"><div class="safe" style="gap:40px">
+  <p class="d h2" data-a="up 10.45 .4">Vous êtes d’accord sur</p>
+  <div class="poster" data-a="up 10.75 .45"><img src="assets/dune.jpg"><b>Dune, deuxième partie</b></div>
+  <div class="rule" id="ruleA" data-a="fade 11.2 .3"></div>
+</div></section>
+
+<!-- 5 · Le film qui divise -->
+<section class="shot" data-t="14.2 18.6"><div class="safe" style="gap:28px">
+  <p class="d h2" data-a="up 14.25 .4">Et le film qui vous divise</p>
+  <div class="poster" data-a="up 14.55 .45"><img src="assets/fleurs.jpg"><b>Changer l’eau des fleurs</b></div>
+  <div class="rule" id="ruleB" data-a="fade 15.0 .3"></div>
+  <p class="d forest" style="font-size:64px;letter-spacing:-.045em;line-height:1.04" data-a="up 16.8 .45" id="divL"></p>
+</div></section>
+
+<!-- 6 · La question -->
+<section class="shot" data-t="18.6 21.4"><div class="safe" style="gap:44px">
+  <p class="d cream" style="font-size:128px" data-a="up 18.7 .5">Et toi, c’est qui ton jumeau ciné&nbsp;?</p>
+  <p class="t" style="color:rgba(253,252,248,.78);font-size:44px" data-a="fade 19.6 .45">Stats › Amis, dès trois films notés en commun.</p>
+</div></section>
+
+<!-- 7 · La fin -->
+<section class="shot" data-t="21.4 24"><div class="safe ctr" style="gap:56px">
+  <div data-a="pop 21.5 .55"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm" data-a="up 21.9 .5">The Bitter.</p>
+  <p class="t" style="font-size:46px;color:rgba(253,252,248,.8)" data-a="fade 22.35 .5">Note tes films avec ta bande.</p>
+</div></section>
+
+<script src="motion-engine.js"></script>
+<script>
+{
+/* ===== Exemple : le groupe des Fonctions 1 et 4 ===== */
+const A={friends:[{n:'Sarah',c:'#8A6A9A',score:86},{n:'Hugo',c:'#3F5E8C',score:71},{n:'Inès',c:'#C2553A',score:64},{n:'Lucas',c:'#8A6A2E',score:38}],
+  twin:{common:23,gap:'0,8'},
+  agree:{me:8.0,them:8.5},                 // Dune : toi et Sarah
+  divide:{who:2,me:8.5,them:3.0}};         // Changer l'eau des fleurs : toi et Lucas
+const ME={n:'Toi',c:'#1A1A1A'};
+/* ==================================================== */
+const $=id=>document.getElementById(id);
+const fr=n=>n.toFixed(1).replace('.',',');
+const av=(p,s)=>`<div class="av" style="width:${s}px;height:${s}px;font-size:${s*.44}px;background:${p.c}">${p.n[0]}</div>`;
+const F=A.friends,T=F[0],D=F.find((_,i)=>i===3);
+/* les barres arrivent dans le désordre, puis on voit le plus long */
+const ORDER=[2,0,3,1];
+$('affs').innerHTML=ORDER.map((fi,j)=>{const f=F[fi];return `<div class="aff" data-a="left ${3.3+j*.2} .4">${av(f,96)}<span class="n">${f.n}</span><span class="tr"><i id="ab${fi}" style="width:0"></i></span><b id="ap${fi}">0 %</b></div>`}).join('');
+$('twAv').style.background=T.c;$('twAv').textContent=T.n[0];$('twN').textContent=T.n;
+$('twL').textContent=`${A.twin.common} films notés tous les deux. ${A.twin.gap} point d’écart en moyenne.`;
+$('divL').textContent=`${fr(A.divide.me-A.divide.them)} points d’écart avec ${D.n}. Le débat est ouvert.`;
+const rule=(id,them,mine,p)=>{$(id).innerHTML=`<div class="ln"></div>`+`<span class="tk" style="left:-58px">0</span><span class="tk" style="left:calc(100% + 22px)">10</span>`
+  +`<div class="pin dn" id="${id}m">${av(ME,120)}<span class="v">${fr(mine)}</span><span class="who">toi</span></div><div class="pin up" id="${id}t">${av(p,120)}<span class="v">${fr(them)}</span><span class="who">${p.n}</span></div>`};
+rule('ruleA',A.agree.them,A.agree.me,T);rule('ruleB',A.divide.them,A.divide.me,D);
+const pins=(id,s,mine,them,fromMid)=>(t,k)=>{const p=k(t,s,.9,'io');
+  const m=fromMid?6.4+(mine-6.4)*p:mine*p,h=fromMid?6.4+(them-6.4)*p:them*p;
+  $(id+'m').style.left=m*10+'%';$(id+'t').style.left=h*10+'%';};
+const pA=pins('ruleA',11.3,A.agree.me,A.agree.them,false),pB=pins('ruleB',15.3,A.divide.me,A.divide.them,true);
+Motion({duration:24,
+  green:t=>{const c=x=>Math.min(1,Math.max(0,x));
+    if(t<10.4)return[c((t-6.4)/.32),'circle'];
+    if(t<18.6)return[1-c((t-10.4)/.24),'wipe'];
+    return[c((t-18.6)/.32),'circle']},
+  custom:(t,{k})=>{
+    ORDER.forEach((fi,j)=>{const p=k(t,3.6+j*.2,1.1,'io');$('ab'+fi).style.width=F[fi].score*p+'%';$('ap'+fi).textContent=Math.round(F[fi].score*p)+' %'});
+    /* le plus fort passe en vert, les autres s'effacent un peu */
+    const hi=k(t,5.4,.35);ORDER.forEach(fi=>{$('ab'+fi).style.background=fi===0?`rgb(${26+36*hi},${26+56*hi},${26+30*hi})`:`rgba(26,26,26,${1-.6*hi})`;$('ap'+fi).style.opacity=fi===0?1:1-.55*hi});
+    $('twP').textContent=Math.round(T.score*k(t,7.2,1.1,'io'));
+    pA(t,k);pB(t,k);
+  }});
+}
+</script>
+</body>
+</html>
