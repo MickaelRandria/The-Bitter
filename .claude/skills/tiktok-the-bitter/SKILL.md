@@ -21,18 +21,21 @@ Le fonctionnement technique (moteur, rendu MP4, planche, Notion) est dans `video
 
 ## Le son
 
-- Seulement des transitions, légères : un souffle doux à chaque changement de plan, un souffle plus long et plus grave quand le vert s'ouvre. Rien d'autre : pas de pop, de clic, de ding, de tic-tac ni de bip (jugé trop cliché, « trop grossier »).
-- Les souffles viennent de `video/sfx/` (les sons choisis par le propriétaire, pas d'autres) et sont posés par `video/source/sfx.py` : attaque adoucie, aigus coupés, crête à -12 dB pour passer sous la voix off et la musique.
-- Une nouvelle vidéo, ou un minutage changé, veut dire de nouvelles coupes dans `CUES`.
+La référence, ce sont les films produit Apple : une voix posée et la musique, rien d'autre.
+
+- Aucun bruitage. Les sons de la compilation (`video/sfx/`), pops, dings, tic-tac et souffles compris, ont été jugés « trop goofy » : on ne les remet pas.
+- La musique se pose dans TikTok.
 
 ## La voix off
 
-Chaque épisode a un `voix-off.md`, à enregistrer par le propriétaire (dans l'éditeur TikTok, « Voix off », ou au téléphone puis posée au montage).
+Chaque épisode a un `voix-off.md`, générée avec ElevenLabs puis posée par `video/source/voix.py`.
 
-- À la première personne, comme un vocal à un pote, jamais comme une pub. Même histoire que la vidéo : question à 0 s, « mais » et « donc » entre les plans, la chute dite sur l'image qui la montre.
-- La voix complète l'écran au lieu de le lire mot à mot : l'écran garde la phrase, la voix donne la note, l'émotion, la blague (« J'ai dormi », « Non ! » sur le spoiler). La vidéo doit rester compréhensible sans le son.
-- Au plus 3 mots par seconde ; une réplique peut déborder sur le début du plan suivant. Silence sur les compteurs qui montent et sur l'écran de fin.
-- Chaque réplique a sa seconde de départ, calée sur ce qui apparaît à l'écran, et une note de ton. Le texte d'un bloc est en dessous, pour s'entraîner.
+- Le ton des films Apple : calme, sûr, phrases courtes et déclaratives, aucune imitation ni exclamation (« Non ! »), aucun mot d'argot appuyé. L'humour passe par l'écrit et le silence (« Lucas, on doit parler. »), pas par le jeu.
+- La structure du skill reste : question à 0 s, « mais » et « donc », la chute dite sur l'image qui la montre.
+- La voix complète l'écran au lieu de le lire mot à mot ; la vidéo reste compréhensible sans le son.
+- Au plus 2,5 mots par seconde ; silence sur les compteurs qui montent et sur l'écran de fin.
+- Chiffres écrits en lettres (« six virgule sept ») pour que la synthèse les lise bien.
+- Le fichier donne un bloc à coller dans ElevenLabs (Multilingual v2, répliques séparées par `<break time="1.2s" />`) et le tableau « Calage » (seconde de départ de chaque réplique). `voix.py` coupe la génération aux pauses, pose chaque réplique à sa seconde et sort deux versions : `-voix.mp4` et `-sans-voix.mp4`.
 - Toute donnée d'exemple dite à voix haute est signalée, et la voix off se réécrit en même temps que la vidéo.
 
 ## Les 5 étapes, appliquées à The Bitter
@@ -81,6 +84,6 @@ Puis casser la prédiction : une note qui surprend, un écart avec Internet, un 
 5. **Chutes** : chaque élément posé au début, et le moment où il revient.
 6. **Partage** : la phrase que dit celui qui envoie la vidéo à un ami.
 
-Puis écrire `voix-off.md` (voir « La voix off ») et ajouter les coupes du plan dans `CUES` de `sfx.py`.
+Puis écrire `voix-off.md` (voir « La voix off »).
 
 Puis vérifier le rendu sur une planche contact à 2 images par seconde : rien ne se chevauche, chaque plan se lit, pas de vert fluo.
