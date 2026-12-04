@@ -1,6 +1,6 @@
 # Fonction 3 : les avis, sans les spoilers
 
-1080 × 1920, 24,4 s · À publier le samedi 12 décembre · Couleur : le vert de l’icône
+1080 × 1920, 26 s · À publier le samedi 12 décembre · Couleur : le vert de l’icône
 
 > Chiffres et résumé d’exemple (Dune, deuxième partie), dans l’objet D de `source/motion-f3.html`. Avant de publier, reprendre ce qu’affiche « Ce qu’en dit Internet » sur la fiche du film dans l’app, puis refaire la vidéo.
 
@@ -16,9 +16,9 @@ Les images sont tirées de la vidéo (`out/fonction-3-ce-qu-en-dit-internet.mp4`
 | 04.png | 0:06,8 | 0:10,2 | Le verdict | une tuile par frappe | Objet : Carte du film, ton, puis SensCritique, IMDb, presse, critiques positives. |
 | 05.png | 0:10,2 | 0:13,6 | Le résumé | tenu | Objet : Ce qu’on adore, ce qui divise, ce qui déçoit. |
 | 06.png | 0:13,6 | 0:16,6 | Critère par critère | une ligne par frappe | Objet : Histoire, Image, Jeu, Son, chacun avec son ton. |
-| 07.png | 0:16,6 | 0:19,4 | Pour toi | le drop | Bascule : Fond vert, la ligne qui part de tes notes. |
-| 08.png | 0:19,4 | 0:21,8 | Déjà noté | tenu | Texte : La carte se replie une fois le film noté, pour ne pas peser sur ta note. |
-| 09.png | 0:21,8 | 0:24,4 | La fin | la musique s’éteint | Forme : L’icône, « The Bitter. », « Les avis, sans les spoilers. » |
+| 07.png | 0:16,6 | 0:21,0 | Pour toi | le drop | Bascule : Fond vert. Ce qui compte le plus dans tes notes, « L’image. » en grand, puis le verdict d’Internet sur ce critère. Pas de vert citron. |
+| 08.png | 0:21,0 | 0:23,4 | Déjà noté | tenu | Texte : La carte se replie une fois le film noté, pour ne pas peser sur ta note. |
+| 09.png | 0:23,4 | 0:26,0 | La fin | la musique s’éteint | Forme : L’icône, « The Bitter. », « Les avis, sans les spoilers. » |
 
 ## Texte sous la vidéo
 

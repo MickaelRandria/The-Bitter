@@ -46,6 +46,7 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 .crow:first-of-type{border-top:0}
 .fold{background:#fff;border-radius:40px;padding:36px 44px;display:flex;align-items:center;justify-content:space-between;font-size:46px;font-weight:900;letter-spacing:-.035em;box-shadow:0 18px 50px rgba(26,26,26,.08)}
 .fold svg{width:44px;height:44px}
+.ptag{display:inline-block;border:4px solid rgba(253,252,248,.55);color:var(--cream);border-radius:999px;padding:14px 34px;font-size:40px;font-weight:800;letter-spacing:-.02em}
 .logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
 .wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1}
 .wm i{font-style:normal;color:var(--lime)}
@@ -91,24 +92,27 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 </div></section>
 
 <!-- 7 · Pour toi -->
-<section class="shot" data-t="16.6 19.4"><div class="safe" style="gap:44px">
-  <p class="d h3 cream" style="color:var(--lime)" data-a="up 16.7 .4">Pour toi</p>
-  <p class="d cream" style="font-size:84px;letter-spacing:-.045em;line-height:1.03" data-a="up 16.95 .5" id="foryou"></p>
-  <p class="t" style="color:rgba(253,252,248,.78)" data-a="fade 17.9 .4">D’après ce qui pèse le plus dans tes notes.</p>
+<section class="shot" data-t="16.6 21"><div class="safe" style="gap:0">
+  <div data-a="pop 16.7 .45" style="align-self:flex-start"><span class="ptag">Pour toi</span></div>
+  <p class="t" style="color:rgba(253,252,248,.72);font-size:44px;margin-top:64px" data-a="up 17.0 .4">Ce qui compte le plus dans tes notes</p>
+  <p class="d cream" style="font-size:190px;letter-spacing:-.06em;margin-top:18px" data-a="up 17.4 .5" id="fyc"></p>
+  <div style="height:4px;background:rgba(253,252,248,.18);border-radius:4px;margin:56px 0 52px;overflow:hidden"><div data-w="18.1 .6" style="height:100%;background:var(--cream)"></div></div>
+  <p class="d cream" style="font-size:76px;letter-spacing:-.045em;line-height:1.04" data-a="up 18.4 .5" id="fyl"></p>
+  <div data-a="pop 19.2 .45" style="align-self:flex-start;margin-top:40px"><span class="tone" style="background:var(--cream);color:var(--forest);font-size:40px;padding:16px 34px" id="fyt"></span></div>
 </div></section>
 
 <!-- 8 · Déjà vu ? On replie -->
-<section class="shot" data-t="19.4 21.8"><div class="safe" style="gap:50px">
-  <p class="d h2" data-a="up 19.45 .45">Déjà noté&nbsp;?</p>
-  <div data-a="up 19.8 .45"><div class="fold" id="fold"><span>Ce qu’en dit Internet</span><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div></div>
-  <p class="d h3 forest" data-a="up 20.6 .45">On le replie, pour ne pas influencer ta note.</p>
+<section class="shot" data-t="21 23.4"><div class="safe" style="gap:50px">
+  <p class="d h2" data-a="up 21.05 .45">Déjà noté&nbsp;?</p>
+  <div data-a="up 21.4 .45"><div class="fold" id="fold"><span>Ce qu’en dit Internet</span><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div></div>
+  <p class="d h3 forest" data-a="up 22.2 .45">On le replie, pour ne pas influencer ta note.</p>
 </div></section>
 
 <!-- 9 · La fin -->
-<section class="shot" data-t="21.8 24.4"><div class="safe ctr" style="gap:56px">
-  <div data-a="pop 21.9 .55"><img class="logoI" src="assets/icon.png"></div>
-  <p class="wm cream" data-a="up 22.3 .5">The Bitter<i>.</i></p>
-  <p class="t" style="font-size:46px;color:rgba(253,252,248,.8)" data-a="fade 22.75 .5">Les avis, sans les spoilers.</p>
+<section class="shot" data-t="23.4 26"><div class="safe ctr" style="gap:56px">
+  <div data-a="pop 23.5 .55"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm cream" data-a="up 23.9 .5">The Bitter<i>.</i></p>
+  <p class="t" style="font-size:46px;color:rgba(253,252,248,.8)" data-a="fade 24.35 .5">Les avis, sans les spoilers.</p>
 </div></section>
 
 <script src="motion-engine.js"></script>
@@ -119,10 +123,10 @@ const D={title:'Dune, deuxième partie',read:1240,tone:['unanime','Unanime'],
   tiles:[[8.0,1,'SensCritique','112 k notes'],[8.5,1,'IMDb','690 k votes'],[92,0,'Presse','Rotten Tomatoes',' %'],[94,0,'Critiques positives','7/10 ou plus',' %']],
   loved:['Les images, surtout en IMAX','La musique de Hans Zimmer'],divides:['Le rythme de la première heure'],disappoints:['Des seconds rôles peu servis'],
   crit:[['Histoire','apprecie','Apprécié'],['Image','unanime','Unanime'],['Jeu','apprecie','Apprécié'],['Son','unanime','Unanime']],
-  forYou:'Ce qui pèse le plus dans tes notes, l’image, est justement salué par tout le monde.'};
+  forYou:['L’image.','Et c’est justement ce que tout le monde salue.','Unanime']};
 /* ============================================================================================== */
 const $=id=>document.getElementById(id);
-$('ttl').textContent=D.title;$('tone').textContent=D.tone[1];$('tone').classList.add(D.tone[0]);$('foryou').textContent=D.forYou;
+$('ttl').textContent=D.title;$('tone').textContent=D.tone[1];$('tone').classList.add(D.tone[0]);$('fyc').textContent=D.forYou[0];$('fyl').textContent=D.forYou[1];$('fyt').textContent=D.forYou[2];
 $('tiles').innerHTML=D.tiles.map((x,i)=>`<div class="tile" data-a="up ${7.6+i*.18} .4"><b><span id="tv${i}">0</span>${x[4]||''}</b><span>${x[2]}</span><small>${x[3]}</small></div>`).join('');
 const P=[['Ce qu’on adore',D.loved,'var(--forest)'],['Ce qui divise',D.divides,'#A8A29E'],['Ce qui déçoit',D.disappoints,'#D6D3D1']];
 let n=0;$('pts').innerHTML=P.map(([h,items,c])=>`<h4 data-a="fade ${10.5+n*.05} .3">${h}</h4>`+items.map(x=>`<div class="pt" data-a="up ${10.6+(n++)*.45} .4"><i style="background:${c}"></i>${x}</div>`).join('')).join('');
@@ -131,17 +135,17 @@ const BUBS=[['« Chef-d’œuvre absolu »','@cinephile',0,20,-3],['« Beaucoup 
 const SP=['« À la fin, Paul… »','@spoiler',150,1080,-2];
 $('bubs').innerHTML=BUBS.map((b,i)=>`<div data-a="pop ${2.25+i*.26} .35" style="position:absolute;left:${b[2]}px;top:${b[3]}px"><div class="bub" style="position:relative;transform:rotate(${b[4]}deg)"><small>${b[1]}</small>${b[0]}</div></div>`).join('')
   +`<div data-a="pop 3.6 .4" style="position:absolute;left:${SP[2]}px;top:${SP[3]}px"><div class="bub sp" style="position:relative;transform:rotate(${SP[4]}deg)"><small>${SP[1]}</small>${SP[0]}</div></div>`;
-Motion({duration:24.4,
+Motion({duration:26,
   green:t=>{const c=x=>Math.min(1,Math.max(0,x));
-    if(t<19.4)return[c((t-16.6)/.32),'circle'];
-    if(t<21.8)return[1-c((t-19.4)/.24),'wipe'];
-    return[c((t-21.8)/.32),'circle']},
+    if(t<21)return[c((t-16.6)/.32),'circle'];
+    if(t<23.4)return[1-c((t-21)/.24),'wipe'];
+    return[c((t-23.4)/.32),'circle']},
   custom:(t,{k,fr})=>{
     $('nread').textContent=Math.round(D.read*k(t,5.3,1.1)).toLocaleString('fr-FR');
     document.querySelectorAll('#dots i').forEach((d,i)=>{d.style.opacity=.3+.7*(.5+.5*Math.sin((t-5.3)*7-i*1.1))});
     D.tiles.forEach((x,i)=>{const v=x[0]*k(t,7.7+i*.18,.8);$('tv'+i).textContent=x[1]?fr(v,1):Math.round(v)});
     /* la carte se replie */
-    const f=k(t,20.25,.35,'io');$('fold').style.transform=`scaleY(${1-.06*Math.sin(f*Math.PI)})`;
+    const f=k(t,21.85,.35,'io');$('fold').style.transform=`scaleY(${1-.06*Math.sin(f*Math.PI)})`;
   }});
 }
 </script>
