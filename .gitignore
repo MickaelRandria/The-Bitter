@@ -49,3 +49,4 @@ android/*
 video/source/assets/*.jpg
 video/episodes/**/*.png
 video/out/
+video/sfx/

@@ -19,6 +19,13 @@ Le fonctionnement technique (moteur, rendu MP4, planche, Notion) est dans `video
 - Les chiffres se révèlent en grand (compteurs, barres) plutôt que dans des écrans chargés de texte. Pas d'écran de jeu sombre rempli de texte (la Fonction 4 « Qui a mis cette note ? » a été écartée pour ça).
 - Une seule fonctionnalité par vidéo. Toute donnée d'exemple (notes, pourcentages, chiffres d'Internet) est rangée dans un seul objet en bas du fichier et signalée comme à remplacer.
 
+## Le son
+
+- Chaque vidéo a ses bruitages, posés par `video/source/sfx.py` avec les sons de `video/sfx/` (ceux choisis par le propriétaire, pas d'autres) : un souffle à chaque changement de plan, un son par geste visible (pop, clic, tap, ding), un tic-tac sous les compteurs, un son sur le logo.
+- Pas de son sans mouvement à l'écran, et pas de mouvement important sans son.
+- Les bruitages restent sous la musique ajoutée dans TikTok (crête à -6 dB).
+- Une nouvelle vidéo, ou un minutage changé, veut dire de nouvelles lignes dans `CUES`.
+
 ## Les 5 étapes, appliquées à The Bitter
 
 D'après « The Psychology Behind Addictive Storytelling » (Tuan Le) : une vidéo qu'on regarde jusqu'au bout fait passer le spectateur par Stop, Stay, Feel, Finish, Send.
