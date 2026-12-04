@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Scènes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{--sand:#F2EFE9;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--lime:#D9FF00;--plum:#1C0E12;--pink:#D23F6B;--coral:#F2895F}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.f{position:absolute;inset:0;overflow:hidden}
+.safe{position:absolute;top:190px;bottom:470px;left:84px;right:150px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.d{font-weight:900;letter-spacing:-.05em;line-height:.98}
+.h1{font-size:118px}
+.h2{font-size:96px}
+.h3{font-size:72px;letter-spacing:-.045em;line-height:1.02}
+.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.pink{color:var(--pink)}.lime{color:var(--lime)}.cream{color:var(--cream)}
+.plum{background:var(--plum);color:var(--cream)}
+.gr{background:radial-gradient(130% 90% at 0% 0%,#EDEAE0 0%,#9DB0A2 18%,#3D6450 36%,#143326 58%,#050C09 85%);color:var(--cream)}
+.blur{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(46px) saturate(1.25) brightness(.55)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55))}
+.poster{border-radius:34px;box-shadow:0 40px 90px rgba(0,0,0,.45);display:block}
+.card{background:#fff;border-radius:56px;padding:56px 54px;box-shadow:0 24px 70px rgba(26,26,26,.10)}
+.chead{display:flex;align-items:center;gap:28px;margin-bottom:34px}
+.chead img{width:96px;border-radius:16px}
+.chead b{font-size:44px;font-weight:900;letter-spacing:-.035em;line-height:1.02}
+.chead small{display:block;font-size:30px;font-weight:600;color:var(--mute);letter-spacing:-.01em;margin-top:6px}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr) 110px;align-items:center;gap:30px;margin:30px 0;font-size:40px;font-weight:800;letter-spacing:-.02em}
+.trk{height:22px;border-radius:20px;background:#ECE7DD;position:relative}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:20px;background:var(--ink)}
+.trk i::after{content:"";position:absolute;right:-22px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;border:10px solid var(--ink)}
+.row .v{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.row.on .trk i{background:var(--pink)}.row.on .trk i::after{border-color:var(--pink)}.row.on .v{color:var(--pink)}
+.row.off{opacity:.25}
+.row.off .trk i{width:0!important}
+.pill{align-self:flex-start;background:var(--ink);color:var(--cream);border-radius:999px;padding:34px 54px;font-size:46px;font-weight:800;letter-spacing:-.025em;display:inline-flex;align-items:center;gap:26px}
+.dots{display:inline-flex;gap:12px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--cream)}.dots i:nth-child(2){opacity:.6}.dots i:nth-child(3){opacity:.3}
+.choice{border:6px solid var(--ink);border-radius:999px;padding:30px 46px;font-size:46px;font-weight:800;letter-spacing:-.025em;align-self:flex-start}
+.choice.on{background:var(--ink);color:var(--cream)}
+.finger{position:absolute;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.35);border:9px solid currentColor;box-shadow:0 0 0 18px rgba(255,255,255,.12)}
+.av{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;font-size:84px;font-weight:900;color:#fff;flex:none;position:relative}
+.av.sm{width:132px;height:132px;font-size:54px}
+.av .ok{position:absolute;right:-6px;bottom:-6px;width:48px;height:48px;border-radius:50%;background:var(--forest);border:7px solid var(--sand);display:grid;place-items:center}
+.av .ok svg{width:22px;height:22px}
+.av.wait{background:#D3CCBF!important;color:#8E877C}
+.bub{background:#fff;border-radius:40px;padding:26px 40px;font-size:52px;font-weight:800;letter-spacing:-.025em;box-shadow:0 14px 40px rgba(26,26,26,.08);white-space:nowrap}
+.netc{background:var(--cream);color:var(--ink);border-radius:56px;padding:56px 54px}
+.tone{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:14px 30px;font-size:34px;font-weight:800;margin-top:22px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}
+.nums div{font-size:30px;font-weight:700;color:var(--mute);line-height:1.2}
+.nums b{display:block;font-size:84px;font-weight:900;color:var(--ink);letter-spacing:-.05em;line-height:1;margin-bottom:10px}
+.ticket{background:#fff;border-radius:40px;overflow:hidden;box-shadow:0 30px 80px rgba(26,26,26,.16);width:700px}
+.ticket .tp{display:flex;gap:30px;padding:40px}
+.ticket .tp img{width:150px;border-radius:14px}
+.ticket .tp b{font-size:44px;font-weight:900;letter-spacing:-.035em;line-height:1.02;display:block}
+.ticket .tp span{display:block;font-size:30px;font-weight:600;color:var(--mute);margin-top:10px}
+.ticket .cut{height:0;border-top:5px dashed #E2DCD0;margin:0 30px;position:relative}
+.ticket .tb{display:flex;align-items:center;justify-content:space-between;padding:36px 40px}
+.ticket .kv{display:grid;grid-template-columns:repeat(3,auto);gap:10px 40px;font-size:26px;font-weight:700;color:var(--mute)}
+.ticket .kv b{display:block;font-size:46px;color:var(--ink);font-weight:900;letter-spacing:-.03em}
+.qr{display:block}
+.step{display:flex;align-items:center;gap:26px;font-size:46px;font-weight:800;letter-spacing:-.03em}
+.step .c{width:64px;height:64px;border-radius:50%;background:var(--forest);display:grid;place-items:center;flex:none}
+.step .c svg{width:30px;height:30px}
+.step small{display:block;font-size:30px;font-weight:600;color:var(--mute);letter-spacing:-.01em;margin-top:4px}
+.mail{background:#fff;border-radius:30px;padding:30px 36px;display:flex;gap:26px;align-items:center;box-shadow:0 10px 30px rgba(26,26,26,.06)}
+.mail i{width:70px;height:70px;border-radius:50%;background:#E4DED3;flex:none}
+.mail b{display:block;font-size:42px;font-weight:800;letter-spacing:-.025em}
+.mail span{display:block;font-size:32px;color:var(--mute);font-weight:600;margin-top:4px}
+.cal{background:#fff;border-radius:48px;padding:44px;box-shadow:0 24px 70px rgba(26,26,26,.10)}
+.cal .day{font-size:34px;font-weight:800;color:var(--mute)}
+.cal .ev{margin-top:26px;border-radius:36px;overflow:hidden;position:relative;color:#fff;padding:48px;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end}
+.cal .ev .bg{position:absolute;inset:-40px;background-size:cover;background-position:center 30%;filter:blur(18px) brightness(.55) saturate(1.2)}
+.cal .ev>*:not(.bg){position:relative}
+.cal .ev b{font-size:72px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.cal .ev span{font-size:38px;font-weight:700;opacity:.9;margin-top:12px}
+.place{display:inline-flex;align-items:center;gap:16px;background:var(--lime);color:var(--ink);border-radius:999px;padding:18px 30px;font-size:34px;font-weight:900;letter-spacing:-.02em}
+.logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.wm i{font-style:normal;color:var(--lime)}
+.sand .wm i{color:var(--forest)}
+.ctr{align-items:center;text-align:center}
+.story{width:520px;aspect-ratio:9/16;border-radius:48px;background:#111;color:#fff;padding:54px 44px;display:flex;flex-direction:column;gap:18px;box-shadow:0 40px 90px rgba(0,0,0,.35);transform:rotate(-4deg);position:relative;overflow:hidden}
+.story .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.4)}
+.story>*:not(.bg){position:relative}
+.cc{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;gap:30px;margin:40px 0;font-size:40px;font-weight:800;letter-spacing:-.02em}
+.cc .t2{position:relative;height:12px;border-radius:10px;background:#ECE7DD}
+.cc .t2 i{position:absolute;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:7px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.cc.on span{color:var(--forest)}
+.rul{position:relative;height:330px}
+.rul .ln{position:absolute;left:0;right:0;top:190px;height:14px;border-radius:10px;background:rgba(255,255,255,.25)}
+.rul .ax{position:absolute;top:224px;font-size:30px;font-weight:700;opacity:.6}
+.rul .pt{position:absolute;top:40px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.rul .pt b{font-size:44px;font-weight:900;margin-top:18px;letter-spacing:-.03em}
+.rul .pub{position:absolute;top:168px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.rul .pub i{width:8px;height:60px;background:var(--lime);border-radius:4px}
+.rul .pub span{font-size:30px;font-weight:800;color:var(--lime);margin-top:64px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+{
+const P={fleurs:'assets/fleurs.jpg',dune:'assets/dune.jpg',icon:'assets/icon.png'};
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+const fr=n=>n.toFixed(1).replace('.',',');
+/* QR décoratif : motifs de repérage + modules pseudo-aléatoires (n'encode rien) */
+function qr(size,seed){
+  const n=29;let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647;
+  const m=[...Array(n)].map(()=>[...Array(n)].map(()=>r()>.52));
+  const fp=(x,y)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=n||Y>=n)continue;const e=i===-1||j===-1||i===7||j===7;const ring=i===0||i===6||j===0||j===6;const core=i>=2&&i<=4&&j>=2&&j<=4;m[Y][X]=!e&&(ring||core)}};
+  fp(0,0);fp(n-7,0);fp(0,n-7);
+  const c=size/n;let d='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m[y][x])d+=`M${x*c} ${y*c}h${c}v${c}h${-c}z`;
+  return `<svg class="qr" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><path d="${d}" fill="#1A1A1A"/></svg>`;
+}
+/* ---------- Le verdict 1 : Changer l'eau des fleurs (notes d'exemple) ---------- */
+const V={title:'Changer l’eau des fleurs',dir:'Jean-Pierre Jeunet',
+  c:[['Écriture',7,'Fidèle au livre, un peu sage.'],['Jeu',8.5,'Leïla Bekhti porte tout.'],['Visuel',9,'Du Jeunet, chaque plan.'],['Son',7.5,'La musique en fait trop.']],
+  line:'Va le voir. Prends des mouchoirs.',tone:'Apprécié',pub:'7,4',press:'3,6',pos:'72 %',vs:'Internet et moi, on est d’accord.'};
+const vAvg=V.c.reduce((a,c)=>a+c[1],0)/4;
+const vCard=(on)=>`<div class="card"><div class="chead"><img src="${P.fleurs}"><div><b>${V.title}</b><small>Ta note Bitter</small></div></div>${V.c.map((c,i)=>`<div class="row${i===on?' on':''}${on!=null&&i>on?' off':''}"><span>${c[0]}</span><span class="trk"><i style="width:${c[1]*10}%"></i></span><span class="v">${on!=null&&i>on?'':fr(c[1])}</span></div>`).join('')}</div>`;
+const vCrit=i=>`<div class="f"><div class="safe">${vCard(i)}<p class="d h3">${V.c[i][2]}</p></div></div>`;
+const blurBg=src=>`<div class="blur" style="background-image:url(${src})"></div><div class="shade"></div>`;
+const END=(sub,cls='')=>`<div class="f ${cls}"><div class="safe ctr" style="gap:56px"><img class="logoI" src="${P.icon}"><p class="wm">The Bitter<i>.</i></p><p class="t" style="font-size:46px;${cls?'color:rgba(253,252,248,.8)':'color:var(--mute)'}">${sub}</p></div></div>`;
+const S={};
+S['v1']=[
+ ()=>`<div class="f"><div class="safe"><p class="d h1">Le livre a fait pleurer tout le monde.</p><p class="d h1 pink">Le film, il vaut quoi ?</p></div></div>`,
+ ()=>`<div class="f plum">${blurBg(P.fleurs)}<div class="safe ctr" style="gap:48px"><img class="poster" src="${P.fleurs}" style="width:640px"><p class="t cream" style="font-size:42px"><b style="color:#fff">${V.dir}</b> · en salle depuis mercredi</p></div></div>`,
+ ()=>`<div class="f plum">${blurBg(P.fleurs)}<div class="safe"><img class="poster" src="${P.fleurs}" style="width:300px;transform:rotate(-5deg)"><p class="d h1 cream">Je l’ai noté critère par critère.</p></div></div>`,
+ ()=>vCrit(0),()=>vCrit(1),()=>vCrit(2),()=>vCrit(3),
+ ()=>`<div class="f"><div class="safe">${vCard(null)}<span class="pill">Le verdict<span class="dots"><i></i><i></i><i></i></span></span></div></div>`,
+ ()=>`<div class="f plum">${blurBg(P.fleurs)}<div class="safe ctr" style="gap:30px"><p class="d cream" style="font-size:400px;letter-spacing:-.075em;line-height:1">${fr(vAvg)}<span style="font-size:96px;letter-spacing:-.04em;opacity:.7">/10</span></p><p class="d h3 cream" style="margin-top:40px">${V.line}</p></div></div>`,
+ ()=>`<div class="f plum">${blurBg(P.fleurs)}<div class="safe"><div class="netc"><p class="d" style="font-size:52px;letter-spacing:-.035em">Ce qu’en dit Internet</p><span class="tone">${V.tone}</span><div class="nums"><div><b>${V.pub}</b>Public</div><div><b>${V.press}</b>Presse</div><div><b>${V.pos}</b>Critiques positives</div></div></div><p class="d h3 cream">${V.vs}</p></div></div>`,
+ ()=>`<div class="f"><div class="safe" style="gap:34px"><p class="d h1" style="margin-bottom:20px">Et toi, t’y vas&nbsp;?</p><span class="choice">J’y vais cette semaine</span><span class="choice">J’attends la plateforme</span><span class="choice">J’ai lu le livre, ça me suffit</span></div></div>`,
+ ()=>END('Le verdict, chaque semaine.','gr')
+];
+/* ---------- Fonction 1 : le verdict de groupe (démonstration) ---------- */
+const G=[{n:'Inès',c:'#C2553A',note:9,said:'Chef-d’œuvre',cr:[9,9,10,9]},{n:'Hugo',c:'#3F5E8C',note:7,said:'Très bon',cr:[8,7,8,6]},{n:'Lucas',c:'#8A6A2E',note:4,said:'J’ai dormi',cr:[3,5,6,4]},{n:'Sarah',c:'#8A6A9A',note:null,said:'Trop long'}];
+const rated=G.filter(m=>m.note!=null);const gAvg=rated.reduce((a,m)=>a+m.note,0)/rated.length;const PUB=8.1;
+const av=(m,sm,ring='var(--sand)')=>`<span class="av${sm?' sm':''}${m.note==null?' wait':''}" style="background:${m.c}">${m.n[0]}${m.note!=null?`<span class="ok" style="border-color:${ring}">${CHECK}</span>`:''}</span>`;
+const avs=(ring,ml=-26)=>`<div style="display:flex">${G.map((m,i)=>`<div style="margin-left:${i?ml:0}px;border-radius:50%;box-shadow:0 0 0 10px ${ring}">${av(m,true,ring)}</div>`).join('')}</div>`;
+S['f1']=[
+ ()=>`<div class="f"><div class="safe"><p class="d h1">On sort du ciné à quatre.</p><p class="d h1" style="color:var(--forest)">Personne n’est d’accord.</p></div></div>`,
+ ()=>`<div class="f"><div class="safe"><div style="display:grid;grid-template-columns:1fr 1fr;gap:80px 30px">${G.map((m,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:26px;transform:translateY(${i%2?60:0}px) rotate(${[-3,2,3,-2][i]}deg)"><span class="av" style="background:${m.c}">${m.n[0]}</span><span class="bub">${m.said}</span></div>`).join('')}</div></div></div>`,
+ ()=>`<div class="f"><div class="safe" style="gap:60px"><p class="d h2">Alors chacun note de son côté.</p>${avs('var(--sand)')}<div><p class="d" style="font-size:200px;letter-spacing:-.07em;line-height:.9">3 sur 4</p><p class="t" style="margin-top:20px">Plus de la moitié a noté : ça suffit.</p></div></div></div>`,
+ ()=>`<div class="f"><div class="safe" style="gap:70px"><div style="transform:scale(1.35);transform-origin:left center">${avs('var(--sand)')}</div><span class="pill" style="font-size:64px;padding:44px 66px">Le verdict est tombé<span class="dots"><i></i><i></i><i></i></span></span></div></div>`,
+ ()=>`<div class="f gr"><div class="safe ctr" style="gap:36px"><img class="poster" src="${P.dune}" style="width:330px"><p class="d" style="font-size:330px;letter-spacing:-.075em;line-height:1">${fr(gAvg)}</p><p class="d h3">La note du groupe</p></div></div>`,
+ ()=>`<div class="f gr"><div class="safe" style="gap:30px"><p class="d h2">Et là, on voit qui a mis quoi.</p><div class="rul"><span class="ln"></span><span class="ax" style="left:0">0</span><span class="ax" style="right:0">10</span>${rated.map(m=>`<div class="pt" style="left:${m.note*10}%">${av(m,true,'#143326')}<b>${fr(m.note)}</b></div>`).join('')}<div class="pub" style="left:${PUB*10}%"><i></i><span>Public ${fr(PUB)}</span></div></div><p class="d h2 lime">Lucas, on doit parler.</p></div></div>`,
+ ()=>`<div class="f"><div class="safe"><div class="card"><div class="chead"><img src="${P.dune}"><div><b>Dune, deuxième partie</b><small>Critère par critère</small></div></div>${['Écriture','Jeu','Visuel','Son'].map((l,k)=>`<div class="cc${k===0?' on':''}"><span>${l}</span><span class="t2">${rated.map(m=>`<i style="left:${m.cr[k]*10}%;background:${m.c}"></i>`).join('')}</span></div>`).join('')}</div><p class="d h3">Le désaccord, c’est l’écriture.</p></div></div>`,
+ ()=>`<div class="f"><div class="safe ctr" style="gap:70px"><div class="story"><div class="bg" style="background-image:url(${P.dune})"></div><p style="font-size:28px;font-weight:700;opacity:.75">Le verdict est tombé</p><p class="d" style="font-size:170px;color:var(--lime);letter-spacing:-.07em;line-height:.9">${fr(gAvg)}</p><p class="d" style="font-size:42px;letter-spacing:-.035em">Dune, deuxième partie</p><div style="margin-top:auto">${avs('#111',-22)}</div></div><span class="pill" style="align-self:center;background:var(--forest);position:relative">Partager en story<span class="finger" style="right:-30px;bottom:-40px;color:#fff"></span></span></div></div>`,
+ ()=>END('Crée un espace, invite ta bande.','gr')
+];
+/* ---------- Fonction 2 : le billet (démonstration) ---------- */
+const T={film:'Changer l’eau des fleurs',day:'Mercredi 9 décembre',time:'20:15',room:'7',seat:'F12'};
+const ticket=()=>`<div class="ticket"><div class="tp"><img src="${P.fleurs}"><div><b>${T.film}</b><span>${T.day} · ${T.time}</span><span>E-billet · 1 place</span></div></div><div class="cut"></div><div class="tb"><div class="kv"><div>Salle<b>${T.room}</b></div><div>Place<b>${T.seat}</b></div><div>VF<b>1</b></div></div>${qr(170,7)}</div></div>`;
+S['f2']=[
+ ()=>`<div class="f"><div class="safe"><p class="d h1">Le contrôleur attend.</p><p class="d h1" style="color:var(--forest)">Et moi je cherche mon billet dans mes mails.</p></div></div>`,
+ ()=>`<div class="f"><div class="safe" style="gap:22px">${[['Ta newsletter du mercredi','Les sorties de la semaine'],['Confirmation de commande','Merci pour votre achat'],['Rappel : ta séance','Pense à arriver en avance'],['Re: on se fait un ciné ?','Ok pour mercredi alors'],['Votre reçu','Paiement accepté']].map((m,i)=>`<div class="mail" style="opacity:${[.7,.9,1,.9,.7][i]}"><i></i><div><b>${m[0]}</b><span>${m[1]}</span></div></div>`).join('')}<p class="d h2" style="margin-top:30px">Il est où&nbsp;?</p></div></div>`,
+ ()=>`<div class="f"><div class="safe ctr" style="gap:60px"><p class="d h2" style="align-self:flex-start">Maintenant, je fais juste une capture.</p><div style="transform:rotate(-3deg)">${ticket()}</div></div></div>`,
+ ()=>`<div class="f"><div class="safe" style="gap:44px"><div style="transform:scale(.8);transform-origin:left center;margin:-60px 0">${ticket()}</div><div class="step"><span class="c">${CHECK}</span><div>Séance retrouvée<small>${T.day}, ${T.time}, salle ${T.room}</small></div></div><div class="step"><span class="c">${CHECK}</span><div>QR code lu<small>Gardé sur ton téléphone</small></div></div><div class="step"><span class="c">${CHECK}</span><div>Ajoutée au calendrier<small>Avec ta place, ${T.seat}</small></div></div></div></div>`,
+ ()=>`<div class="f"><div class="safe" style="gap:50px"><p class="d h2">La séance se range toute seule.</p><div class="cal"><p class="day">${T.day}</p><div class="ev"><div class="bg" style="background-image:url(${P.fleurs})"></div><b>${T.film}</b><span>${T.time} · Salle ${T.room} · Place ${T.seat}</span></div></div></div></div>`,
+ ()=>`<div class="f"><div class="safe" style="gap:56px"><p class="d h1">Le jour J,</p><span class="place" style="align-self:flex-start;font-size:56px;padding:30px 50px;position:relative">Ta place · ${T.time}<span class="finger" style="right:-34px;bottom:-44px;color:var(--ink)"></span></span><p class="d h2" style="color:var(--forest)">un seul geste.</p></div></div>`,
+ ()=>`<div class="f gr"><div class="safe ctr" style="gap:44px"><p class="d h3">Mon billet</p><div style="background:#fff;border-radius:56px;padding:56px">${qr(560,7)}</div><p class="d" style="font-size:52px;letter-spacing:-.035em">Salle ${T.room} · Place ${T.seat}</p><p class="t" style="color:rgba(253,252,248,.75)">Écran allumé, même sans réseau.</p></div></div>`,
+ ()=>`<div class="f"><div class="safe"><p class="d h1">Et le lendemain,</p><p class="d h1" style="color:var(--forest)">le QR code s’efface.</p><p class="t" style="margin-top:20px">Ton billet ne traîne nulle part.</p></div></div>`,
+ ()=>END('Importe ton prochain billet.','gr')
+];
+const [ep,i]=(location.hash.slice(1)||'v1-0').split('-');
+document.getElementById('root').innerHTML=S[ep][+i]();
+}
+</script>
+</body>
+</html>

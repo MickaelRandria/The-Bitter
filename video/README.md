@@ -1,0 +1,39 @@
+# Vidéos TikTok de The Bitter
+
+Une vidéo tous les deux jours, en deux séries qui alternent :
+
+- **Le verdict** : un film qui sort cette semaine, noté critère par critère (Écriture, Jeu, Visuel, Son) après la séance, puis comparé à « Ce qu'en dit Internet ». La couleur de l'épisode vient de l'affiche.
+- **Fonctions** : une galère de spectateur, puis une seule fonctionnalité de l'app, montrée jusqu'au bout. La couleur est le vert de l'icône.
+
+Le style est celui du Wrapped : une forme sur papier qui se transforme au rythme de la musique, un doigt qui touche, aucune capture d'écran, aucun emoji.
+
+Planche en ligne, avec l'animatique : https://claude.ai/artifact/7sPaJfUiBzU3kZmn7Mjs7q
+
+## Rangement
+
+```
+video/
+  episodes/
+    verdict-1-changer-l-eau-des-fleurs/   01.png … 12.png, plans.md
+    fonction-1-verdict-de-groupe/         01.png … 09.png, plans.md
+    fonction-2-billet/                    01.png … 09.png, plans.md
+  source/
+    scenes.html    dessine chaque plan en 1080 × 1920
+    render.sh      refait toutes les images des épisodes
+    assets/        affiches (AlloCiné) et icône de l'app
+```
+
+Dans chaque épisode, les images sont dans l'ordre du montage. `plans.md` donne le début et la fin de chaque plan, sur quel temps de la musique le caler, et le texte à publier sous la vidéo.
+
+## Refaire les images
+
+1. Modifier le texte ou les notes dans `source/scenes.html`. Les notes du Verdict sont dans l'objet `V`.
+2. Lancer `bash video/source/render.sh` depuis la racine du dépôt. Il faut Chrome.
+
+Pour voir un plan dans le navigateur, ouvrir `source/scenes.html#v1-0` : `v1`, `f1` ou `f2` pour l'épisode, puis le numéro du plan en partant de 0.
+
+## À savoir
+
+- Les images 04 à 10 du Verdict 1 contiennent des notes d'exemple, à remplacer après la séance.
+- Le billet de la Fonction 2 et les QR codes sont des démonstrations. Les QR codes ne contiennent rien.
+- Le dépôt est public : les affiches et les images rendues (qui les contiennent) ne sont pas commitées. `render.sh` retélécharge les affiches et refait les images ; les images finales sont aussi sur la planche en ligne.

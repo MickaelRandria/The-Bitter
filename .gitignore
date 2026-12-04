@@ -44,3 +44,8 @@ android/*
 
 # APK téléchargés depuis la console Play, pour relever une empreinte.
 *.apk
+
+# Vidéos TikTok : affiches et images rendues (protégées, dépôt public)
+video/source/assets/*.jpg
+video/episodes/**/*.png
+video/out/
