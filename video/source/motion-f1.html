@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fonction 1 · Le verdict de groupe (animation)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Animation de la Fonction 1, image par image. render(t) dessine l'instant t (en secondes).
+   Ouvert seul dans un navigateur, la page se joue en boucle ; capture.cjs l'enregistre en MP4. */
+:root{--sand:#F2EFE9;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--lime:#D9FF00}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.layer{position:absolute;inset:0}
+#green{background:radial-gradient(130% 90% at 0% 0%,#EDEAE0 0%,#9DB0A2 18%,#3D6450 36%,#143326 58%,#050C09 85%)}
+.shot{position:absolute;inset:0;visibility:hidden;will-change:transform,opacity}
+.safe{position:absolute;top:190px;bottom:470px;left:84px;right:150px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.ctr{align-items:center;text-align:center}
+.d{font-weight:900;letter-spacing:-.05em;line-height:.98}
+.h1{font-size:118px}.h2{font-size:96px}.h3{font-size:72px;letter-spacing:-.045em;line-height:1.02}
+.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.cream{color:var(--cream)}.lime{color:var(--lime)}.forest{color:var(--forest)}
+[data-a],[data-out]{will-change:transform,opacity}
+.av{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;font-size:84px;font-weight:900;color:#fff;position:relative;flex:none}
+.av.sm{width:132px;height:132px;font-size:54px}
+.av .ok{position:absolute;right:-6px;bottom:-6px;width:52px;height:52px;border-radius:50%;background:var(--forest);border:7px solid var(--sand);display:grid;place-items:center}
+.av .ok svg{width:24px;height:24px}
+.av.wait{background:#D3CCBF!important;color:#8E877C}
+.bub{background:#fff;border-radius:40px;padding:26px 40px;font-size:52px;font-weight:800;letter-spacing:-.025em;box-shadow:0 14px 40px rgba(26,26,26,.08);white-space:nowrap}
+.row4{display:flex}
+.row4>div{border-radius:50%}
+.pill{background:var(--ink);color:var(--cream);border-radius:999px;padding:44px 66px;font-size:64px;font-weight:800;letter-spacing:-.025em;display:inline-flex;align-items:center;gap:28px;white-space:nowrap;overflow:hidden}
+.dots{display:inline-flex;gap:14px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--cream)}
+.poster{border-radius:30px;box-shadow:0 40px 90px rgba(0,0,0,.45);display:block}
+.card{background:#fff;border-radius:56px;padding:56px 54px;box-shadow:0 24px 70px rgba(26,26,26,.10)}
+.chead{display:flex;align-items:center;gap:28px;margin-bottom:34px}
+.chead img{width:96px;border-radius:16px}
+.chead b{font-size:44px;font-weight:900;letter-spacing:-.035em;line-height:1.02}
+.chead small{display:block;font-size:30px;font-weight:600;color:var(--mute);margin-top:6px}
+.cc{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;gap:30px;margin:40px 0;font-size:40px;font-weight:800;letter-spacing:-.02em}
+.cc .t2{position:relative;height:12px;border-radius:10px;background:#ECE7DD}
+.cc .t2 i{position:absolute;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:7px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.cc span:first-child{transition:none}
+.rul{position:relative;height:330px}
+.rul .ln{position:absolute;left:0;top:190px;height:14px;border-radius:10px;background:rgba(255,255,255,.25)}
+.rul .ax{position:absolute;top:224px;font-size:30px;font-weight:700;color:rgba(253,252,248,.6)}
+.rul .pt{position:absolute;top:40px;margin-left:-66px;width:132px;display:flex;flex-direction:column;align-items:center}
+.rul .pt b{font-size:44px;font-weight:900;margin-top:18px;letter-spacing:-.03em;color:var(--cream)}
+.rul .pub{position:absolute;top:168px;margin-left:-100px;width:200px;display:flex;flex-direction:column;align-items:center}
+.rul .pub i{width:8px;height:60px;background:var(--lime);border-radius:4px}
+.rul .pub span{font-size:30px;font-weight:800;color:var(--lime);margin-top:64px;white-space:nowrap}
+.story{width:520px;height:924px;border-radius:48px;background:#111;color:#fff;padding:54px 44px;display:flex;flex-direction:column;gap:18px;box-shadow:0 40px 90px rgba(0,0,0,.35);position:relative;overflow:hidden;text-align:left}
+.story .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.4)}
+.story>*:not(.bg){position:relative}
+.share{background:var(--forest);color:#fff;border-radius:999px;padding:34px 54px;font-size:46px;font-weight:800;letter-spacing:-.025em;position:relative}
+.tap{position:absolute;right:-30px;bottom:-40px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.35);border:9px solid #fff}
+.ring{position:absolute;inset:-9px;border-radius:50%;border:6px solid #fff}
+.logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.wm i{font-style:normal;color:var(--lime)}
+</style>
+</head>
+<body>
+<div class="layer" id="sand" style="background:var(--sand)"></div>
+<div class="layer" id="green"></div>
+
+<!-- 1 · L'accroche -->
+<section class="shot" data-t="0 1.8"><div class="safe">
+  <p class="d h1" data-a="up .08 .5">On sort du ciné à quatre.</p>
+  <p class="d h1 forest" data-a="up .62 .5">Personne n’est d’accord.</p>
+</div></section>
+
+<!-- 2 · Quatre avis -->
+<section class="shot" data-t="1.8 4.2"><div class="safe"><div id="faces" style="display:grid;grid-template-columns:1fr 1fr;gap:80px 30px"></div></div></section>
+
+<!-- 3 · Chacun note -->
+<section class="shot" data-t="4.2 7"><div class="safe" style="gap:60px">
+  <p class="d h2" data-a="up 4.25 .45">Alors chacun note de son côté.</p>
+  <div class="row4" id="row3"></div>
+  <div data-a="up 4.75 .45"><p class="d" style="font-size:200px;letter-spacing:-.07em;line-height:.9"><span id="nb">0</span> sur 4</p><p class="t" style="margin-top:20px" data-a="fade 6.15 .4">Plus de la moitié a noté : ça suffit.</p></div>
+</div></section>
+
+<!-- 4 · Le verdict est tombé -->
+<section class="shot" data-t="7 8.8"><div class="safe" style="gap:70px">
+  <div data-a="up 7.02 .4"><div style="transform:scale(1.35);transform-origin:left center"><div class="row4" id="row4"></div></div></div>
+  <div data-a="pop 7.35 .5" style="align-self:flex-start"><span class="pill">Le verdict est tombé<span class="dots" id="dots4"><i></i><i></i><i></i></span></span></div>
+</div></section>
+
+<!-- 5 · La note du groupe -->
+<section class="shot" data-t="8.8 11.2"><div class="safe ctr" style="gap:36px">
+  <div data-a="rise 8.85 .7"><img class="poster" src="assets/dune.jpg" style="width:330px"></div>
+  <p class="d cream" style="font-size:330px;letter-spacing:-.075em;line-height:1" data-a="pop 9.05 .45"><span data-count="0 6.7 9.05 .9 1">6,7</span></p>
+  <p class="d h3 cream" data-a="up 9.6 .45">La note du groupe</p>
+</div></section>
+
+<!-- 6 · Qui a mis quoi -->
+<section class="shot" data-t="11.2 14.5"><div class="safe" style="gap:30px">
+  <p class="d h2 cream" data-a="up 11.25 .45">Et là, on voit qui a mis quoi.</p>
+  <div class="rul" id="rul"><span class="ln" data-w="11.6 .6"></span><span class="ax" style="left:0" data-a="fade 11.7 .3">0</span><span class="ax" style="right:0" data-a="fade 11.7 .3">10</span></div>
+  <p class="d h2 lime" data-a="pop 13.55 .5">Lucas, on doit parler.</p>
+</div></section>
+
+<!-- 7 · Critère par critère -->
+<section class="shot" data-t="14.5 17.5"><div class="safe">
+  <div class="card" data-a="up 14.72 .5"><div class="chead"><img src="assets/dune.jpg"><div><b>Dune, deuxième partie</b><small>Critère par critère</small></div></div><div id="crit"></div></div>
+  <p class="d h3" data-a="up 16.35 .45">Le désaccord, c’est l’écriture.</p>
+</div></section>
+
+<!-- 8 · La story -->
+<section class="shot" data-t="17.5 20.5"><div class="safe ctr" style="gap:70px">
+  <div data-a="story 17.55 .7" data-out="flyup 20.05 .4"><div class="story"><div class="bg" style="background-image:url(assets/dune.jpg)"></div><p style="font-size:28px;font-weight:700;opacity:.75">Le verdict est tombé</p><p class="d" style="font-size:170px;color:var(--lime);letter-spacing:-.07em;line-height:.9"><span data-count="0 6.7 17.75 .8 1">6,7</span></p><p class="d" style="font-size:42px;letter-spacing:-.035em">Dune, deuxième partie</p><div style="margin-top:auto" class="row4" id="row8"></div></div></div>
+  <div data-a="pop 18.75 .45" data-out="fade 20.05 .25"><span class="share">Partager en story<span class="tap" id="tap"><span class="ring" id="ring"></span></span></span></div>
+</div></section>
+
+<!-- 9 · La fin -->
+<section class="shot" data-t="20.5 23.6"><div class="safe ctr" style="gap:56px">
+  <div data-a="pop 20.6 .55"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm cream" data-a="up 21.0 .5">The Bitter<i>.</i></p>
+  <p class="t" style="font-size:46px;color:rgba(253,252,248,.8)" data-a="fade 21.45 .5">Crée un espace, invite ta bande.</p>
+</div></section>
+
+<script>
+{
+const DURATION=23.6, FPS=60;
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+const G=[{n:'Inès',c:'#C2553A',note:9,said:'Chef-d’œuvre',cr:[9,9,10,9]},{n:'Hugo',c:'#3F5E8C',note:7,said:'Très bon',cr:[8,7,8,6]},{n:'Lucas',c:'#8A6A2E',note:4,said:'J’ai dormi',cr:[3,5,6,4]},{n:'Sarah',c:'#8A6A9A',note:null,said:'Trop long'}];
+const PUB=8.1, CHECKS=[5.0,5.45,5.9];
+const fr=(n,d=1)=>n.toFixed(d).replace('.',',');
+/* construction */
+const av=(m,sm,ring,okId)=>`<span class="av${sm?' sm':''}${m.note==null?' wait':''}" style="background:${m.c}">${m.n[0]}${m.note!=null?`<span class="ok"${okId?` id="${okId}"`:''} style="border-color:${ring}">${CHECK}</span>`:''}</span>`;
+const row=(id,ring,ml,pre)=>{document.getElementById(id).innerHTML=G.map((m,i)=>`<div style="margin-left:${i?ml:0}px;box-shadow:0 0 0 10px ${ring}"${pre?` data-a="left ${pre+i*.08} .4"`:''}>${av(m,true,ring,id==='row3'&&m.note!=null?'ok'+i:'')}</div>`).join('')};
+document.getElementById('faces').innerHTML=G.map((m,i)=>`<div data-a="pop ${1.85+i*.5} .45"><div style="display:flex;flex-direction:column;align-items:center;gap:26px;transform:translateY(${i%2?60:0}px) rotate(${[-3,2,3,-2][i]}deg)"><span class="av" style="background:${m.c}">${m.n[0]}</span><span class="bub">${m.said}</span></div></div>`).join('');
+row('row3','var(--sand)',-26,4.45);row('row4','var(--sand)',-26);row('row8','#111',-22);
+const rated=G.filter(m=>m.note!=null);
+document.getElementById('rul').insertAdjacentHTML('beforeend',rated.map((m,i)=>`<div class="pt" style="left:${m.note*10}%" data-a="drop ${12.15+i*.42} .5">${av(m,true,'#143326')}<b>${fr(m.note)}</b></div>`).join('')+`<div class="pub" style="left:${PUB*10}%" data-a="up 13.2 .4"><i></i><span>Public ${fr(PUB)}</span></div>`);
+document.getElementById('crit').innerHTML=['Écriture','Jeu','Visuel','Son'].map((l,k)=>`<div class="cc"><span id="cl${k}">${l}</span><span class="t2">${rated.map((m,j)=>`<i data-slide="${m.cr[k]} ${14.95+k*.28+j*.05} .55" style="background:${m.c}"></i>`).join('')}</span></div>`).join('');
+/* moteur */
+const E={out:x=>1-Math.pow(1-x,3),back:x=>{const c=1.6,c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)},in:x=>x*x*x,io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const k=(t,s,d,e='out')=>E[e](Math.min(1,Math.max(0,(t-s)/d)));
+const shots=[...document.querySelectorAll('.shot')].map(el=>{const [a,b]=el.dataset.t.split(' ').map(Number);return{el,a,b}});
+const anims=[...document.querySelectorAll('[data-a]')].map(el=>{const [ty,s,d]=el.dataset.a.split(' ');return{el,ty,s:+s,d:+d}});
+const outs=[...document.querySelectorAll('[data-out]')].map(el=>{const [ty,s,d]=el.dataset.out.split(' ');return{el,ty,s:+s,d:+d}});
+const counts=[...document.querySelectorAll('[data-count]')].map(el=>{const [f,to,s,d,dec]=el.dataset.count.split(' ').map(Number);return{el,f,to,s,d,dec}});
+const grows=[...document.querySelectorAll('[data-w]')].map(el=>{const [s,d]=el.dataset.w.split(' ').map(Number);return{el,s,d}});
+const slides=[...document.querySelectorAll('[data-slide]')].map(el=>{const [v,s,d]=el.dataset.slide.split(' ').map(Number);return{el,v,s,d}});
+const IN={
+ up:(p,q)=>[`translateY(${(1-p)*80}px)`,p],
+ fade:(p)=>['',p],
+ pop:(p,q)=>[`scale(${.55+.45*k(q,0,1,'back')})`,Math.min(1,q*2.5)],
+ left:(p)=>[`translateX(${(1-p)*-160}px)`,p],
+ drop:(p,q)=>[`translateY(${(1-k(q,0,1,'back'))*-140}px)`,Math.min(1,q*3)],
+ rise:(p)=>[`translateY(${(1-p)*700}px) rotate(${(1-p)*-6}deg)`,Math.min(1,p*2)],
+ story:(p)=>[`translateY(${(1-p)*500}px) rotate(${-4*p}deg) scale(${.8+.2*p})`,Math.min(1,p*2)],
+};
+const OUT={flyup:(p)=>[`translateY(${-1500*p}px) rotate(-4deg)`,1],fade:(p)=>['',1-p]};
+const greenAt=t=>{ /* le vert entre au drop (8,8 s), sort au plan 7 (14,5 s), revient pour la fin (20,5 s) */
+  if(t<8.8)return 0; if(t<14.5)return k(t,8.8,.32,'out'); if(t<20.5)return 1-k(t,14.5,.24,'in'); return k(t,20.5,.32,'out')};
+function render(t){
+  const g=greenAt(t);
+  const gr=document.getElementById('green');
+  if(t>=14.5&&t<20.5)gr.style.clipPath=`inset(0 0 ${(1-g)*100}% 0)`;else gr.style.clipPath=`circle(${g*120}% at 50% 46%)`;
+  for(const s of shots){
+    const vis=t>=s.a&&t<s.b+.12;
+    s.el.style.visibility=vis?'visible':'hidden';
+    if(!vis)continue;
+    const leave=k(t,s.b,.12,'in');
+    const push=1+.025*Math.min(1,Math.max(0,(t-s.a)/(s.b-s.a)));
+    s.el.style.opacity=1-leave;
+    s.el.style.transform=`scale(${push*(1-.05*leave)})`;
+  }
+  for(const a of anims){const q=Math.min(1,Math.max(0,(t-a.s)/a.d));const p=E.out(q);const [tr,op]=IN[a.ty](p,q);a.el.style.transform=tr;a.el.style.opacity=op}
+  for(const o of outs){if(t<o.s)continue;const p=k(t,o.s,o.d,'in');const [tr,op]=OUT[o.ty](p);if(tr)o.el.style.transform=tr;o.el.style.opacity=Math.min(+o.el.style.opacity,op)}
+  for(const c of counts){c.el.textContent=fr(c.f+(c.to-c.f)*k(t,c.s,c.d,'out'),c.dec)}
+  for(const w of grows){w.el.style.width=(k(t,w.s,w.d,'io')*100)+'%'}
+  for(const s of slides){s.el.style.left=(k(t,s.s,s.d,'out')*s.v*10)+'%';s.el.style.opacity=t<s.s?0:Math.min(1,(t-s.s)/.12)}
+  /* coches et compteur du plan 3 */
+  let n=0;CHECKS.forEach((c,i)=>{const q=Math.min(1,Math.max(0,(t-c)/.35));const el=document.getElementById('ok'+i);if(el){el.style.transform=`scale(${k(t,c,.35,'back')})`;el.style.opacity=q>0?1:0}if(t>=c+.08)n++});
+  document.getElementById('nb').textContent=n;
+  /* points du plan 4 qui respirent */
+  document.querySelectorAll('#dots4 i').forEach((d,i)=>{d.style.opacity=.3+.7*(.5+.5*Math.sin((t-7.6)*7-i*1.1))});
+  /* l'écriture passe au vert au plan 7 */
+  document.getElementById('cl0').style.color=t>16.3?'var(--forest)':'';
+  /* le doigt sur « Partager en story » */
+  const tp=k(t,19.35,.25,'out'), rel=k(t,19.6,.4,'out');
+  const tap=document.getElementById('tap');tap.style.opacity=t<19.2?0:Math.min(1,(t-19.2)/.15);tap.style.transform=`scale(${1-.18*tp+.18*rel})`;
+  const ring=document.getElementById('ring');ring.style.opacity=t<19.45?0:1-rel;ring.style.transform=`scale(${1+1.2*rel})`;
+}
+window.render=render;window.DURATION=DURATION;window.FPS=FPS;
+render(0);
+if(!navigator.webdriver){let t0=performance.now();const loop=n=>{render(((n-t0)/1000)%DURATION);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}
+</script>
+</body>
+</html>

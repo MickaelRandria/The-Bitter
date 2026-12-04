@@ -1,6 +1,6 @@
 # Fonction 1 : on sort du ciné, personne n’est d’accord
 
-1080 × 1920, 23 s · À publier le samedi 12 décembre · Couleur : le vert de l’icône
+1080 × 1920, 23 s · À publier le dimanche 6 décembre · Couleur : le vert de l’icône
 
 > Le groupe, ses notes et ses prénoms sont des données de démonstration. Dune : Deuxième partie prépare le Verdict 2, sur la Troisième partie qui sort le 16.
 

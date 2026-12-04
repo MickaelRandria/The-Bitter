@@ -20,6 +20,9 @@ video/
   source/
     scenes.html    dessine chaque plan en 1080 × 1920
     render.sh      refait toutes les images des épisodes
+    motion-f1.html animation de la Fonction 1, image par image
+    capture.cjs    enregistre une animation en MP4
+  out/             vidéos rendues (non commitées)
     assets/        affiches (AlloCiné) et icône de l'app
 ```
 
@@ -31,6 +34,16 @@ Dans chaque épisode, les images sont dans l'ordre du montage. `plans.md` donne 
 2. Lancer `bash video/source/render.sh` depuis la racine du dépôt. Il faut Chrome.
 
 Pour voir un plan dans le navigateur, ouvrir `source/scenes.html#v1-0` : `v1`, `f1` ou `f2` pour l'épisode, puis le numéro du plan en partant de 0.
+
+## Fabriquer une vidéo
+
+Une animation (`source/motion-*.html`) se joue en boucle si on l'ouvre dans Chrome. Pour l'enregistrer en MP4 (1080 × 1920, 60 images/s, H.264) :
+
+```
+PLAYWRIGHT=<chemin vers node_modules/playwright> FFMPEG=<chemin vers ffmpeg>   node video/source/capture.cjs video/source/motion-f1.html video/out/fonction-1-verdict-de-groupe.mp4
+```
+
+Il faut Chrome, Playwright et ffmpeg (`pip install imageio-ffmpeg` en fournit un). La vidéo sort sans musique : le son se pose dans TikTok au moment de publier. `--fps=4` donne un aperçu rapide.
 
 ## À savoir
 
