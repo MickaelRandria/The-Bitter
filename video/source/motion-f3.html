@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fonction 3 · Ce qu’en dit Internet (animation)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Animation de la Fonction 3 : « Ce qu'en dit Internet ». Les chiffres et le résumé sont dans l'objet D, en bas :
+   à reprendre tels qu'ils s'affichent dans l'app sur la fiche du film avant de publier. */
+:root{--sand:#F2EFE9;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--lime:#D9FF00;--red:#C2452D}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.layer{position:absolute;inset:0;overflow:hidden}
+#green{background:radial-gradient(130% 90% at 0% 0%,#EDEAE0 0%,#9DB0A2 18%,#3D6450 36%,#143326 58%,#050C09 85%)}
+.shot{position:absolute;inset:0;visibility:hidden}
+.safe{position:absolute;top:190px;bottom:470px;left:84px;right:150px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.ctr{align-items:center;text-align:center}
+.d{font-weight:900;letter-spacing:-.05em;line-height:.98}
+.h1{font-size:118px}.h2{font-size:96px}.h3{font-size:72px;letter-spacing:-.045em;line-height:1.02}
+.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.cream{color:var(--cream)}.forest{color:var(--forest)}
+.bub{position:absolute;background:#fff;border-radius:40px;padding:30px 42px;font-size:52px;font-weight:800;letter-spacing:-.025em;box-shadow:0 14px 40px rgba(26,26,26,.08);white-space:nowrap}
+.bub small{display:block;font-size:30px;font-weight:700;color:var(--mute);margin-bottom:6px;letter-spacing:-.01em}
+.bub.sp{background:var(--red);color:#fff}
+.bub.sp small{color:rgba(255,255,255,.75)}
+.pill{background:var(--ink);color:var(--cream);border-radius:999px;padding:34px 54px;font-size:50px;font-weight:800;letter-spacing:-.025em;display:inline-flex;align-items:center;gap:26px;white-space:nowrap}
+.dots{display:inline-flex;gap:12px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--cream)}
+.card{background:#fff;border-radius:56px;padding:50px 50px;box-shadow:0 24px 70px rgba(26,26,26,.10)}
+.chead{display:flex;align-items:center;gap:28px}
+.chead img{width:96px;border-radius:16px}
+.chead b{font-size:46px;font-weight:900;letter-spacing:-.035em;line-height:1.02}
+.chead small{display:block;font-size:30px;font-weight:600;color:var(--mute);margin-top:6px}
+.tone{display:inline-block;border-radius:999px;padding:14px 30px;font-size:34px;font-weight:800}
+.tone.unanime{background:var(--ink);color:#fff}.tone.apprecie{background:var(--forest);color:#fff}.tone.divise{border:4px solid #A8A29E;color:#57534E;padding:10px 26px}.tone.critique{background:#E7E5E4;color:#57534E}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px}
+.tile{background:#F5F3EE;border-radius:32px;padding:28px 30px}
+.tile b{display:block;font-size:76px;font-weight:900;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.tile>span{display:block;font-size:30px;font-weight:800;margin-top:10px}
+.tile small{display:block;font-size:24px;font-weight:600;color:var(--mute);margin-top:2px}
+.pts h4{font-size:34px;font-weight:800;color:var(--mute);margin:34px 0 14px;letter-spacing:-.01em}
+.pts h4:first-child{margin-top:0}
+.pt{display:flex;align-items:center;gap:22px;font-size:44px;font-weight:800;letter-spacing:-.03em;margin:12px 0}
+.pt i{width:26px;height:26px;border-radius:50%;flex:none}
+.crow{display:flex;align-items:center;justify-content:space-between;font-size:46px;font-weight:800;letter-spacing:-.03em;padding:24px 0;border-top:3px solid #F0ECE4}
+.crow:first-of-type{border-top:0}
+.fold{background:#fff;border-radius:40px;padding:36px 44px;display:flex;align-items:center;justify-content:space-between;font-size:46px;font-weight:900;letter-spacing:-.035em;box-shadow:0 18px 50px rgba(26,26,26,.08)}
+.fold svg{width:44px;height:44px}
+.logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.wm i{font-style:normal;color:var(--lime)}
+</style>
+</head>
+<body>
+<div class="layer" style="background:var(--sand)"></div>
+<div class="layer" id="green"></div>
+
+<!-- 1 · L'accroche -->
+<section class="shot" data-t="0 2.2"><div class="safe">
+  <p class="d h1" data-a="up .08 .5">Avant un film, je lis 200 avis.</p>
+  <p class="d h1 forest" data-a="up .7 .5">Et je finis spoilé.</p>
+</div></section>
+
+<!-- 2 · Les avis en vrac -->
+<section class="shot" data-t="2.2 4.6"><div class="safe" style="justify-content:flex-start"><div style="position:relative;height:1260px" id="bubs"></div></div></section>
+
+<!-- 3 · The Bitter les lit -->
+<section class="shot" data-t="4.6 6.8"><div class="safe" style="gap:56px">
+  <p class="d h2" data-a="up 4.65 .45">The Bitter les lit pour moi.</p>
+  <div data-a="pop 5.15 .45" style="align-self:flex-start"><span class="pill">On lit <span id="nread">0</span> avis<span class="dots" id="dots"><i></i><i></i><i></i></span></span></div>
+  <p class="t" data-a="fade 5.7 .4">Sans spoiler.</p>
+</div></section>
+
+<!-- 4 · La carte et ses chiffres -->
+<section class="shot" data-t="6.8 10.2"><div class="safe">
+  <div class="card" data-a="up 6.85 .5">
+    <div class="chead"><img src="assets/dune.jpg"><div><b id="ttl"></b><small>Ce qu’en dit Internet</small></div></div>
+    <div data-a="pop 7.4 .4" style="margin-top:30px"><span class="tone" id="tone"></span></div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</div></section>
+
+<!-- 5 · Le résumé -->
+<section class="shot" data-t="10.2 13.6"><div class="safe">
+  <div class="card pts" data-a="up 10.25 .5" id="pts"></div>
+</div></section>
+
+<!-- 6 · Critère par critère -->
+<section class="shot" data-t="13.6 16.6"><div class="safe">
+  <div class="card" data-a="up 13.65 .5"><p class="d" style="font-size:52px;letter-spacing:-.035em;margin-bottom:20px">Critère par critère</p><div id="crit"></div></div>
+</div></section>
+
+<!-- 7 · Pour toi -->
+<section class="shot" data-t="16.6 19.4"><div class="safe" style="gap:44px">
+  <p class="d h3 cream" style="color:var(--lime)" data-a="up 16.7 .4">Pour toi</p>
+  <p class="d cream" style="font-size:84px;letter-spacing:-.045em;line-height:1.03" data-a="up 16.95 .5" id="foryou"></p>
+  <p class="t" style="color:rgba(253,252,248,.78)" data-a="fade 17.9 .4">D’après ce qui pèse le plus dans tes notes.</p>
+</div></section>
+
+<!-- 8 · Déjà vu ? On replie -->
+<section class="shot" data-t="19.4 21.8"><div class="safe" style="gap:50px">
+  <p class="d h2" data-a="up 19.45 .45">Déjà noté&nbsp;?</p>
+  <div data-a="up 19.8 .45"><div class="fold" id="fold"><span>Ce qu’en dit Internet</span><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div></div>
+  <p class="d h3 forest" data-a="up 20.6 .45">On le replie, pour ne pas influencer ta note.</p>
+</div></section>
+
+<!-- 9 · La fin -->
+<section class="shot" data-t="21.8 24.4"><div class="safe ctr" style="gap:56px">
+  <div data-a="pop 21.9 .55"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm cream" data-a="up 22.3 .5">The Bitter<i>.</i></p>
+  <p class="t" style="font-size:46px;color:rgba(253,252,248,.8)" data-a="fade 22.75 .5">Les avis, sans les spoilers.</p>
+</div></section>
+
+<script src="motion-engine.js"></script>
+<script>
+{
+/* ===== À reprendre dans l'app (fiche du film, « Ce qu'en dit Internet ») avant de publier ===== */
+const D={title:'Dune, deuxième partie',read:1240,tone:['unanime','Unanime'],
+  tiles:[[8.0,1,'SensCritique','112 k notes'],[8.5,1,'IMDb','690 k votes'],[92,0,'Presse','Rotten Tomatoes',' %'],[94,0,'Critiques positives','7/10 ou plus',' %']],
+  loved:['Les images, surtout en IMAX','La musique de Hans Zimmer'],divides:['Le rythme de la première heure'],disappoints:['Des seconds rôles peu servis'],
+  crit:[['Histoire','apprecie','Apprécié'],['Image','unanime','Unanime'],['Jeu','apprecie','Apprécié'],['Son','unanime','Unanime']],
+  forYou:'Ce qui pèse le plus dans tes notes, l’image, est justement salué par tout le monde.'};
+/* ============================================================================================== */
+const $=id=>document.getElementById(id);
+$('ttl').textContent=D.title;$('tone').textContent=D.tone[1];$('tone').classList.add(D.tone[0]);$('foryou').textContent=D.forYou;
+$('tiles').innerHTML=D.tiles.map((x,i)=>`<div class="tile" data-a="up ${7.6+i*.18} .4"><b><span id="tv${i}">0</span>${x[4]||''}</b><span>${x[2]}</span><small>${x[3]}</small></div>`).join('');
+const P=[['Ce qu’on adore',D.loved,'var(--forest)'],['Ce qui divise',D.divides,'#A8A29E'],['Ce qui déçoit',D.disappoints,'#D6D3D1']];
+let n=0;$('pts').innerHTML=P.map(([h,items,c])=>`<h4 data-a="fade ${10.5+n*.05} .3">${h}</h4>`+items.map(x=>`<div class="pt" data-a="up ${10.6+(n++)*.45} .4"><i style="background:${c}"></i>${x}</div>`).join('')).join('');
+$('crit').innerHTML=D.crit.map((c,i)=>`<div class="crow" data-a="left ${14.0+i*.35} .4"><span>${c[0]}</span><span class="tone ${c[1]}">${c[2]}</span></div>`).join('');
+const BUBS=[['« Chef-d’œuvre absolu »','@cinephile',0,20,-3],['« Beaucoup trop long »','@marie',230,230,2],['« La photo est dingue »','@lucas',10,440,-2],['« Bof, surcoté »','@hugo',380,650,3],['« Meilleur film de l’année »','@ines',0,860,-1]];
+const SP=['« À la fin, Paul… »','@spoiler',150,1080,-2];
+$('bubs').innerHTML=BUBS.map((b,i)=>`<div data-a="pop ${2.25+i*.26} .35" style="position:absolute;left:${b[2]}px;top:${b[3]}px"><div class="bub" style="position:relative;transform:rotate(${b[4]}deg)"><small>${b[1]}</small>${b[0]}</div></div>`).join('')
+  +`<div data-a="pop 3.6 .4" style="position:absolute;left:${SP[2]}px;top:${SP[3]}px"><div class="bub sp" style="position:relative;transform:rotate(${SP[4]}deg)"><small>${SP[1]}</small>${SP[0]}</div></div>`;
+Motion({duration:24.4,
+  green:t=>{const c=x=>Math.min(1,Math.max(0,x));
+    if(t<19.4)return[c((t-16.6)/.32),'circle'];
+    if(t<21.8)return[1-c((t-19.4)/.24),'wipe'];
+    return[c((t-21.8)/.32),'circle']},
+  custom:(t,{k,fr})=>{
+    $('nread').textContent=Math.round(D.read*k(t,5.3,1.1)).toLocaleString('fr-FR');
+    document.querySelectorAll('#dots i').forEach((d,i)=>{d.style.opacity=.3+.7*(.5+.5*Math.sin((t-5.3)*7-i*1.1))});
+    D.tiles.forEach((x,i)=>{const v=x[0]*k(t,7.7+i*.18,.8);$('tv'+i).textContent=x[1]?fr(v,1):Math.round(v)});
+    /* la carte se replie */
+    const f=k(t,20.25,.35,'io');$('fold').style.transform=`scaleY(${1-.06*Math.sin(f*Math.PI)})`;
+  }});
+}
+</script>
+</body>
+</html>

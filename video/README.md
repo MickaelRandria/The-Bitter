@@ -17,6 +17,7 @@ video/
     verdict-1-changer-l-eau-des-fleurs/   01.png … 12.png, plans.md
     fonction-1-verdict-de-groupe/         01.png … 09.png, plans.md
     fonction-2-billet/                    01.png … 09.png, plans.md
+    fonction-3-ce-qu-en-dit-internet/     01.png … 09.png (tirées de la vidéo), plans.md
   source/
     scenes.html    dessine chaque plan en 1080 × 1920
     render.sh      refait toutes les images des épisodes
@@ -24,6 +25,7 @@ video/
     motion-v1.html animation du Verdict 1 (notes dans l'objet V)
     motion-f1.html animation de la Fonction 1, image par image
     motion-f2.html animation de la Fonction 2
+    motion-f3.html animation de la Fonction 3 (chiffres dans l'objet D)
     capture.cjs    enregistre une animation en MP4
   out/             vidéos rendues (non commitées)
     assets/        affiches (AlloCiné) et icône de l'app
