@@ -23,6 +23,7 @@ video/
     motion-engine.js moteur commun des animations
     motion-v1.html animation du Verdict 1 (notes dans l'objet V)
     motion-f1.html animation de la Fonction 1, image par image
+    motion-f2.html animation de la Fonction 2
     capture.cjs    enregistre une animation en MP4
   out/             vidéos rendues (non commitées)
     assets/        affiches (AlloCiné) et icône de l'app
