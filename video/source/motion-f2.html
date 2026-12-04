@@ -35,7 +35,7 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 .ticket .kv{display:grid;grid-template-columns:repeat(3,auto);gap:10px 40px;font-size:26px;font-weight:700;color:var(--mute)}
 .ticket .kv b{display:block;font-size:46px;color:var(--ink);font-weight:900;letter-spacing:-.03em}
 #sheen{position:absolute;inset:0;border-radius:40px;overflow:hidden;pointer-events:none}
-#sheen i{position:absolute;top:-50%;bottom:-50%;width:260px;left:0;background:linear-gradient(90deg,transparent,rgba(217,255,0,.25) 30%,rgba(217,255,0,.8) 50%,rgba(217,255,0,.25) 70%,transparent);filter:blur(8px);transform:rotate(14deg);mix-blend-mode:multiply;opacity:0}
+#sheen i{position:absolute;top:-50%;bottom:-50%;width:260px;left:0;background:linear-gradient(90deg,transparent,rgba(62,82,56,.08) 30%,rgba(62,82,56,.3) 50%,rgba(62,82,56,.08) 70%,transparent);filter:blur(8px);transform:rotate(14deg);mix-blend-mode:multiply;opacity:0}
 #brk{position:absolute;inset:-26px;pointer-events:none;opacity:0}
 #brk b{position:absolute;width:86px;height:86px;border:9px solid var(--ink)}
 #brk b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:34px}
@@ -54,9 +54,9 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 .cal .ev>*:not(.bg){position:relative}
 .cal .ev b{font-size:72px;font-weight:900;letter-spacing:-.04em;line-height:1}
 .cal .ev span{font-size:38px;font-weight:700;opacity:.9;margin-top:12px}
-.place{display:inline-flex;align-items:center;background:var(--lime);color:var(--ink);border-radius:999px;font-weight:900;letter-spacing:-.02em;font-size:56px;padding:30px 50px;position:relative}
-.tap{position:absolute;right:-34px;bottom:-44px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.4);border:9px solid var(--ink)}
-.ring{position:absolute;inset:-9px;border-radius:50%;border:6px solid var(--ink)}
+.place{display:inline-flex;align-items:center;background:var(--ink);color:var(--cream);border-radius:999px;font-weight:900;letter-spacing:-.02em;font-size:56px;padding:30px 50px;position:relative}
+.tap{position:absolute;right:-34px;bottom:-44px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.45);border:9px solid var(--forest)}
+.ring{position:absolute;inset:-9px;border-radius:50%;border:6px solid var(--forest)}
 .qrc{background:#fff;border-radius:56px;padding:56px}
 .logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
 .wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1}
@@ -70,62 +70,56 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 <!-- 1 · L'accroche -->
 <section class="shot" data-t="0 2.4"><div class="safe">
   <p class="d h1" data-a="up .08 .5">Le contrôleur attend.</p>
-  <p class="d h1 forest" data-a="up .65 .5">Et moi je cherche mon billet dans mes mails.</p>
+  <p class="d h1 forest" data-a="up .65 .5">Mais moi, je cherche mon billet dans mes mails.</p>
 </div></section>
 
 <!-- 2 · Les mails -->
 <section class="shot" data-t="2.4 6.4"><div class="safe" style="gap:30px">
   <div style="height:720px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)"><div class="mails" id="mails"></div></div>
-  <p class="d h2" data-a="pop 5.0 .45">Il est où&nbsp;?</p>
+  <p class="d h3" data-a="pop 4.9 .45">Toute la file souffle derrière moi.</p>
 </div></section>
 
 <!-- 3 · La capture -->
 <section class="shot" data-t="6.4 8.8"><div class="safe ctr" style="gap:60px">
-  <p class="d h2" style="align-self:flex-start;text-align:left" data-a="up 6.45 .45">Maintenant, je fais juste une capture.</p>
+  <p class="d h2" style="align-self:flex-start;text-align:left" data-a="up 6.45 .45">Donc maintenant, je fais juste une capture.</p>
   <div data-a="rise 6.7 .6"><div id="tk3" style="transform:rotate(-3deg)"></div></div>
 </div></section>
 
-<!-- 4 · L'import -->
-<section class="shot" data-t="8.8 12.6"><div class="safe" style="gap:44px">
+<!-- 4 · L'import : une seule ligne -->
+<section class="shot" data-t="8.8 12" ><div class="safe" style="gap:54px">
   <div data-a="up 8.82 .4"><div style="transform:scale(.8);transform-origin:left center;margin:-60px 0;position:relative;width:700px"><div id="tk4"></div><div id="sheen"><i></i></div><div id="brk"><b></b><b></b><b></b><b></b></div></div></div>
-  <div class="step" data-a="left 9.95 .4"><span class="c" id="ck0"></span><div>Séance retrouvée<small>Mercredi 9 décembre, 20:15, salle 7</small></div></div>
-  <div class="step" data-a="left 10.6 .4"><span class="c" id="ck1"></span><div>QR code lu<small>Gardé sur ton téléphone</small></div></div>
-  <div class="step" data-a="left 11.25 .4"><span class="c" id="ck2"></span><div>Ajoutée au calendrier<small>Avec ta place, F12</small></div></div>
+  <div class="step" data-a="left 10.95 .4" style="font-size:58px"><span class="c" id="ck0"></span><div>Billet rangé, QR code compris.</div></div>
 </div></section>
 
-<!-- 5 · Le calendrier -->
-<section class="shot" data-t="12.6 14.8"><div class="safe" style="gap:50px">
-  <p class="d h2" data-a="up 12.65 .45">La séance se range toute seule.</p>
-  <div class="cal" data-a="up 12.8 .5"><p class="day">Mercredi 9 décembre</p><div class="ev" data-a="right 13.15 .55"><div class="bg"></div><b>Changer l’eau des fleurs</b><span>20:15 · Salle 7 · Place F12</span></div></div>
+<!-- 5 · Le jour J -->
+<section class="shot" data-t="12 14"><div class="safe" style="gap:56px">
+  <p class="d h1" data-a="up 12.05 .45">Le jour J,</p>
+  <div data-a="pop 12.4 .45" style="align-self:flex-start"><span class="place">Ta place · 20:15<span class="tap" id="tap"><span class="ring" id="ring"></span></span></span></div>
+  <p class="d h2 forest" data-a="up 12.8 .45">un seul geste.</p>
 </div></section>
 
-<!-- 6 · Le jour J -->
-<section class="shot" data-t="14.8 16.8"><div class="safe" style="gap:56px">
-  <p class="d h1" data-a="up 14.85 .45">Le jour J,</p>
-  <div data-a="pop 15.2 .45" style="align-self:flex-start"><span class="place">Ta place · 20:15<span class="tap" id="tap"><span class="ring" id="ring"></span></span></span></div>
-  <p class="d h2 forest" data-a="up 15.6 .45">un seul geste.</p>
+<!-- 6 · Mon billet -->
+<section class="shot" data-t="14 16.6"><div class="safe ctr" style="gap:44px">
+  <p class="d h3 cream" data-a="up 14.1 .4">Mon billet</p>
+  <div class="qrc" data-a="pop 14.2 .5"><div id="qr7"></div></div>
+  <p class="t" style="color:rgba(253,252,248,.78)" data-a="fade 15.3 .4">Écran allumé, même sans réseau.</p>
 </div></section>
 
-<!-- 7 · Mon billet -->
-<section class="shot" data-t="16.8 19.8"><div class="safe ctr" style="gap:44px">
-  <p class="d h3 cream" data-a="up 16.9 .4">Mon billet</p>
-  <div class="qrc" data-a="pop 17 .5"><div id="qr7"></div></div>
-  <p class="d cream" style="font-size:52px;letter-spacing:-.035em" data-a="up 17.8 .4">Salle 7 · Place F12</p>
-  <p class="t" style="color:rgba(253,252,248,.78)" data-a="fade 18.25 .4">Écran allumé, même sans réseau.</p>
+<!-- 7 · Le contrôleur revient : la chute -->
+<section class="shot" data-t="16.6 19.6"><div class="safe" style="gap:50px">
+  <p class="d h2 cream" data-a="up 16.65 .4">Le contrôleur scanne.</p>
+  <div style="position:relative;height:440px">
+    <div class="qrc" id="qc9" style="position:absolute;left:0;top:30px;padding:34px;border-radius:40px" data-a="up 16.8 .4"><div id="qr9"></div></div>
+    <div id="scn" style="position:absolute;top:60px;width:230px;height:320px;border-radius:44px;background:#E7E2D8;border:10px solid #FDFCF8;box-shadow:0 30px 70px rgba(0,0,0,.4)"><i id="scl" style="position:absolute;left:-14px;top:150px;width:40px;height:20px;border-radius:10px;background:#FF5A3C;box-shadow:0 0 40px 14px rgba(255,90,60,.55)"></i></div>
+  </div>
+  <p class="d cream" style="font-size:150px;letter-spacing:-.06em" data-a="pop 18.15 .4">Bip.</p>
+  <p class="d h3" style="color:rgba(253,252,248,.85)" data-a="up 18.55 .4">Et je passe.</p>
 </div></section>
 
-<!-- 8 · Le lendemain -->
-<section class="shot" data-t="19.8 22.6"><div class="safe">
-  <p class="d h1" data-a="up 19.9 .45">Et le lendemain,</p>
-  <p class="d h1 forest" data-a="up 20.35 .45">le QR code s’efface.</p>
-  <div style="display:flex;align-items:center;gap:40px;margin-top:10px"><div class="qrc" id="qc8" style="padding:30px;border-radius:36px" data-a="up 20.2 .45"><div id="qr8"></div></div><p class="t" style="white-space:nowrap" data-a="fade 21.8 .4">Ton billet ne traîne nulle part.</p></div>
-</div></section>
-
-<!-- 9 · La fin -->
-<section class="shot" data-t="22.6 25.2"><div class="safe ctr" style="gap:56px">
-  <div data-a="pop 22.7 .55"><img class="logoI" src="assets/icon.png"></div>
-  <p class="wm cream" data-a="up 23.1 .5">The Bitter<i>.</i></p>
-  <p class="t" style="font-size:46px;color:rgba(253,252,248,.8)" data-a="fade 23.55 .5">Importe ton prochain billet.</p>
+<!-- 8 · La fin, courte pour que la vidéo boucle -->
+<section class="shot" data-t="19.6 20.8"><div class="safe ctr" style="gap:56px">
+  <div data-a="pop 19.62 .4"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm cream" data-a="up 19.75 .35">The Bitter<i>.</i></p>
 </div></section>
 
 <div class="layer" id="flash"></div>
@@ -147,17 +141,15 @@ function qr(size,seed,id){
 }
 const ticket=()=>`<div class="ticket"><div class="tp"><img src="assets/fleurs.jpg"><div><b>Changer l’eau des fleurs</b><span>Mercredi 9 décembre · 20:15</span><span>E-billet · 1 place</span></div></div><div class="cut"></div><div class="tb"><div class="kv"><div>Salle<b>7</b></div><div>Place<b>F12</b></div><div>VF<b>1</b></div></div>${qr(170,7,'')}</div></div>`;
 $('tk3').innerHTML=ticket();$('tk4').innerHTML=ticket();
-$('qr7').innerHTML=qr(560,7,'q7');$('qr8').innerHTML=qr(300,7,'q8');
+$('qr7').innerHTML=qr(560,7,'q7');$('qr9').innerHTML=qr(330,7,'q9');
 const M=[['Ta newsletter du mercredi','Les sorties de la semaine'],['Confirmation de commande','Merci pour votre achat'],['Rappel : ta séance','Pense à arriver en avance'],['Re: on se fait un ciné ?','Ok pour mercredi alors'],['Votre reçu','Paiement accepté'],['Tes points fidélité','Il te reste 3 places'],['Promo du week-end','Deux places achetées…'],['Re: re: ciné ?','Je prends les places']];
 $('mails').innerHTML=M.map(m=>`<div class="mail"><i></i><div><b>${m[0]}</b><span>${m[1]}</span></div></div>`).join('');
-['ck0','ck1','ck2'].forEach(id=>$(id).innerHTML=CHECK);
+$('ck0').innerHTML=CHECK;
 const T4=$('tk4');const HIT=[T4.querySelector('.tp>div'),T4.querySelector('.tb svg'),T4.querySelector('.kv')];HIT.forEach(e=>{e.classList.add('hit');e.style.padding='6px 10px'});
-const q7=[...document.querySelectorAll('#q7 rect')],q8=[...document.querySelectorAll('#q8 rect')];
-Motion({duration:25.2,
+const q7=[...document.querySelectorAll('#q7 rect')];
+Motion({duration:20.8,
   green:t=>{const c=x=>Math.min(1,Math.max(0,x));
-    if(t<19.8)return[c((t-16.8)/.32),'circle'];
-    if(t<22.6)return[1-c((t-19.8)/.24),'wipe'];
-    return[c((t-22.6)/.32),'circle']},
+    return[c((t-14)/.32),'circle']},
   custom:(t,{k,E})=>{
     /* les mails défilent, assez lentement pour qu'on lise */
     $('mails').style.transform=`translateY(${240-560*k(t,2.5,3.2,'io')}px)`;
@@ -166,17 +158,19 @@ Motion({duration:25.2,
     $('tk3').style.transform=`rotate(-3deg) scale(${1-.06*k(t,7.65,.3,'out')})`;
     /* la lecture du billet */
     /* les coins se calent sur le billet, un reflet le balaie, puis chaque info lue s'encadre */
-    const bk=k(t,9.0,.4,'back');$('brk').style.opacity=t<9.0?0:Math.min(1,(t-9.0)/.15)*(1-k(t,11.9,.3));$('brk').style.transform=`scale(${1.18-.18*bk})`;
+    const bk=k(t,9.0,.4,'back');$('brk').style.opacity=t<9.0?0:Math.min(1,(t-9.0)/.15)*(1-k(t,11.6,.3));$('brk').style.transform=`scale(${1.18-.18*bk})`;
     const sw=k(t,9.4,.7,'io');$('sheen').firstChild.style.opacity=t<9.4||t>10.1?0:1;$('sheen').firstChild.style.left=(-300+1100*sw)+'px';
-    HIT.forEach((el,i)=>{const s=10.1+i*.65,p=k(t,s,.35,'back'),q=Math.min(1,Math.max(0,(t-s)/.2));el.style.outline=`6px solid rgba(62,82,56,${q})`;el.style.outlineOffset=(26-16*p)+'px';el.style.background=`rgba(217,255,0,${.4*q})`});
-    ['ck0','ck1','ck2'].forEach((id,i)=>{const s=10.1+i*.65;$(id).style.transform=`scale(${E.back(Math.min(1,Math.max(0,(t-s)/.35)))})`});
+    HIT.forEach((el,i)=>{const s=10.1+i*.65,p=k(t,s,.35,'back'),q=Math.min(1,Math.max(0,(t-s)/.2));el.style.outline=`6px solid rgba(62,82,56,${q})`;el.style.outlineOffset=(26-16*p)+'px';el.style.background=`rgba(62,82,56,${.12*q})`});
+    $('ck0').style.transform=`scale(${E.back(Math.min(1,Math.max(0,(t-11.35)/.35)))})`;
     /* le doigt sur « Ta place » */
-    const tp=k(t,16.05,.2),rel=k(t,16.25,.4);$('tap').style.opacity=t<15.9?0:Math.min(1,(t-15.9)/.12);$('tap').style.transform=`scale(${1-.2*tp+.2*rel})`;
-    $('ring').style.opacity=t<16.2?0:1-rel;$('ring').style.transform=`scale(${1+1.2*rel})`;
+    const tp=k(t,13.25,.2),rel=k(t,13.45,.4);$('tap').style.opacity=t<13.1?0:Math.min(1,(t-13.1)/.12);$('tap').style.transform=`scale(${1-.2*tp+.2*rel})`;
+    $('ring').style.opacity=t<13.4?0:1-rel;$('ring').style.transform=`scale(${1+1.2*rel})`;
     /* le QR s'affiche de haut en bas, puis s'efface le lendemain */
-    for(const r of q7)r.style.opacity=t>=17.15+(+r.dataset.y)*.55?1:0;
-    for(const r of q8)r.style.opacity=t<21.1+(+r.dataset.r)*.8?1:0;
-    if(t>21.65){const p=k(t,21.65,.35,'in');$('qc8').style.opacity=1-p;$('qc8').style.transform=`scale(${1-.15*p})`;$('qc8').style.marginRight=(-400*k(t,21.65,.45,'io'))+'px'}
+    for(const r of q7)r.style.opacity=t>=14.45+(+r.dataset.y)*.55?1:0;
+    /* la douchette arrive sur le QR code, bip, le QR s'encadre */
+    const sc=k(t,17.2,.7,'io');$('scn').style.left=(900-470*sc)+'px';$('scn').style.transform=`rotate(${-8+8*sc}deg)`;
+    const bp=k(t,18.1,.35);$('scl').style.background=t>18.1?'#FDFCF8':'#FF5A3C';$('scl').style.boxShadow=t>18.1?`0 0 ${40+60*(1-bp)}px ${14+20*(1-bp)}px rgba(253,252,248,.6)`:'0 0 40px 14px rgba(255,90,60,.55)';
+    $('qc9').style.boxShadow=t>18.1?`0 0 0 ${10*bp}px rgba(253,252,248,.35)`:'none';
   }});
 }
 </script>

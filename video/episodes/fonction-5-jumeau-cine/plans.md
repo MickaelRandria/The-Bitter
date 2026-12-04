@@ -1,25 +1,34 @@
 # Fonction 5 : ton jumeau ciné
 
-1080 × 1920, 24 s · À publier le lundi 14 décembre (à la place de « Qui a mis cette note ? », écartée) · Couleur : le vert de l’icône
+1080 × 1920, 21,8 s · À publier le lundi 14 décembre (à la place de « Qui a mis cette note ? », écartée) · Couleur : le vert de l’icône
 
 > Bande, pourcentages et notes d’exemple dans l’objet A de `source/motion-f5.html`. Pas de vert citron.
 
 ## Plans
 
-Les images sont tirées de la vidéo (`out/fonction-5-jumeau-cine.mp4`).
+Les images sont tirées de la vidéo.
 
 | Image | Début | Fin | Plan | Calage | Notes |
 |---|---|---|---|---|---|
-| 01.png | 0:00,0 | 0:02,8 | L’accroche | avant la batterie | Texte : Dans ma bande, qui a vraiment les mêmes goûts que moi ? |
-| 02.png | 0:02,8 | 0:06,4 | Tes affinités | une barre par frappe | Objet : Le pourcentage d’accord avec chacun monte ; le plus fort passe en vert, les autres s’effacent. |
-| 03.png | 0:06,4 | 0:10,4 | Ton jumeau ciné | le drop | Bascule : Fond vert : Sarah, 86 % qui compte, 23 films notés tous les deux, 0,8 point d’écart. |
-| 04.png | 0:10,4 | 0:14,2 | D’accord | tenu | Objet : Dune : les deux avatars glissent sur la règle et se retrouvent, 8,5 et 8,0. |
-| 05.png | 0:14,2 | 0:18,6 | Le film qui divise | la montée | Objet : Changer l’eau des fleurs : les avatars partent du milieu et s’écartent, 3,0 contre 8,5. « Le débat est ouvert. » |
-| 06.png | 0:18,6 | 0:21,4 | La question | le drop | Texte : « Et toi, c’est qui ton jumeau ciné ? » Stats › Amis, dès trois films notés en commun. |
-| 07.png | 0:21,4 | 0:24,0 | La fin | la musique s’éteint | Forme : L’icône, « The Bitter. », « Note tes films avec ta bande. » |
+| 01.png | 0:00,0 | 0:02,6 | L’accroche | avant la batterie | Texte : « Dans ma bande, qui a vraiment mes goûts ? » |
+| 02.png | 0:02,6 | 0:06,4 | Fausse piste | la batterie entre | Objet : « Inès, peut-être ? » Sur Dune, les deux avatars se retrouvent : d’accord à 0,5 près. |
+| 03.png | 0:06,4 | 0:10,4 | Mais | la montée | Objet : « Mais sur ce film… » Changer l’eau des fleurs : avec Lucas, les avatars s’écartent, 5,5 points. |
+| 04.png | 0:10,4 | 0:14,2 | Donc, le calcul | une barre par frappe | Objet : « Donc j’ai laissé The Bitter compter. » Les barres font la course, la plus longue finit en dernier. |
+| 05.png | 0:14,2 | 0:18,2 | La réponse | le drop | Bascule : Fond vert : « Mon jumeau ciné, Sarah. » 86 %. « On n’en avait jamais parlé. » |
+| 06.png | 0:18,2 | 0:20,6 | La question | tenu | Texte : « Et toi, c’est qui ? » Stats › Amis. |
+| 07.png | 0:20,6 | 0:21,8 | La fin | coupe | Forme : Logo, 1,2 s, pour que la vidéo boucle. |
+
+## Contrôle
+
+1. Format : « Le classement de ma bande », révélé comme un Wrapped.
+2. Rupture : le jumeau n’est pas celle qu’on soupçonnait (Inès), c’est Sarah, jamais citée avant.
+3. Question : « qui a mes goûts ? » posée à 0 s, résolue à 14,6 s.
+4. Enchaînement : Inès peut-être, mais Lucas pas du tout, donc le calcul, donc Sarah.
+5. Chutes : la question du début trouve sa réponse ; la fausse piste Inès finit à 64 %.
+6. Partage : « C’est toi mon jumeau ciné, regarde. » (on identifie la personne).
 
 ## Texte sous la vidéo
 
-Dans ta bande, qui a vraiment les mêmes goûts que toi ? The Bitter calcule ton pourcentage d’accord avec chacun, ton jumeau ciné, et le film qui vous divise. Tag ton jumeau.
+Dans ta bande, qui a vraiment les mêmes goûts que toi ? Spoiler : pas celle que tu crois. Tag ton jumeau ciné.
 
 #cinema #amis #cinephile #stats #thebitter

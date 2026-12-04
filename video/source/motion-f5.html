@@ -48,91 +48,85 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 <div class="layer" style="background:var(--sand)"></div>
 <div class="layer" id="green"></div>
 
-<!-- 1 · L'accroche -->
-<section class="shot" data-t="0 2.8"><div class="safe">
+<!-- 1 · L'accroche : la question, résolue seulement au plan 5 -->
+<section class="shot" data-t="0 2.6"><div class="safe">
   <p class="d h1" data-a="up .08 .5">Dans ma bande,</p>
-  <p class="d h1 forest" data-a="up .7 .5">qui a vraiment les mêmes goûts que moi&nbsp;?</p>
+  <p class="d h1 forest" data-a="up .6 .5">qui a vraiment mes goûts&nbsp;?</p>
 </div></section>
 
-<!-- 2 · Les affinités -->
-<section class="shot" data-t="2.8 6.4"><div class="safe" style="gap:50px">
-  <div data-a="up 2.85 .4"><p class="d h3">Tes affinités</p><p class="lab" style="margin-top:12px">D’après les films notés en commun</p></div>
+<!-- 2 · Inès, peut-être (fausse piste) -->
+<section class="shot" data-t="2.6 6.4"><div class="safe" style="gap:40px">
+  <p class="d h2" data-a="up 2.65 .4">Inès, peut-être&nbsp;?</p>
+  <div class="poster" data-a="up 2.95 .45"><img src="assets/dune.jpg"><b>Dune, deuxième partie</b></div>
+  <div class="rule" id="ruleA" data-a="fade 3.3 .3"></div>
+  <p class="d h3 forest" data-a="up 4.9 .45">D’accord à 0,5 près.</p>
+</div></section>
+
+<!-- 3 · Mais… -->
+<section class="shot" data-t="6.4 10.4"><div class="safe" style="gap:28px">
+  <p class="d h2" data-a="up 6.45 .4">Mais sur ce film…</p>
+  <div class="poster" data-a="up 6.75 .45"><img src="assets/fleurs.jpg"><b>Changer l’eau des fleurs</b></div>
+  <div class="rule" id="ruleB" data-a="fade 7.1 .3"></div>
+  <p class="d forest" style="font-size:64px;letter-spacing:-.045em;line-height:1.04" data-a="up 8.8 .45" id="divL"></p>
+</div></section>
+
+<!-- 4 · Donc, le calcul -->
+<section class="shot" data-t="10.4 14.2"><div class="safe" style="gap:56px">
+  <div data-a="up 10.45 .4"><p class="d h3">Donc j’ai laissé The Bitter compter.</p><p class="lab" style="margin-top:16px">Sur tous nos films notés en commun</p></div>
   <div id="affs" style="display:flex;flex-direction:column;gap:44px"></div>
 </div></section>
 
-<!-- 3 · Le jumeau -->
-<section class="shot" data-t="6.4 10.4"><div class="safe" style="gap:34px">
-  <p class="d h3 cream" data-a="up 6.55 .4">Ton jumeau ciné</p>
-  <div style="display:flex;align-items:center;gap:30px" data-a="up 6.8 .45"><div class="av" id="twAv" style="width:150px;height:150px;font-size:66px;box-shadow:0 0 0 8px rgba(253,252,248,.25)"></div><p class="d cream" style="font-size:110px" id="twN"></p></div>
-  <p class="big cream" data-a="up 7.1 .5"><b id="twP" style="font-weight:900">0</b><span>%</span></p>
-  <p class="d cream" style="font-size:54px;letter-spacing:-.035em;line-height:1.1;opacity:.85" data-a="fade 8.3 .45" id="twL"></p>
+<!-- 5 · La réponse -->
+<section class="shot" data-t="14.2 18.2"><div class="safe" style="gap:34px">
+  <p class="d h3 cream" data-a="up 14.35 .4">Mon jumeau ciné,</p>
+  <div style="display:flex;align-items:center;gap:30px" data-a="up 14.6 .45"><div class="av" id="twAv" style="width:150px;height:150px;font-size:66px;box-shadow:0 0 0 8px rgba(253,252,248,.25)"></div><p class="d cream" style="font-size:110px" id="twN"></p></div>
+  <p class="big cream" data-a="up 14.9 .5"><b id="twP" style="font-weight:900">0</b><span>%</span></p>
+  <p class="d cream" style="font-size:60px;letter-spacing:-.04em;line-height:1.08" data-a="up 16.3 .45">On n’en avait jamais parlé.</p>
 </div></section>
 
-<!-- 4 · D'accord -->
-<section class="shot" data-t="10.4 14.2"><div class="safe" style="gap:40px">
-  <p class="d h2" data-a="up 10.45 .4">Vous êtes d’accord sur</p>
-  <div class="poster" data-a="up 10.75 .45"><img src="assets/dune.jpg"><b>Dune, deuxième partie</b></div>
-  <div class="rule" id="ruleA" data-a="fade 11.2 .3"></div>
+<!-- 6 · La question au spectateur -->
+<section class="shot" data-t="18.2 20.6"><div class="safe" style="gap:44px">
+  <p class="d cream" style="font-size:128px" data-a="up 18.3 .5">Et toi, c’est qui&nbsp;?</p>
+  <p class="t" style="color:rgba(253,252,248,.78);font-size:44px" data-a="fade 18.9 .45">Stats › Amis, dès trois films notés en commun.</p>
 </div></section>
 
-<!-- 5 · Le film qui divise -->
-<section class="shot" data-t="14.2 18.6"><div class="safe" style="gap:28px">
-  <p class="d h2" data-a="up 14.25 .4">Et le film qui vous divise</p>
-  <div class="poster" data-a="up 14.55 .45"><img src="assets/fleurs.jpg"><b>Changer l’eau des fleurs</b></div>
-  <div class="rule" id="ruleB" data-a="fade 15.0 .3"></div>
-  <p class="d forest" style="font-size:64px;letter-spacing:-.045em;line-height:1.04" data-a="up 16.8 .45" id="divL"></p>
-</div></section>
-
-<!-- 6 · La question -->
-<section class="shot" data-t="18.6 21.4"><div class="safe" style="gap:44px">
-  <p class="d cream" style="font-size:128px" data-a="up 18.7 .5">Et toi, c’est qui ton jumeau ciné&nbsp;?</p>
-  <p class="t" style="color:rgba(253,252,248,.78);font-size:44px" data-a="fade 19.6 .45">Stats › Amis, dès trois films notés en commun.</p>
-</div></section>
-
-<!-- 7 · La fin -->
-<section class="shot" data-t="21.4 24"><div class="safe ctr" style="gap:56px">
-  <div data-a="pop 21.5 .55"><img class="logoI" src="assets/icon.png"></div>
-  <p class="wm" data-a="up 21.9 .5">The Bitter.</p>
-  <p class="t" style="font-size:46px;color:rgba(253,252,248,.8)" data-a="fade 22.35 .5">Note tes films avec ta bande.</p>
+<!-- 7 · La fin, courte pour que la vidéo boucle -->
+<section class="shot" data-t="20.6 21.8"><div class="safe ctr" style="gap:56px">
+  <div data-a="pop 20.62 .4"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm" data-a="up 20.75 .35">The Bitter.</p>
 </div></section>
 
 <script src="motion-engine.js"></script>
 <script>
 {
-/* ===== Exemple : le groupe des Fonctions 1 et 4 ===== */
+/* ===== Exemple : le groupe des Fonctions 1 et 3 ===== */
 const A={friends:[{n:'Sarah',c:'#8A6A9A',score:86},{n:'Hugo',c:'#3F5E8C',score:71},{n:'Inès',c:'#C2553A',score:64},{n:'Lucas',c:'#8A6A2E',score:38}],
-  twin:{common:23,gap:'0,8'},
-  agree:{me:8.0,them:8.5},                 // Dune : toi et Sarah
-  divide:{who:2,me:8.5,them:3.0}};         // Changer l'eau des fleurs : toi et Lucas
+  agree:{who:2,me:8.5,them:9.0},           // Dune : toi et Inès
+  divide:{who:3,me:8.5,them:3.0}};         // Changer l'eau des fleurs : toi et Lucas
 const ME={n:'Toi',c:'#1A1A1A'};
 /* ==================================================== */
 const $=id=>document.getElementById(id);
 const fr=n=>n.toFixed(1).replace('.',',');
 const av=(p,s)=>`<div class="av" style="width:${s}px;height:${s}px;font-size:${s*.44}px;background:${p.c}">${p.n[0]}</div>`;
-const F=A.friends,T=F[0],D=F.find((_,i)=>i===3);
-/* les barres arrivent dans le désordre, puis on voit le plus long */
+const F=A.friends,T=F[0],AG=F[A.agree.who],D=F[A.divide.who];
 const ORDER=[2,0,3,1];
-$('affs').innerHTML=ORDER.map((fi,j)=>{const f=F[fi];return `<div class="aff" data-a="left ${3.3+j*.2} .4">${av(f,96)}<span class="n">${f.n}</span><span class="tr"><i id="ab${fi}" style="width:0"></i></span><b id="ap${fi}">0 %</b></div>`}).join('');
-$('twAv').style.background=T.c;$('twAv').textContent=T.n[0];$('twN').textContent=T.n;
-$('twL').textContent=`${A.twin.common} films notés tous les deux. ${A.twin.gap} point d’écart en moyenne.`;
-$('divL').textContent=`${fr(A.divide.me-A.divide.them)} points d’écart avec ${D.n}. Le débat est ouvert.`;
+$('affs').innerHTML=ORDER.map((fi,j)=>{const f=F[fi];return `<div class="aff" data-a="left ${10.9+j*.15} .4">${av(f,96)}<span class="n">${f.n}</span><span class="tr"><i id="ab${fi}" style="width:0"></i></span><b id="ap${fi}">0 %</b></div>`}).join('');
+$('twAv').style.background=T.c;$('twAv').textContent=T.n[0];$('twN').textContent=T.n+'.';
+$('divL').textContent=`Avec ${D.n}, ${fr(A.divide.me-A.divide.them)} points d’écart.`;
 const rule=(id,them,mine,p)=>{$(id).innerHTML=`<div class="ln"></div>`+`<span class="tk" style="left:-58px">0</span><span class="tk" style="left:calc(100% + 22px)">10</span>`
   +`<div class="pin dn" id="${id}m">${av(ME,120)}<span class="v">${fr(mine)}</span><span class="who">toi</span></div><div class="pin up" id="${id}t">${av(p,120)}<span class="v">${fr(them)}</span><span class="who">${p.n}</span></div>`};
-rule('ruleA',A.agree.them,A.agree.me,T);rule('ruleB',A.divide.them,A.divide.me,D);
+rule('ruleA',A.agree.them,A.agree.me,AG);rule('ruleB',A.divide.them,A.divide.me,D);
 const pins=(id,s,mine,them,fromMid)=>(t,k)=>{const p=k(t,s,.9,'io');
   const m=fromMid?6.4+(mine-6.4)*p:mine*p,h=fromMid?6.4+(them-6.4)*p:them*p;
   $(id+'m').style.left=m*10+'%';$(id+'t').style.left=h*10+'%';};
-const pA=pins('ruleA',11.3,A.agree.me,A.agree.them,false),pB=pins('ruleB',15.3,A.divide.me,A.divide.them,true);
-Motion({duration:24,
-  green:t=>{const c=x=>Math.min(1,Math.max(0,x));
-    if(t<10.4)return[c((t-6.4)/.32),'circle'];
-    if(t<18.6)return[1-c((t-10.4)/.24),'wipe'];
-    return[c((t-18.6)/.32),'circle']},
+const pA=pins('ruleA',3.4,A.agree.me,A.agree.them,false),pB=pins('ruleB',7.2,A.divide.me,A.divide.them,true);
+Motion({duration:21.8,
+  green:t=>[Math.min(1,Math.max(0,(t-14.2)/.32)),'circle'],
   custom:(t,{k})=>{
-    ORDER.forEach((fi,j)=>{const p=k(t,3.6+j*.2,1.1,'io');$('ab'+fi).style.width=F[fi].score*p+'%';$('ap'+fi).textContent=Math.round(F[fi].score*p)+' %'});
-    /* le plus fort passe en vert, les autres s'effacent un peu */
-    const hi=k(t,5.4,.35);ORDER.forEach(fi=>{$('ab'+fi).style.background=fi===0?`rgb(${26+36*hi},${26+56*hi},${26+30*hi})`:`rgba(26,26,26,${1-.6*hi})`;$('ap'+fi).style.opacity=fi===0?1:1-.55*hi});
-    $('twP').textContent=Math.round(T.score*k(t,7.2,1.1,'io'));
+    /* la course : les barres montent ensemble, la plus longue finit en dernier */
+    ORDER.forEach((fi,j)=>{const p=k(t,11.3,1.4+F[fi].score/100,'io');$('ab'+fi).style.width=F[fi].score*p+'%';$('ap'+fi).textContent=Math.round(F[fi].score*p)+' %'});
+    const hi=k(t,13.4,.35);ORDER.forEach(fi=>{$('ab'+fi).style.background=fi===0?`rgb(${26+36*hi},${26+56*hi},${26+30*hi})`:`rgba(26,26,26,${1-.6*hi})`;$('ap'+fi).style.opacity=fi===0?1:1-.55*hi});
+    $('twP').textContent=Math.round(T.score*k(t,15.0,1.1,'io'));
     pA(t,k);pB(t,k);
   }});
 }

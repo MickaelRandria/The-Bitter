@@ -35,6 +35,12 @@ video/
 
 Dans chaque épisode, les images sont dans l'ordre du montage. `plans.md` donne le début et la fin de chaque plan, sur quel temps de la musique le caler, et le texte à publier sous la vidéo.
 
+## Avant d'écrire une vidéo
+
+Le skill `.claude/skills/tiktok-the-bitter/SKILL.md` donne les règles de la série et les 5 étapes (Stop, Stay, Feel, Finish, Send), avec un contrôle en six questions à écrire dans le `plans.md` de chaque épisode avant le rendu.
+
+Les images des Fonctions 2, 3 et 5 sont tirées de la vidéo rendue (une par plan) ; `render.sh` ne refait plus que celles du Verdict 1 et de la Fonction 1 depuis `scenes.html`.
+
 ## Refaire les images
 
 1. Modifier le texte ou les notes dans `source/scenes.html`. Les notes du Verdict sont dans l'objet `V`.

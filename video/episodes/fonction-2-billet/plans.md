@@ -1,25 +1,35 @@
 # Fonction 2 : le billet qu’on ne cherche plus
 
-1080 × 1920, 25 s · À publier le mardi 8 décembre · Couleur : le vert de l’icône
+1080 × 1920, 20,8 s · À publier le mardi 8 décembre · Couleur : le vert de l’icône
 
 > Billet de démonstration, sans logo de cinéma. Dans l’app, la capture peut venir d’UGC ou de mk2 ; on le dit dans le texte sous la vidéo plutôt que de reproduire leurs billets.
 
 ## Plans
 
+Les images sont tirées de la vidéo.
+
 | Image | Début | Fin | Plan | Calage | Notes |
 |---|---|---|---|---|---|
-| 01.png | 0:00,0 | 0:02,4 | L’accroche | avant la batterie | Texte : La galère en deux temps : le contrôleur, puis toi. |
-| 02.png | 0:02,4 | 0:06,4 | Les mails | la batterie entre | Objet : Une pile de mails défile lentement, on a le temps de lire les objets : rien n’est le billet. « Il est où ? » tombe sur la frappe. |
-| 03.png | 0:06,4 | 0:08,8 | La capture | un temps | Objet : Le billet arrive comme une capture d’écran, de travers. Démonstration, sans logo de cinéma. |
-| 04.png | 0:08,8 | 0:12,6 | L’import | une coche par frappe | Objet : Des coins de cadrage se calent sur la capture, un reflet citron la balaie, puis chaque info lue s’encadre (séance, QR code, place) pendant que sa ligne se coche. Dans l’app : Séance retrouvée, QR code lu sur le téléphone, séance ajoutée au calendrier avec la place. |
-| 05.png | 0:12,6 | 0:14,8 | Le calendrier | tenu | Objet : La séance se range dans le jour, aux couleurs de l’affiche, comme dans l’app. |
-| 06.png | 0:14,8 | 0:16,8 | Le jour J | la montée | Objet : La pastille « Ta place » en vert citron, le doigt la touche. |
-| 07.png | 0:16,8 | 0:19,8 | Mon billet | le drop | Bascule : Le fond passe au vert, le QR code s’ouvre en grand. Dans l’app : L’écran reste allumé et le billet marche sans réseau. |
-| 08.png | 0:19,8 | 0:22,6 | Le lendemain | tenu | Texte : Le QR code est effacé le lendemain de la séance : ça rassure. |
-| 09.png | 0:22,6 | 0:25,2 | La fin | la musique s’éteint | Forme : L’icône, « The Bitter. », et l’action à faire. |
+| 01.png | 0:00,0 | 0:02,4 | L’accroche | avant la batterie | Texte : « Le contrôleur attend. Mais moi, je cherche mon billet dans mes mails. » |
+| 02.png | 0:02,4 | 0:06,4 | Les mails | la batterie entre | Objet : Les mails défilent lentement, rien n’est le billet. « Toute la file souffle derrière moi. » |
+| 03.png | 0:06,4 | 0:08,8 | Donc, la capture | un temps | Objet : « Donc maintenant, je fais juste une capture. » Flash, le billet se pose. |
+| 04.png | 0:08,8 | 0:12,0 | L’import | une frappe | Objet : Les coins se calent, un reflet vert balaie le billet, les infos lues s’encadrent. Une seule ligne : « Billet rangé, QR code compris. » |
+| 05.png | 0:12,0 | 0:14,0 | Le jour J | la montée | Objet : « Ta place · 20:15 », le doigt la touche. |
+| 06.png | 0:14,0 | 0:16,6 | Mon billet | le drop | Bascule : Fond vert, le QR code s’affiche de haut en bas. Écran allumé, même sans réseau. |
+| 07.png | 0:16,6 | 0:19,6 | La chute | la frappe | Objet : Le contrôleur du début revient : la douchette arrive, « Bip. », « Et je passe. » |
+| 08.png | 0:19,6 | 0:20,8 | La fin | coupe | Forme : Logo, 1,2 s, pour que la vidéo boucle. |
+
+## Contrôle
+
+1. Format : « POV : tu bloques la file au cinéma ».
+2. Rupture : on attend une galère de plus, la capture règle tout.
+3. Question : « où est mon billet ? » posée à 0 s, résolue à 18 s (bip, je passe).
+4. Enchaînement : le contrôleur attend, mais je cherche, donc je fais une capture, donc le jour J un geste, donc bip.
+5. Chutes : le contrôleur (0 s) revient à 16,6 s ; la file qui souffle se résout avec « Et je passe ».
+6. Partage : « Regarde, plus besoin de fouiller tes mails devant le contrôleur. »
 
 ## Texte sous la vidéo
 
-Le contrôleur attend et tu fouilles tes mails ? Une capture de ton billet UGC ou mk2 suffit : la séance se range au calendrier et le QR code t’attend le jour J, même sans réseau.
+Le contrôleur attend, toute la file souffle et tu fouilles tes mails ? Une capture de ton billet UGC ou mk2 suffit. Le jour J, un geste, bip, tu passes. Tag celui qui bloque toujours la file.
 
 #cinema #ugc #mk2 #astuce #thebitter
