@@ -47,8 +47,8 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 .rul .pt{position:absolute;top:40px;margin-left:-66px;width:132px;display:flex;flex-direction:column;align-items:center}
 .rul .pt b{font-size:44px;font-weight:900;margin-top:18px;letter-spacing:-.03em;color:var(--cream)}
 .rul .pub{position:absolute;top:168px;margin-left:-100px;width:200px;display:flex;flex-direction:column;align-items:center}
-.rul .pub i{width:8px;height:60px;background:var(--lime);border-radius:4px}
-.rul .pub span{font-size:30px;font-weight:800;color:var(--lime);margin-top:64px;white-space:nowrap}
+.rul .pub i{width:8px;height:60px;background:rgba(253,252,248,.7);border-radius:4px}
+.rul .pub span{font-size:30px;font-weight:800;color:rgba(253,252,248,.7);margin-top:64px;white-space:nowrap}
 .story{width:520px;height:924px;border-radius:48px;background:#111;color:#fff;padding:54px 44px;display:flex;flex-direction:column;gap:18px;box-shadow:0 40px 90px rgba(0,0,0,.35);position:relative;overflow:hidden;text-align:left}
 .story .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.4)}
 .story>*:not(.bg){position:relative}
@@ -97,7 +97,7 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 <section class="shot" data-t="11.2 14.5"><div class="safe" style="gap:30px">
   <p class="d h2 cream" data-a="up 11.25 .45">Et là, on voit qui a mis quoi.</p>
   <div class="rul" id="rul"><span class="ln" data-w="11.6 .6"></span><span class="ax" style="left:0" data-a="fade 11.7 .3">0</span><span class="ax" style="right:0" data-a="fade 11.7 .3">10</span></div>
-  <p class="d h2 lime" data-a="pop 13.55 .5">Lucas, on doit parler.</p>
+  <p class="d h2 cream" data-a="pop 13.55 .5">Lucas, on doit parler.</p>
 </div></section>
 
 <!-- 7 · Critère par critère -->
@@ -108,20 +108,19 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 
 <!-- 8 · La story -->
 <section class="shot" data-t="17.5 20.5"><div class="safe ctr" style="gap:70px">
-  <div data-a="story 17.55 .7" data-out="flyup 20.05 .4"><div class="story"><div class="bg" style="background-image:url(assets/dune.jpg)"></div><p style="font-size:28px;font-weight:700;opacity:.75">Le verdict est tombé</p><p class="d" style="font-size:170px;color:var(--lime);letter-spacing:-.07em;line-height:.9"><span data-count="0 6.7 17.75 .8 1">6,7</span></p><p class="d" style="font-size:42px;letter-spacing:-.035em">Dune, deuxième partie</p><div style="margin-top:auto" class="row4" id="row8"></div></div></div>
+  <div data-a="story 17.55 .7" data-out="flyup 20.05 .4"><div class="story"><div class="bg" style="background-image:url(assets/dune.jpg)"></div><p style="font-size:28px;font-weight:700;opacity:.75">Le verdict est tombé</p><p class="d" style="font-size:170px;color:var(--cream);letter-spacing:-.07em;line-height:.9"><span data-count="0 6.7 17.75 .8 1">6,7</span></p><p class="d" style="font-size:42px;letter-spacing:-.035em">Dune, deuxième partie</p><div style="margin-top:auto" class="row4" id="row8"></div></div></div>
   <div data-a="pop 18.75 .45" data-out="fade 20.05 .25"><span class="share">Partager en story<span class="tap" id="tap"><span class="ring" id="ring"></span></span></span></div>
 </div></section>
 
-<!-- 9 · La fin -->
-<section class="shot" data-t="20.5 23.6"><div class="safe ctr" style="gap:56px">
-  <div data-a="pop 20.6 .55"><img class="logoI" src="assets/icon.png"></div>
-  <p class="wm cream" data-a="up 21.0 .5">The Bitter<i>.</i></p>
-  <p class="t" style="font-size:46px;color:rgba(253,252,248,.8)" data-a="fade 21.45 .5">Crée un espace, invite ta bande.</p>
+<!-- 9 · La fin, courte pour que la vidéo boucle -->
+<section class="shot" data-t="20.5 21.7"><div class="safe ctr" style="gap:56px">
+  <div data-a="pop 20.62 .4"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm cream" data-a="up 20.75 .35">The Bitter<i>.</i></p>
 </div></section>
 
 <script>
 {
-const DURATION=23.6, FPS=60;
+const DURATION=21.7, FPS=60;
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
 const G=[{n:'Inès',c:'#C2553A',note:9,said:'Chef-d’œuvre',cr:[9,9,10,9]},{n:'Hugo',c:'#3F5E8C',note:7,said:'Très bon',cr:[8,7,8,6]},{n:'Lucas',c:'#8A6A2E',note:4,said:'J’ai dormi',cr:[3,5,6,4]},{n:'Sarah',c:'#8A6A9A',note:null,said:'Trop long'}];
 const PUB=8.1, CHECKS=[5.0,5.45,5.9];

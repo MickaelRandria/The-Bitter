@@ -21,10 +21,19 @@ Le fonctionnement technique (moteur, rendu MP4, planche, Notion) est dans `video
 
 ## Le son
 
-- Chaque vidéo a ses bruitages, posés par `video/source/sfx.py` avec les sons de `video/sfx/` (ceux choisis par le propriétaire, pas d'autres) : un souffle à chaque changement de plan, un son par geste visible (pop, clic, tap, ding), un tic-tac sous les compteurs, un son sur le logo.
-- Pas de son sans mouvement à l'écran, et pas de mouvement important sans son.
-- Les bruitages restent sous la musique ajoutée dans TikTok (crête à -6 dB).
-- Une nouvelle vidéo, ou un minutage changé, veut dire de nouvelles lignes dans `CUES`.
+- Seulement des transitions, légères : un souffle doux à chaque changement de plan, un souffle plus long et plus grave quand le vert s'ouvre. Rien d'autre : pas de pop, de clic, de ding, de tic-tac ni de bip (jugé trop cliché, « trop grossier »).
+- Les souffles viennent de `video/sfx/` (les sons choisis par le propriétaire, pas d'autres) et sont posés par `video/source/sfx.py` : attaque adoucie, aigus coupés, crête à -12 dB pour passer sous la voix off et la musique.
+- Une nouvelle vidéo, ou un minutage changé, veut dire de nouvelles coupes dans `CUES`.
+
+## La voix off
+
+Chaque épisode a un `voix-off.md`, à enregistrer par le propriétaire (dans l'éditeur TikTok, « Voix off », ou au téléphone puis posée au montage).
+
+- À la première personne, comme un vocal à un pote, jamais comme une pub. Même histoire que la vidéo : question à 0 s, « mais » et « donc » entre les plans, la chute dite sur l'image qui la montre.
+- La voix complète l'écran au lieu de le lire mot à mot : l'écran garde la phrase, la voix donne la note, l'émotion, la blague (« J'ai dormi », « Non ! » sur le spoiler). La vidéo doit rester compréhensible sans le son.
+- Au plus 3 mots par seconde ; une réplique peut déborder sur le début du plan suivant. Silence sur les compteurs qui montent et sur l'écran de fin.
+- Chaque réplique a sa seconde de départ, calée sur ce qui apparaît à l'écran, et une note de ton. Le texte d'un bloc est en dessous, pour s'entraîner.
+- Toute donnée d'exemple dite à voix haute est signalée, et la voix off se réécrit en même temps que la vidéo.
 
 ## Les 5 étapes, appliquées à The Bitter
 
@@ -71,5 +80,7 @@ Puis casser la prédiction : une note qui surprend, un écart avec Internet, un 
 4. **Enchaînement** : la suite des plans, chacun relié au précédent par « mais » ou « donc ».
 5. **Chutes** : chaque élément posé au début, et le moment où il revient.
 6. **Partage** : la phrase que dit celui qui envoie la vidéo à un ami.
+
+Puis écrire `voix-off.md` (voir « La voix off ») et ajouter les coupes du plan dans `CUES` de `sfx.py`.
 
 Puis vérifier le rendu sur une planche contact à 2 images par seconde : rien ne se chevauche, chaque plan se lit, pas de vert fluo.

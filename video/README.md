@@ -58,15 +58,19 @@ PLAYWRIGHT=<chemin vers node_modules/playwright> FFMPEG=<chemin vers ffmpeg>   n
 
 Il faut Chrome, Playwright et ffmpeg (`pip install imageio-ffmpeg` en fournit un). La vidéo sort muette. `--fps=4` donne un aperçu rapide.
 
-### Les bruitages
+### Le son
 
 ```
 python video/source/sfx.py          # toutes les vidéos, ou : python video/source/sfx.py f2 f5
 ```
 
-Écrit `video/out/<nom>-sfx.mp4` : la même vidéo avec les bruitages (souffle à chaque changement de plan, pop, clic de la capture, tic-tac des compteurs, ding des coches, son du logo). La musique se pose ensuite dans TikTok ; les bruitages restent bas (crête à -6 dB) pour lui laisser la place.
+Écrit `video/out/<nom>-sfx.mp4` : la même vidéo avec des souffles de transition légers, un à chaque changement de plan et un plus long quand le vert s'ouvre. Rien d'autre. La voix off et la musique se posent ensuite dans TikTok ; les souffles restent très bas (crête à -12 dB).
 
-Les sons viennent de `video/sfx/compilation.mp3`, découpé en `video/sfx/clips/01.wav` à `31.wav`. Ce dossier n'est pas versionné (dépôt public) : le recopier à la main sur un autre ordinateur. Dans `sfx.py`, `KIT` dit quel extrait joue quel rôle (et à quel volume), `CUES` dit à quelle seconde, vidéo par vidéo. Quand on change le minutage d'une animation, changer aussi ses `CUES`.
+Les sons viennent de `video/sfx/compilation.mp3`, découpé en `video/sfx/clips/01.wav` à `31.wav`. Ce dossier n'est pas versionné (dépôt public) : le recopier à la main sur un autre ordinateur. Dans `sfx.py`, `KIT` dit quel extrait sert à quoi (23 pour les plans, 18 pour le vert), `CUES` donne les secondes des coupes, vidéo par vidéo.
+
+### La voix off
+
+Le texte à dire est dans `episodes/<épisode>/voix-off.md`, réplique par réplique, avec la seconde de départ et le ton.
 
 ## À savoir
 
