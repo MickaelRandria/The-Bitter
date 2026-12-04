@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fonction 4 · Qui a mis cette note ? (animation)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Animation de la Fonction 4 : « Qui a mis cette note ? », le jeu du groupe.
+   Même groupe que la Fonction 1 (Inès, Hugo, Lucas, Sarah) ; les notes sont dans l'objet G, en bas.
+   Le jeu est sombre avec l'orange de l'app, comme à l'écran ; pas de vert citron. */
+:root{--sand:#F2EFE9;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--or:#F08A24;--or2:#F7B271;--dark:#111}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.layer{position:absolute;inset:0;overflow:hidden}
+#green{background:var(--dark)}
+#endg{background:radial-gradient(130% 90% at 0% 0%,#EDEAE0 0%,#9DB0A2 18%,#3D6450 36%,#143326 58%,#050C09 85%)}
+.shot{position:absolute;inset:0;visibility:hidden}
+.safe{position:absolute;top:190px;bottom:470px;left:84px;right:150px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.ctr{align-items:center;text-align:center}
+.d{font-weight:900;letter-spacing:-.05em;line-height:.98}
+.h1{font-size:118px}.h2{font-size:96px}.h3{font-size:72px;letter-spacing:-.045em;line-height:1.02}
+.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.w{color:#fff}.dim{color:rgba(255,255,255,.55)}
+.kick{font-size:34px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--or)}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;flex:none;position:relative}
+.film{display:flex;gap:40px;border-radius:56px;padding:40px;background:linear-gradient(135deg,#7A4A22,#3A2414)}
+.film img{width:250px;height:370px;object-fit:cover;border-radius:30px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.film .r{display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.film b{font-size:62px;font-weight:900;letter-spacing:-.045em;line-height:1}
+.film small{display:block;font-size:30px;font-weight:700;opacity:.7;margin-top:10px}
+.stamp{align-self:flex-start;background:var(--dark);color:var(--cream);border-radius:36px;padding:20px 30px;font-size:130px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.stamp span{font-size:44px;color:#8E8A84;letter-spacing:0;margin-left:6px}
+.quote{border-radius:36px;background:rgba(255,255,255,.07);padding:32px 40px;font-size:46px;font-style:italic;font-weight:600;color:#E7E5E4}
+.opt{display:flex;align-items:center;gap:30px;border-radius:40px;border:3px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);padding:24px 30px;position:relative}
+.opt .n{font-size:48px;font-weight:900;letter-spacing:-.03em;color:#fff}
+.opt .tl{display:flex;align-items:center;gap:18px;margin-top:10px}
+.opt .bar{width:110px;height:9px;border-radius:9px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.opt .bar i{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.7);border-radius:9px}
+.opt .tl span{font-size:28px;white-space:nowrap;font-weight:700;color:#A8A29E}
+.tap{position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.35);border:9px solid #fff;opacity:0}
+.ring{position:absolute;inset:-9px;border-radius:50%;border:6px solid #fff}
+.scale{border-radius:48px;background:rgba(255,255,255,.06);padding:44px 50px 36px}
+.row{display:flex;align-items:center;gap:24px}
+.row .nm{width:150px;font-size:40px;font-weight:800;color:#D6D3D1;letter-spacing:-.02em}
+.row .tr{flex:1;height:14px;border-radius:14px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.row .tr i{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.35);border-radius:14px}
+.row b{width:90px;text-align:right;font-size:44px;font-weight:900;color:#D6D3D1;font-variant-numeric:tabular-nums}
+.row.au .nm,.row.au b{color:#fff;font-size:52px}
+.row.au .tr i{background:var(--or)}
+.row.au .av{box-shadow:0 0 0 6px #1d1d1d,0 0 0 11px var(--or)}
+.rule{position:relative;height:300px;margin:30px 40px 0}
+.rule .ln{position:absolute;left:0;right:0;top:200px;height:9px;border-radius:9px;background:rgba(255,255,255,.12)}
+.mk{position:absolute;width:0;display:flex;flex-direction:column;align-items:center}
+.mk .v{font-size:36px;font-weight:900;color:#A8A29E;margin-top:12px;font-variant-numeric:tabular-nums}
+.ticks{display:flex;justify-content:space-between;font-size:28px;font-weight:700;color:#78716C;margin:0 26px}
+.ins{border-radius:36px;background:rgba(240,138,36,.12);color:var(--or2);padding:30px 38px;font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.bigs{font-size:330px;font-weight:900;letter-spacing:-.07em;line-height:.9;color:#fff;font-variant-numeric:tabular-nums}
+.bigs span{font-size:120px;color:#78716C;letter-spacing:-.02em;margin-left:16px}
+.pill{display:inline-flex;border-radius:999px;background:var(--cream);color:var(--dark);font-size:46px;font-weight:900;letter-spacing:-.02em;padding:28px 48px}
+.logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1;color:var(--cream)}
+.wm i{font-style:normal;color:var(--cream)}
+</style>
+</head>
+<body>
+<div class="layer" style="background:var(--sand)"></div>
+<div class="layer" id="green"></div>
+<div class="layer" id="endg"></div>
+
+<!-- 1 · L'accroche -->
+<section class="shot" data-t="0 2.8"><div class="safe">
+  <p class="d h1" data-a="up .08 .5">Dans mon groupe, quelqu’un a mis 4 à Dune.</p>
+  <p class="d h1" style="color:var(--or)" data-a="up 1.0 .5">Personne n’avoue.</p>
+</div></section>
+
+<!-- 2 · Le jeu -->
+<section class="shot" data-t="2.8 5.2"><div class="safe" style="gap:36px">
+  <p class="kick" data-a="fade 3.0 .4">Le jeu du groupe</p>
+  <p class="d w" style="font-size:136px" data-a="up 3.15 .5">Qui a mis cette note&nbsp;?</p>
+  <p class="t dim" style="font-size:44px" data-a="fade 3.9 .45">Un film, une note : devine qui de ton groupe l’a donnée.</p>
+</div></section>
+
+<!-- 3 · Le film et la note -->
+<section class="shot" data-t="5.2 9"><div class="safe" style="gap:36px">
+  <p class="kick" data-a="fade 5.25 .3">Film 1 / 8</p>
+  <div class="film" data-a="up 5.3 .5"><img src="assets/dune.jpg"><div class="r"><div><b>Dune, deuxième partie</b><small>Denis Villeneuve · 2024</small></div>
+    <div data-a="drop 6.0 .5"><p class="stamp" style="transform:rotate(-4deg)"><span id="st" style="font-size:130px;color:var(--cream);letter-spacing:-.06em;margin:0">4,0</span><span>/10</span></p></div></div></div>
+  <p class="quote" data-a="up 6.9 .45">« J’ai dormi. »</p>
+</div></section>
+
+<!-- 4 · Les quatre choix -->
+<section class="shot" data-t="9 13"><div class="safe" style="gap:24px">
+  <p class="d w h3" style="margin-bottom:14px" data-a="up 9.05 .4">C’était qui&nbsp;?</p>
+  <div id="opts" style="display:flex;flex-direction:column;gap:22px;position:relative"></div>
+  <p class="t dim" style="font-size:36px;margin-top:10px" data-a="fade 10.6 .4">Sous chaque nom : sa moyenne, et sa façon de noter.</p>
+</div></section>
+
+<!-- 5 · La réponse -->
+<section class="shot" data-t="13 16"><div class="safe ctr" style="gap:40px">
+  <div data-a="pop 13.1 .5"><div class="av" id="ansAv" style="width:300px;height:300px;font-size:130px;box-shadow:0 0 0 16px var(--dark),0 0 0 26px var(--or)"></div></div>
+  <p class="d w" style="font-size:130px" data-a="up 13.5 .45">C’était Lucas.</p>
+  <p class="d" style="font-size:52px;letter-spacing:-.03em;color:var(--or2)" data-a="fade 14.2 .4">Raté, tu as choisi Hugo.</p>
+</div></section>
+
+<!-- 6 · Les notes du groupe -->
+<section class="shot" data-t="16 20.2"><div class="safe" style="gap:36px">
+  <div class="scale" data-a="up 16.05 .45"><p class="kick" style="color:#A8A29E;font-size:30px">Les notes du groupe</p><div id="rule" style="margin-top:26px;display:flex;flex-direction:column;gap:20px"></div></div>
+  <p class="ins" data-a="up 17.9 .45">Lucas met en moyenne 1,9 point de moins que toi.</p>
+</div></section>
+
+<!-- 7 · Le score -->
+<section class="shot" data-t="20.2 23.4"><div class="safe" style="gap:30px">
+  <p class="bigs" data-a="up 20.25 .5"><b id="sc" style="font-weight:900">0</b><span>/8</span></p>
+  <p class="d w h3" data-a="up 20.8 .45">Pas mal. Quelques goûts t’échappent encore.</p>
+  <div data-a="pop 21.7 .45" style="align-self:flex-start;margin-top:20px"><span class="pill">Défie le groupe</span></div>
+</div></section>
+
+<!-- 8 · La fin -->
+<section class="shot" data-t="23.4 26"><div class="safe ctr" style="gap:56px">
+  <div data-a="pop 23.5 .55"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm" data-a="up 23.9 .5">The Bitter<i>.</i></p>
+  <p class="t" style="font-size:46px;color:rgba(253,252,248,.8)" data-a="fade 24.35 .5">Tu connais vraiment tes amis&nbsp;?</p>
+</div></section>
+
+<script src="motion-engine.js"></script>
+<script>
+{
+/* Le groupe de la Fonction 1. avg : moyenne dans l'espace ; lean : façon de noter, comme dans l'app. */
+const G=[{n:'Inès',c:'#C2553A',avg:8.1,lean:'note large',note:9},{n:'Hugo',c:'#3F5E8C',avg:6.9,lean:'dans la moyenne',note:7},{n:'Lucas',c:'#8A6A2E',avg:5.2,lean:'note sévère',note:4},{n:'Sarah',c:'#8A6A9A',avg:7.4,lean:'dans la moyenne',note:8.5}];
+const ME={n:'Toi',c:'#3E5238',note:8};
+const PICK=1;   // Hugo, le mauvais choix
+const $=id=>document.getElementById(id);
+const fr=n=>n.toFixed(1).replace('.',',');
+const av=(p,s,f)=>`<div class="av" style="width:${s}px;height:${s}px;font-size:${f}px;background:${p.c}">${p.n[0]}</div>`;
+$('opts').innerHTML=G.map((p,i)=>`<div class="opt" id="o${i}" data-a="right ${9.4+i*.22} .4">${av(p,104,46)}<div><div class="n">${p.n}</div><div class="tl"><span class="bar"><i style="width:${p.avg*10}%"></i></span><span>${fr(p.avg)} de moyenne · ${p.lean}</span></div></div></div>`).join('')
+  +`<span class="tap" id="tap"><span class="ring" id="ring"></span></span>`;
+$('ansAv').style.background=G[2].c;$('ansAv').textContent='L';
+/* les notes du groupe, de la plus haute à la plus basse ; l'auteur ressort */
+const all=[...G,ME].sort((a,b)=>b.note-a.note);
+$('rule').innerHTML=all.map((p,i)=>{const au=p===G[2];return `<div class="row${au?' au':''}" data-a="left ${16.45+i*.2} .4">${av({n:p.n==='Toi'?'Toi':p.n,c:p.c},au?96:80,au?42:34)}<span class="nm">${p.n}</span><span class="tr"><i data-w="${16.6+i*.2} .6" style="max-width:${p.note*10}%"></i></span><b>${fr(p.note)}</b></div>`}).join('');
+Motion({duration:26,
+  green:t=>{const c=x=>Math.min(1,Math.max(0,x));return[c((t-2.8)/.32),'circle']},
+  custom:(t,{k,E})=>{
+    $('endg').style.clipPath=`circle(${k(t,23.4,.32)*120}% at 50% 46%)`;
+    /* le doigt choisit Hugo */
+    const o=$('o'+PICK),tap=$('tap');tap.style.left=(o.offsetLeft+50)+'px';tap.style.top=(o.offsetTop+o.offsetHeight/2-55)+'px';
+    const tp=k(t,12.0,.2),rel=k(t,12.2,.4);tap.style.opacity=t<11.8?0:Math.min(1,(t-11.8)/.12);tap.style.transform=`scale(${1-.2*tp+.2*rel})`;
+    $('ring').style.opacity=t<12.15?0:1-rel;$('ring').style.transform=`scale(${1+1.2*rel})`;
+    o.style.borderColor=t>12.1?'var(--or)':'rgba(255,255,255,.1)';o.style.background=t>12.1?'rgba(240,138,36,.16)':'rgba(255,255,255,.07)';
+    G.forEach((_,i)=>{if(i!==PICK)$('o'+i).style.opacity=Math.min(+$('o'+i).style.opacity,1-.6*k(t,12.2,.3))});
+    $('sc').textContent=Math.round(6*k(t,20.4,.9));
+  }});
+}
+</script>
+</body>
+</html>
