@@ -8,7 +8,7 @@
 
 | Image | Début | Fin | Plan | Calage | Notes |
 |---|---|---|---|---|---|
-| 01.png | 0:00,0 | 0:01,8 | L’accroche | avant la batterie | Texte : La galère, dite comme on la raconterait. Rien de l’app pour l’instant. |
+| 01.png | 0:00,0 | 0:01,8 | L’accroche | avant la batterie | Texte : « On sort du ciné. Personne n’est d’accord. » Rien de l’app pour l’instant. |
 | 02.png | 0:01,8 | 0:04,2 | Quatre avis | un visage par frappe | Objet : Quatre visages, chacun avec son avis en bulle, posés de travers. |
 | 03.png | 0:04,2 | 0:07,0 | Chacun note | une coche par frappe | Objet : Les visages se serrent en pastilles, une coche verte par note. Sarah reste grise. Dans l’app : La vraie règle : plus de la moitié du groupe. À quatre, trois notes. |
 | 04.png | 0:07,0 | 0:08,8 | Le verdict est tombé | la montée | Texte : La phrase exacte de l’app et de sa story animée. |

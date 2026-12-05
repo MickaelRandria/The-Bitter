@@ -8,8 +8,8 @@
 
 | Image | Début | Fin | Plan | Calage | Notes |
 |---|---|---|---|---|---|
-| 01.png | 0:00,0 | 0:01,8 | L’accroche | avant la batterie | Texte : « Moi vs Internet » et ton compteur de films notés (à remplacer par le vrai), puis « Le livre a fait pleurer tout le monde. Et le film ? » |
-| 02.png | 0:01,8 | 0:03,4 | Le film | la batterie entre | Objet : L’affiche monte au centre, sur son propre flou. Le réalisateur se pose dessous. |
+| 01.png | 0:00,0 | 0:02,4 | L’accroche | avant la batterie | Texte : « Moi vs Internet » et ton compteur de films notés (à remplacer par le vrai), puis « Le livre a fait pleurer tout le monde. Et le film ? » |
+| 02.png | 0:02,4 | 0:03,4 | Le film | la batterie entre | Objet : L’affiche monte au centre, sur son propre flou. Le réalisateur se pose dessous. |
 | 03.png | 0:03,4 | 0:04,6 | Critère par critère | un temps | Mouvement : L’affiche rétrécit et part en haut à gauche, la phrase arrive. |
 | 04.png | 0:04,6 | 0:06,1 | Écriture | une frappe | Objet : La carte de notation de l’app, avec ses quatre critères. Le curseur actif est rose, celui de l’affiche. Texte : Une phrase par critère, dite comme à la sortie de la salle. |
 | 05.png | 0:06,1 | 0:07,6 | Jeu | une frappe | Mouvement : Le curseur suivant glisse, la phrase change sur la frappe. |
@@ -18,7 +18,7 @@
 | 08.png | 0:10,6 | 0:12,4 | L’attente | la montée | Objet : Les quatre curseurs restent, la pilule « Le verdict » respire pendant la montée. |
 | 09.png | 0:12,4 | 0:15,0 | La note | le drop | Bascule : Le fond passe sur l’affiche floutée d’un coup, la note défile et s’arrête sur la frappe. Calcul : La moyenne des quatre critères, comme le mode Bitter. |
 | 10.png | 0:15,0 | 0:19,0 | Ce qu’en dit Internet | tenu | Objet : La carte de l’app : le ton, le public, la presse. Texte : Une ligne qui dit si tu es d’accord. C’est elle qui lance les commentaires. |
-| 11.png | 0:19,0 | 0:22,0 | La question | la relance | Texte : Trois réponses toutes prêtes, à recopier en commentaire. |
+| 11.png | 0:19,0 | 0:22,0 | La question | la relance | Texte : « Et toi, t’y vas ? », seule et en grand. Les réponses possibles passent dans le texte sous la vidéo. |
 | 12.png | 0:22,0 | 0:23,2 | La fin | coupe | Forme : Logo, 1,2 s, pour que la vidéo boucle. |
 
 ## Contrôle

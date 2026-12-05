@@ -10,11 +10,11 @@ Les images sont tirées de la vidéo.
 
 | Image | Début | Fin | Plan | Calage | Notes |
 |---|---|---|---|---|---|
-| 01.png | 0:00,0 | 0:02,2 | L’accroche | avant la batterie | Texte : « Avant un film, je lis 200 avis. Et je finis spoilé. » |
+| 01.png | 0:00,0 | 0:02,2 | L’accroche | avant la batterie | Texte : « Avant un film : 200 avis, 1 spoiler. » |
 | 02.png | 0:02,2 | 0:04,6 | Les avis | la batterie entre | Objet : Des avis contradictoires tombent ; le dernier, en rouge, commence à raconter la fin. |
 | 03.png | 0:04,6 | 0:06,8 | Donc | un temps | Objet : « Donc maintenant, The Bitter les lit pour moi. » La pastille compte les avis lus. |
 | 04.png | 0:06,8 | 0:10,2 | Le verdict | une tuile par frappe | Objet : La carte du film, son ton, et quatre chiffres qui montent. |
-| 05.png | 0:10,2 | 0:13,6 | Mais | tenu | Objet : « Mais tout n’est pas parfait. » Ce qu’on adore, ce qui divise, ce qui déçoit. |
+| 05.png | 0:10,2 | 0:13,6 | Mais | tenu | Objet : « Mais tout n’est pas parfait. » Une seule idée, en grand : ce qui divise. |
 | 06.png | 0:13,6 | 0:18,0 | Pour toi | le drop | Bascule : Fond vert : ce qui compte le plus dans tes notes, « L’image. », et le verdict d’Internet sur ce critère. |
 | 07.png | 0:18,0 | 0:20,6 | La chute | la frappe | Objet : Le spoiler rouge du début revient, se floute et se fait masquer. « Zéro spoiler. » |
 | 08.png | 0:20,6 | 0:21,8 | La fin | coupe | Forme : Logo, 1,2 s, pour que la vidéo boucle. |

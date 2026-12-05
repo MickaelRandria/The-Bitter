@@ -21,22 +21,20 @@ Le fonctionnement technique (moteur, rendu MP4, planche, Notion) est dans `video
 
 ## Le son
 
-La référence, ce sont les films produit Apple : une voix posée et la musique, rien d'autre.
+La référence, ce sont les films produit Apple. Les vidéos sortent **sans son** : la musique se pose dans TikTok.
 
-- Aucun bruitage. Les sons de la compilation (`video/sfx/`), pops, dings, tic-tac et souffles compris, ont été jugés « trop goofy » : on ne les remet pas.
-- La musique se pose dans TikTok.
+- Aucun bruitage. Les sons de la compilation (`video/sfx/`), pops, dings, tic-tac et souffles compris, ont été jugés « trop goofy ». Si un jour on en remet, seulement un pack de sons d'interface discrets fourni par le propriétaire, 2 ou 3 par vidéo au plus (le tap du doigt, l'ouverture du vert).
+- Pas de voix off pour l'instant (plus d'accès à ElevenLabs). Les `voix-off.md` et `video/source/voix.py` restent prêts au cas où.
+- Donc tout passe par l'écrit : la vidéo doit se comprendre entièrement en lisant.
 
-## La voix off
+## Le texte à l'écran
 
-Chaque épisode a un `voix-off.md`, générée avec ElevenLabs puis posée par `video/source/voix.py`.
-
-- Le ton des films Apple : calme, sûr, phrases courtes et déclaratives, aucune imitation ni exclamation (« Non ! »), aucun mot d'argot appuyé. L'humour passe par l'écrit et le silence (« Lucas, on doit parler. »), pas par le jeu.
-- La structure du skill reste : question à 0 s, « mais » et « donc », la chute dite sur l'image qui la montre.
-- La voix complète l'écran au lieu de le lire mot à mot ; la vidéo reste compréhensible sans le son.
-- Au plus 2,5 mots par seconde ; silence sur les compteurs qui montent et sur l'écran de fin.
-- Chiffres écrits en lettres (« six virgule sept ») pour que la synthèse les lise bien.
-- Le fichier donne un bloc à coller dans ElevenLabs (Multilingual v2, répliques séparées par `<break time="1.2s" />`) et le tableau « Calage » (seconde de départ de chaque réplique). `voix.py` coupe la génération aux pauses, pose chaque réplique à sa seconde et sort deux versions : `-voix.mp4` et `-sans-voix.mp4`.
-- Toute donnée d'exemple dite à voix haute est signalée, et la voix off se réécrit en même temps que la vidéo.
+- Au plus 3 mots par seconde pour les phrases à lire (le décor ne compte pas : initiales, axes, mails qui défilent, chiffres des tuiles). Vérifier avec `video/source/mots.cjs`.
+- Une seule idée par plan. Une liste (ce qu'on adore, ce qui divise, ce qui déçoit) devient une seule ligne en grand.
+- Pas de petite phrase d'explication sous un gros texte (« Plus de la moitié a noté : ça suffit », « Sur tous nos films notés en commun ») : si elle compte, elle passe dans le texte sous la vidéo.
+- Ne pas donner la chute trop tôt (« Sans spoiler » au plan 3 de la Fonction 3 a été retiré : c'est la chute).
+- Une question finale se pose seule et en grand ; les réponses possibles vont dans le texte sous la vidéo.
+- Vérifier les retours à la ligne sur la planche contact : un mot seul en début de ligne (« 1 / spoiler ») se corrige avec une espace insécable ou un `<br>`.
 
 ## Les 5 étapes, appliquées à The Bitter
 
@@ -84,6 +82,5 @@ Puis casser la prédiction : une note qui surprend, un écart avec Internet, un 
 5. **Chutes** : chaque élément posé au début, et le moment où il revient.
 6. **Partage** : la phrase que dit celui qui envoie la vidéo à un ami.
 
-Puis écrire `voix-off.md` (voir « La voix off »).
 
 Puis vérifier le rendu sur une planche contact à 2 images par seconde : rien ne se chevauche, chaque plan se lit, pas de vert fluo.

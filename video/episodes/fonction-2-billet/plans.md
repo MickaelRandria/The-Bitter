@@ -10,9 +10,9 @@ Les images sont tirées de la vidéo.
 
 | Image | Début | Fin | Plan | Calage | Notes |
 |---|---|---|---|---|---|
-| 01.png | 0:00,0 | 0:02,4 | L’accroche | avant la batterie | Texte : « Le contrôleur attend. Mais moi, je cherche mon billet dans mes mails. » |
+| 01.png | 0:00,0 | 0:02,4 | L’accroche | avant la batterie | Texte : « Le contrôleur attend. Et mon billet ? » Le reste, ce sont les mails qui le disent. |
 | 02.png | 0:02,4 | 0:06,4 | Les mails | la batterie entre | Objet : Les mails défilent lentement, rien n’est le billet. « Toute la file souffle derrière moi. » |
-| 03.png | 0:06,4 | 0:08,8 | Donc, la capture | un temps | Objet : « Donc maintenant, je fais juste une capture. » Flash, le billet se pose. |
+| 03.png | 0:06,4 | 0:08,8 | Donc, la capture | un temps | Objet : « Donc maintenant, une capture. » Flash, le billet se pose. |
 | 04.png | 0:08,8 | 0:12,0 | L’import | une frappe | Objet : Les coins se calent, un reflet vert balaie le billet, les infos lues s’encadrent. Une seule ligne : « Billet rangé, QR code compris. » |
 | 05.png | 0:12,0 | 0:14,0 | Le jour J | la montée | Objet : « Ta place · 20:15 », le doigt la touche. |
 | 06.png | 0:14,0 | 0:16,6 | Mon billet | le drop | Bascule : Fond vert, le QR code s’affiche de haut en bas. Écran allumé, même sans réseau. |

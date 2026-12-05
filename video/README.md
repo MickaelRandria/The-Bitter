@@ -58,16 +58,13 @@ PLAYWRIGHT=<chemin vers node_modules/playwright> FFMPEG=<chemin vers ffmpeg>   n
 
 Il faut Chrome, Playwright et ffmpeg (`pip install imageio-ffmpeg` en fournit un). La vidéo sort muette. `--fps=4` donne un aperçu rapide.
 
-### La voix off
+### Le son
 
-Le texte est dans `episodes/<épisode>/voix-off.md` : un bloc à coller tel quel dans ElevenLabs (modèle Multilingual v2), puis le tableau « Calage ». Enregistrer la génération dans `video/voix/<épisode>.mp3` (dossier non versionné), puis :
+Les vidéos sortent sans son : la musique se pose dans TikTok. Pas de bruitages (référence : les films produit Apple).
 
-```
-python video/source/voix.py                    # tous les épisodes qui ont leur voix
-python video/source/voix.py fonction-2-billet
-```
+Pour vérifier qu'une vidéo se lit sans le son, `PLAYWRIGHT=… node video/source/mots.cjs video/source/motion-f2.html` compte les mots de chaque plan (au plus 3 mots par seconde pour les phrases).
 
-Le script coupe la voix aux pauses d'1,2 s, pose chaque réplique à sa seconde, et écrit `video/out/<épisode>-voix.mp4` et `video/out/<épisode>-sans-voix.mp4`. Pas de bruitages : la musique se pose dans TikTok.
+Voix off, en réserve : chaque `episodes/<épisode>/voix-off.md` a un bloc prêt pour ElevenLabs. Si on retrouve un accès, enregistrer la génération en `video/voix/<épisode>.mp3` puis lancer `python video/source/voix.py` : il sort une version avec voix et une sans voix.
 
 ## À savoir
 
