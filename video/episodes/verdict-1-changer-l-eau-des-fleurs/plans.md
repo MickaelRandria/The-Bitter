@@ -1,6 +1,6 @@
 # Le verdict : Changer l’eau des fleurs, noté critère par critère
 
-1080 × 1920, 35 s · En salle le mercredi 9 décembre · À publier le jeudi 10 · Couleur : celle de l’affiche
+1080 × 1920, 35 s · En salle le mercredi 9 décembre · À publier le dimanche 6 décembre · Couleur : celle de l’affiche
 
 > Vu en avant-première. Cover : `video/source/cover-v1.html`, rendue en `video/out/verdict-1-cover.png`.
 >
@@ -20,7 +20,7 @@
 | 08.png | 0:13,75 | 0:15,4 | L’attente | la montée | Objet : Les quatre curseurs restent, la pilule « Le verdict » respire pendant la montée. |
 | 09.png | 0:15,4 | 0:17,6 | La note | le drop | Bascule : Le fond passe sur l’affiche floutée d’un coup, la note défile et s’arrête sur la frappe. Calcul : La moyenne des quatre critères, comme le mode Bitter. |
 | 10.png | 0:17,6 | 0:22,6 | Mon avis | la relance | Objet : Une carte « Mon avis » sur le fond flouté. Texte : « Un peu sage à l’écriture, » puis, à la ligne, « mais Bekhti et Jeunet rattrapent tout. » Il justifie le 8 par les critères, tapé lettre par lettre avec un curseur rose, un temps avant le « mais ». Geste : Tap sur « Publier », qui passe en rose « Publié ». Une touche très basse par mot, une petite notif sur « Publié ». |
-| 11.png | 0:22,6 | 0:27,0 | Ce qu’en dit Internet | tenu | Objet : La carte de l’app : le ton, le public, la presse. Texte : Une ligne qui dit si tu es d’accord. En bas, en tout petit : « Avis d’Internet simulés : le film sort le 9 décembre. » |
+| 11.png | 0:22,6 | 0:27,0 | Ce qu’en dit Internet | tenu | Objet : La carte de l’app : le ton, le public, la presse. Texte : Une ligne qui dit si tu es d’accord. En bas, en tout petit : « Notes sur 10 de SensCritique et IMDb, au 6 décembre. » Chiffres réels relevés le 6 décembre : SensCritique 6,7 (115 notes, 865 envies), IMDb 7,6 (154 notes). |
 | 12.png | 0:27,0 | 0:30,5 | La question | la relance | Texte : « Et toi, tu mets combien ? », seule et en grand : elle lance le débat en commentaire. |
 | 13.png | 0:30,5 | 0:35,0 | La fin | tenu, la musique s’éteint | Forme : Le fond vert de l’app monte en fondu, puis le logo, « The Bitter. » et « Lien en bio », chacun à son tour, sans à-coup. Tenu près de 4 s. |
 
