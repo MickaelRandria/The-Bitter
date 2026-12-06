@@ -2,7 +2,7 @@
 // Une page d'animation déclare ses plans (<section class="shot" data-t="début fin">),
 // ses éléments animés par attributs, puis appelle Motion({ duration, green, custom }).
 //
-//   data-a="type début durée"     entrée : up, fade, pop, left, right, drop, rise, story, flash
+//   data-a="type début durée"     entrée : up, fade, pop, left, right, drop, rise, story, soft
 //   data-out="type début durée"   sortie : flyup, fade, shrink
 //   data-count="de à début durée décimales"   compteur
 //   data-w="début durée"          largeur de 0 à 100 %
@@ -27,6 +27,7 @@
     right: (p) => [`translateX(${(1 - p) * 260}px)`, p],
     drop: (p, q) => [`translateY(${(1 - E.back(q)) * -140}px)`, Math.min(1, q * 3)],
     rise: (p) => [`translateY(${(1 - p) * 700}px) rotate(${(1 - p) * -6}deg)`, Math.min(1, p * 2)],
+    soft: (p) => [`translateY(${(1 - p) * 36}px) scale(${0.94 + 0.06 * p})`, p],  // arrivée lente et calme
     story: (p) => [`translateY(${(1 - p) * 500}px) rotate(${-4 * p}deg) scale(${0.8 + 0.2 * p})`, Math.min(1, p * 2)],
   };
   const OUT = {

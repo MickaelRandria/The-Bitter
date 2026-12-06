@@ -64,15 +64,15 @@ CUES = {
     'f2': ('fonction-2-billet', [(7.6, 'clic'), (11.35, 'notif'), (13.25, 'clic'), (14.0, 'swoosh'), (18.15, 'notif')]),
     'f3': ('fonction-3-ce-qu-en-dit-internet', [(5.15, 'clic'), (13.6, 'swoosh'), (18.7, 'clic')]),
     'f5': ('fonction-5-jumeau-cine', [(13.4, 'clic'), (14.2, 'swoosh'), (14.6, 'notif')]),
-    'v1': ('verdict-1-changer-l-eau-des-fleurs', [(2.4, 'swoosh'), (4.75, 'clic'), (6.25, 'clic'), (7.75, 'clic'),
-            (9.25, 'clic'), (12.4, 'swoosh'), (15.45, 'notif')]),
+    'v1': ('verdict-1-changer-l-eau-des-fleurs', [(2.6, 'swoosh'), (6.55, 'clic'), (8.35, 'clic'), (10.15, 'clic'),
+            (11.95, 'clic'), (15.4, 'swoosh'), (19.05, 'notif')]),
 }
 
 # vidéo -> (morceau dans video/musiques/, seconde du temps fort dans le morceau,
 #           seconde du temps fort dans la vidéo, gain en dB)
 MUSIQUE = {
     # Dernière danse (instrumental) : le refrain éclate à 1:40,65 ; il tombe sur le 8 sur 10.
-    'v1': ('verdict 1/Indila - Dernière Danse Instrumental.mp3', 100.65, 12.4, -5),
+    'v1': ('verdict 1/Indila - Dernière Danse Instrumental.mp3', 100.65, 15.4, -5),
 }
 
 def duration(path):
@@ -106,7 +106,7 @@ def build(key):
         start = hit - at  # où commence le morceau pour que les deux temps forts coïncident
         mus = os.path.join(ROOT, 'musiques', song)
         fx = (f'[1:a]atrim=start={start:.3f}:duration={dur:.3f},asetpts=PTS-STARTPTS,aresample={SR},'
-              f'highpass=f=150:p=2,volume={gain}dB,afade=t=in:d=0.4,afade=t=out:st={dur - 1.2:.3f}:d=1.2[m];'
+              f'highpass=f=150:p=2,volume={gain}dB,afade=t=in:d=0.4,afade=t=out:st={dur - 2.5:.3f}:d=2.5[m];'
               '[0:a][m]amix=inputs=2:duration=first:normalize=0[a]')
         out = os.path.join(OUT, name + '-musique.mp4')
         subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-i', dst, '-i', mus, '-filter_complex', fx,
