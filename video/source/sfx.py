@@ -71,8 +71,8 @@ CUES = {
 # vidéo -> (morceau dans video/musiques/, seconde du temps fort dans le morceau,
 #           seconde du temps fort dans la vidéo, gain en dB)
 MUSIQUE = {
-    # Dernière danse (instrumental) : le refrain éclate à 1:40,65 ; il tombe sur la bascule verte.
-    'f1': ('fonction 1/Indila - Dernière Danse Instrumental.mp3', 100.65, 8.8, -9),
+    # Dernière danse (instrumental) : le refrain éclate à 1:40,65 ; il tombe sur le 8 sur 10.
+    'v1': ('verdict 1/Indila - Dernière Danse Instrumental.mp3', 100.65, 12.4, -5),
 }
 
 def duration(path):
@@ -106,7 +106,7 @@ def build(key):
         start = hit - at  # où commence le morceau pour que les deux temps forts coïncident
         mus = os.path.join(ROOT, 'musiques', song)
         fx = (f'[1:a]atrim=start={start:.3f}:duration={dur:.3f},asetpts=PTS-STARTPTS,aresample={SR},'
-              f'volume={gain}dB,afade=t=in:d=0.4,afade=t=out:st={dur - 1.2:.3f}:d=1.2[m];'
+              f'highpass=f=150:p=2,volume={gain}dB,afade=t=in:d=0.4,afade=t=out:st={dur - 1.2:.3f}:d=1.2[m];'
               '[0:a][m]amix=inputs=2:duration=first:normalize=0[a]')
         out = os.path.join(OUT, name + '-musique.mp4')
         subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-i', dst, '-i', mus, '-filter_complex', fx,
