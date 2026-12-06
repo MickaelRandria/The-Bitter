@@ -7,6 +7,11 @@ remarque à peine. Peu de sons par vidéo, seulement sur un geste ou une bascule
 
 Écrit video/out/<nom>-son.mp4 (vidéo copiée telle quelle, son AAC). La musique se pose
 ensuite dans TikTok, par-dessus : les bruitages restent très bas (crête vers -18 dB).
+
+Musique de calage : si MUSIQUE donne un morceau pour la vidéo, écrit aussi
+video/out/<nom>-musique.mp4, le temps fort du morceau posé sur le temps fort de la vidéo.
+Cette version sert à vérifier le rythme ; on publie la version -son et on remet la
+musique dans TikTok, au même endroit. Les morceaux restent hors de git (video/musiques/).
 """
 import os, subprocess, sys, wave
 import numpy as np
@@ -63,6 +68,13 @@ CUES = {
             (9.25, 'clic'), (12.4, 'swoosh'), (15.45, 'notif')]),
 }
 
+# vidéo -> (morceau dans video/musiques/, seconde du temps fort dans le morceau,
+#           seconde du temps fort dans la vidéo, gain en dB)
+MUSIQUE = {
+    # Dernière danse (instrumental) : le refrain éclate à 1:40,65 ; il tombe sur la bascule verte.
+    'f1': ('fonction 1/Indila - Dernière Danse Instrumental.mp3', 100.65, 8.8, -9),
+}
+
 def duration(path):
     err = subprocess.run([FFMPEG, '-i', path], capture_output=True).stderr.decode('utf-8', 'replace')
     h, m, s = err.split('Duration: ')[1].split(',')[0].split(':')
@@ -89,6 +101,17 @@ def build(key):
                     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', dst], check=True)
     os.remove(wav)
     print(dst)
+    if key in MUSIQUE:
+        song, hit, at, gain = MUSIQUE[key]
+        start = hit - at  # où commence le morceau pour que les deux temps forts coïncident
+        mus = os.path.join(ROOT, 'musiques', song)
+        fx = (f'[1:a]atrim=start={start:.3f}:duration={dur:.3f},asetpts=PTS-STARTPTS,aresample={SR},'
+              f'volume={gain}dB,afade=t=in:d=0.4,afade=t=out:st={dur - 1.2:.3f}:d=1.2[m];'
+              '[0:a][m]amix=inputs=2:duration=first:normalize=0[a]')
+        out = os.path.join(OUT, name + '-musique.mp4')
+        subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-i', dst, '-i', mus, '-filter_complex', fx,
+                        '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', out], check=True)
+        print(out, f'(morceau à partir de {int(start // 60)}:{start % 60:05.2f})')
 
 if __name__ == '__main__':
     for k in (sys.argv[1:] or list(CUES)):
