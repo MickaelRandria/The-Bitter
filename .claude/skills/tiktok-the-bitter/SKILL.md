@@ -37,6 +37,8 @@ La référence, ce sont les films produit Apple : le son se remarque à peine. L
 - Pas de petite phrase d'explication sous un gros texte (« Plus de la moitié a noté : ça suffit », « Sur tous nos films notés en commun ») : si elle compte, elle passe dans le texte sous la vidéo.
 - Ne pas donner la chute trop tôt (« Sans spoiler » au plan 3 de la Fonction 3 a été retiré : c'est la chute).
 - Une question finale se pose seule et en grand ; les réponses possibles vont dans le texte sous la vidéo.
+- Pas de point au milieu d'une phrase à l'écran (« Va le voir. Prends des mouchoirs. », « Bekhti est incroyable. Mais… ») : une virgule et on enchaîne, ou un retour à la ligne entre les deux idées.
+- Laisser le temps de lire : un plan de texte tient au moins 1,5 s, l'affiche au moins 2 s, l'écran de fin près de 4 s (logo, nom, « Lien en bio »), arrivé en fondu doux.
 - Vérifier les retours à la ligne sur la planche contact : un mot seul en début de ligne (« 1 / spoiler ») se corrige avec une espace insécable ou un `<br>`.
 
 ## Les 5 étapes, appliquées à The Bitter

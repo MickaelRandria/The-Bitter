@@ -55,7 +55,7 @@ def swoosh(dur=.45):
     return sosfilt(butter(2, 6000, 'low', fs=SR, output='sos'), out * env)
 
 # son -> (fabrique, niveau de crête en dB, décalage : où tombe le moment fort du son)
-KIT = {'clic': (click, -20, 0.0), 'notif': (notif, -21, 0.0), 'swoosh': (swoosh, -22, .26)}
+KIT = {'clic': (click, -20, 0.0), 'touche': (click, -31, 0.0), 'notif': (notif, -21, 0.0), 'swoosh': (swoosh, -22, .26)}
 
 # (seconde, son) : seulement les gestes et les bascules, jamais un son par texte.
 CUES = {
@@ -64,8 +64,10 @@ CUES = {
     'f2': ('fonction-2-billet', [(7.6, 'clic'), (11.35, 'notif'), (13.25, 'clic'), (14.0, 'swoosh'), (18.15, 'notif')]),
     'f3': ('fonction-3-ce-qu-en-dit-internet', [(5.15, 'clic'), (13.6, 'swoosh'), (18.7, 'clic')]),
     'f5': ('fonction-5-jumeau-cine', [(13.4, 'clic'), (14.2, 'swoosh'), (14.6, 'notif')]),
+    # Mon avis : une touche très basse par mot tapé, puis « Publié » (notif)
     'v1': ('verdict-1-changer-l-eau-des-fleurs', [(2.6, 'swoosh'), (6.55, 'clic'), (8.35, 'clic'), (10.15, 'clic'),
-            (11.95, 'clic'), (15.4, 'swoosh'), (19.05, 'notif')]),
+            (11.95, 'clic'), (15.4, 'swoosh')] + [(x, 'touche') for x in (18.27, 18.45, 19.0, 19.73, 20.04, 20.29,
+            20.64, 20.88, 21.3)] + [(21.45, 'notif'), (23.05, 'clic')]),
 }
 
 # vidéo -> (morceau dans video/musiques/, seconde du temps fort dans le morceau,

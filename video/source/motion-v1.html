@@ -49,6 +49,12 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 .logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
 .wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1}
 .wm i{font-style:normal;color:var(--lime)}
+.rev{background:var(--cream);color:var(--ink);border-radius:56px;padding:56px 54px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.rev .txt{font-size:66px;font-weight:900;letter-spacing:-.045em;line-height:1.06;margin-top:6px}
+.cur{display:inline-block;width:7px;height:.9em;background:var(--pink);vertical-align:-.08em;margin:0 -11px 0 4px;border-radius:3px}
+.pub{display:flex;justify-content:flex-end;margin-top:44px}
+.pub span{position:relative;background:var(--ink);color:var(--cream);border-radius:999px;padding:24px 46px;font-size:40px;font-weight:800;letter-spacing:-.02em}
+.pub .tap{right:-30px;bottom:-40px;width:84px;height:84px;border:8px solid var(--ink);background:rgba(255,255,255,.45)}
 .bio{display:inline-block;border:4px solid rgba(253,252,248,.75);color:var(--cream);border-radius:999px;padding:22px 46px;font-size:44px;font-weight:800;letter-spacing:-.02em}
 </style>
 </head>
@@ -84,27 +90,33 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 </div></section>
 
 <!-- 9 · La note -->
-<section class="shot" data-t="15.4 18.6"><div class="safe ctr" style="gap:30px">
+<section class="shot" data-t="15.4 17.6"><div class="safe ctr" style="gap:30px">
   <p class="d cream" style="font-size:400px;letter-spacing:-.075em;line-height:1" data-a="pop 15.5 .45"><span id="score">0</span><span style="font-size:96px;letter-spacing:-.04em;opacity:.7">/10</span></p>
-  <p class="d h3 cream" style="margin-top:40px" data-a="up 16.6 .45" id="line"></p>
+</div></section>
+
+<!-- 9 bis · Mon avis, tapé en direct -->
+<section class="shot" data-t="17.6 22.6"><div class="safe">
+  <div class="rev" data-a="up 17.65 .5"><div class="chead"><img src="assets/fleurs.jpg"><div><b>Mon avis</b><small id="ttl2"></small></div></div>
+    <p class="txt" id="typed"></p>
+    <div class="pub"><span id="pubb">Publier<i class="tap" id="tap"></i></span></div></div>
 </div></section>
 
 <!-- 10 · Ce qu'en dit Internet -->
-<section class="shot" data-t="18.6 23.4"><div class="safe">
-  <div class="netc" data-a="up 18.65 .5"><p class="d" style="font-size:52px;letter-spacing:-.035em">Ce qu’en dit Internet</p><span class="tone" data-a="pop 19.05 .4" id="tone"></span><div class="nums"><div><b id="pub">0</b>Public</div><div><b id="press">0</b>Presse</div><div><b><span id="pos">0</span> %</b>Critiques positives</div></div></div>
-  <p class="d h3 cream" data-a="up 20.6 .45" id="vs"></p>
-</div><p class="t" style="position:absolute;left:84px;right:150px;bottom:400px;font-size:28px;font-weight:600;color:rgba(253,252,248,.62)" data-a="fade 18.9 .4">Avis d’Internet simulés : le film sort le 9 décembre.</p></section>
+<section class="shot" data-t="22.6 27"><div class="safe">
+  <div class="netc" data-a="up 22.65 .5"><p class="d" style="font-size:52px;letter-spacing:-.035em">Ce qu’en dit Internet</p><span class="tone" data-a="pop 23.05 .4" id="tone"></span><div class="nums"><div><b id="pub">0</b>Public</div><div><b id="press">0</b>Presse</div><div><b><span id="pos">0</span> %</b>Critiques positives</div></div></div>
+  <p class="d h3 cream" data-a="up 24.6 .45" id="vs"></p>
+</div><p class="t" style="position:absolute;left:84px;right:150px;bottom:400px;font-size:28px;font-weight:600;color:rgba(253,252,248,.62)" data-a="fade 22.9 .4">Avis d’Internet simulés : le film sort le 9 décembre.</p></section>
 
 <!-- 11 · La question -->
-<section class="shot" data-t="23.4 26.9"><div class="safe" style="gap:34px">
-  <p class="d" style="font-size:150px;letter-spacing:-.06em;line-height:.96" data-a="up 23.5 .5" data-out="fade 26.3 .5">Et toi,<br>tu mets combien&nbsp;?</p>
+<section class="shot" data-t="27 30.5"><div class="safe" style="gap:34px">
+  <p class="d" style="font-size:150px;letter-spacing:-.06em;line-height:.96" data-a="up 27.1 .5" data-out="fade 29.9 .5">Et toi,<br>tu mets combien&nbsp;?</p>
 </div></section>
 
 <!-- 12 · La fin : le fond monte en fondu, puis le logo, le nom et « Lien en bio », sans à-coup -->
-<section class="shot" data-t="26.6 31.5"><div class="safe ctr" style="gap:56px">
-  <div data-a="soft 26.85 1"><img class="logoI" src="assets/icon.png"></div>
-  <p class="wm cream" data-a="soft 27.2 .9">The Bitter<i>.</i></p>
-  <p data-a="soft 27.9 .8"><span class="bio">Lien en bio</span></p>
+<section class="shot" data-t="30.2 35"><div class="safe ctr" style="gap:56px">
+  <div data-a="soft 30.45 1"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm cream" data-a="soft 30.8 .9">The Bitter<i>.</i></p>
+  <p data-a="soft 31.5 .8"><span class="bio">Lien en bio</span></p>
 </div></section>
 
 <script src="motion-engine.js"></script>
@@ -113,22 +125,23 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 /* ===== À remplacer après la séance : notes d'exemple ===== */
 const V={title:'Changer l’eau des fleurs',dir:'Jean-Pierre Jeunet',seen:'Vu en avant-première',
   c:[['Écriture',7,'Un peu sage.'],['Jeu',8.5,'Bekhti porte tout.'],['Visuel',9,'Du pur Jeunet.'],['Son',7.5,'Musique trop appuyée.']],
-  line:'Va le voir. Prends des mouchoirs.',tone:'Apprécié',pub:7.4,press:3.6,pos:72,vs:'Internet et moi, on est d’accord.'};
+  review:['Bekhti est incroyable,','\nmais certains livres devraient rester des livres.'],tone:'Apprécié',pub:7.4,press:3.6,pos:72,vs:'Internet et moi, on est d’accord.'};
 /* ========================================================= */
 const avg=V.c.reduce((a,c)=>a+c[1],0)/4;
 const $=id=>document.getElementById(id);
-$('dir').textContent=V.dir;$('cred').textContent=V.seen;$('ttl').textContent=V.title;$('line').textContent=V.line;$('tone').textContent=V.tone;$('vs').textContent=V.vs;
+$('dir').textContent=V.dir;$('cred').textContent=V.seen;$('ttl').textContent=V.title;$('ttl2').textContent=V.title;$('tone').textContent=V.tone;$('vs').textContent=V.vs;
 const T0=6.55, STEP=1.8;
 $('rows').innerHTML=V.c.map((c,i)=>`<div class="row" id="r${i}"><span>${c[0]}</span><span class="trk"><i data-wv="${c[1]}"></i></span><span class="v" id="v${i}"></span></div>`).join('');
 $('phr').innerHTML=V.c.map((c,i)=>`<p class="d h3 phr" data-a="up ${T0+i*STEP+.15} .4"${i<3?` data-out="fade ${T0+(i+1)*STEP-.05} .15"`:` data-out="fade 13.8 .2"`}>${c[2]}</p>`).join('');
 const bars=[...document.querySelectorAll('[data-wv]')];
-Motion({duration:31.5,
+const tapEl=$('tap'), pubEl=$('pubb');
+Motion({duration:35,
   green:t=>{const c=x=>Math.min(1,Math.max(0,x));
     if(t<6.4)return[c((t-2.6)/.3),'circle'];
     if(t<15.4)return[1-c((t-6.4)/.24),'wipe'];
-    if(t<23.4)return[c((t-15.4)/.32),'circle'];
-    return[1-c((t-23.4)/.24),'wipe']},
-  custom:(t,{k,fr})=>{
+    if(t<27)return[c((t-15.4)/.32),'circle'];
+    return[1-c((t-27)/.24),'wipe']},
+  custom:(t,{k,fr,clamp,E})=>{
     V.c.forEach((c,i)=>{const s=T0+i*STEP;const p=k(t,s,.55);
       bars[i].style.width=(p*c[1]*10)+'%';
       $('v'+i).textContent=t<s?'':fr(p*c[1]);
@@ -136,9 +149,19 @@ Motion({duration:31.5,
       $('r'+i).classList.toggle('on',t>=s&&t<s+STEP&&t<13.8)});
     document.querySelectorAll('#dots i').forEach((d,i)=>{d.style.opacity=.3+.7*(.5+.5*Math.sin((t-14)*7-i*1.1))});
     $('score').textContent=fr(avg*k(t,15.5,1.0));
-    $('pub').textContent=fr(V.pub*k(t,19.2,.8));$('press').textContent=fr(V.press*k(t,19.4,.8));$('pos').textContent=Math.round(V.pos*k(t,19.6,.8));
+    $('pub').textContent=fr(V.pub*k(t,23.2,.8));$('press').textContent=fr(V.press*k(t,23.4,.8));$('pos').textContent=Math.round(V.pos*k(t,23.6,.8));
+    /* l'avis s'écrit : première phrase, un temps, puis le « Mais » ; le curseur clignote quand on n'écrit pas */
+    {const [a,b]=V.review, full=a+b;
+     const na=Math.round(a.length*clamp((t-18.0)/1.0)), nb=Math.round(b.length*clamp((t-19.55)/1.75));
+     const n=na+nb, typing=(t>18&&t<19.02)||(t>19.55&&t<21.32);
+     const blink=typing||Math.floor(t*2.4)%2===0, done=t>=21.45;
+     const br=x=>x.replace(/\n/g,'<br>');
+     const ws=Math.max(full.lastIndexOf(' ',n-1),full.lastIndexOf('\n',n-1))+1, we=(full.indexOf(' ',n)+1||full.length+1)-1, hid=x=>`<span style="opacity:0">${br(x)}</span>`;
+     $('typed').innerHTML=br(full.slice(0,ws))+'<span style="white-space:nowrap">'+full.slice(ws,n)+(done?'':`<i class="cur" style="opacity:${blink?1:0}"></i>`)+hid(full.slice(n,we))+'</span>'+hid(full.slice(we));
+     const q=clamp((t-21.2)/.35);tapEl.style.opacity=t<21.2||t>21.9?0:Math.sin(Math.PI*clamp((t-21.2)/.7));tapEl.style.transform=`scale(${1.25-.25*E.out(q)})`;
+     pubEl.firstChild.nodeValue=done?'Publié':'Publier';pubEl.style.background=done?'var(--pink)':'var(--ink)';}
     /* calque de fin : fondu lent, pas de cercle */
-    const e=k(t,26.4,1.1,'io');$('endg').style.opacity=e;$('endg').style.transform=`scale(${1.08-.08*e})`;
+    const e=k(t,30,1.1,'io');$('endg').style.opacity=e;$('endg').style.transform=`scale(${1.08-.08*e})`;
   }});
 }
 </script>

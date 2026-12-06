@@ -1,6 +1,6 @@
 # Le verdict : Changer l’eau des fleurs, noté critère par critère
 
-1080 × 1920, 31,5 s · En salle le mercredi 9 décembre · À publier le jeudi 10 · Couleur : celle de l’affiche
+1080 × 1920, 35 s · En salle le mercredi 9 décembre · À publier le jeudi 10 · Couleur : celle de l’affiche
 
 > Vu en avant-première. Cover : `video/source/cover-v1.html`, rendue en `video/out/verdict-1-cover.png`.
 >
@@ -18,16 +18,17 @@
 | 06.png | 0:10,15 | 0:11,95 | Visuel | une frappe | Mouvement : Même geste. |
 | 07.png | 0:11,95 | 0:13,75 | Son | une frappe | Mouvement : Même geste, le dernier. |
 | 08.png | 0:13,75 | 0:15,4 | L’attente | la montée | Objet : Les quatre curseurs restent, la pilule « Le verdict » respire pendant la montée. |
-| 09.png | 0:15,4 | 0:18,6 | La note | le drop | Bascule : Le fond passe sur l’affiche floutée d’un coup, la note défile et s’arrête sur la frappe. Calcul : La moyenne des quatre critères, comme le mode Bitter. |
-| 10.png | 0:18,6 | 0:23,4 | Ce qu’en dit Internet | tenu | Objet : La carte de l’app : le ton, le public, la presse. Texte : Une ligne qui dit si tu es d’accord. En bas, en tout petit : « Avis d’Internet simulés : le film sort le 9 décembre. » |
-| 11.png | 0:23,4 | 0:26,6 | La question | la relance | Texte : « Et toi, tu mets combien ? », seule et en grand : elle lance le débat en commentaire. |
-| 12.png | 0:26,6 | 0:31,5 | La fin | tenu, la musique s’éteint | Forme : Le fond vert de l’app monte en fondu, puis le logo, « The Bitter. » et « Lien en bio », chacun à son tour, sans à-coup. Tenu près de 4 s. |
+| 09.png | 0:15,4 | 0:17,6 | La note | le drop | Bascule : Le fond passe sur l’affiche floutée d’un coup, la note défile et s’arrête sur la frappe. Calcul : La moyenne des quatre critères, comme le mode Bitter. |
+| 10.png | 0:17,6 | 0:22,6 | Mon avis | la relance | Objet : Une carte « Mon avis » sur le fond flouté. Texte : « Bekhti est incroyable, » puis, à la ligne, « mais certains livres devraient rester des livres. », tapé lettre par lettre avec un curseur rose, un temps avant le « mais ». Geste : Tap sur « Publier », qui passe en rose « Publié ». Une touche très basse par mot, une petite notif sur « Publié ». |
+| 11.png | 0:22,6 | 0:27,0 | Ce qu’en dit Internet | tenu | Objet : La carte de l’app : le ton, le public, la presse. Texte : Une ligne qui dit si tu es d’accord. En bas, en tout petit : « Avis d’Internet simulés : le film sort le 9 décembre. » |
+| 12.png | 0:27,0 | 0:30,5 | La question | la relance | Texte : « Et toi, tu mets combien ? », seule et en grand : elle lance le débat en commentaire. |
+| 13.png | 0:30,5 | 0:35,0 | La fin | tenu, la musique s’éteint | Forme : Le fond vert de l’app monte en fondu, puis le logo, « The Bitter. » et « Lien en bio », chacun à son tour, sans à-coup. Tenu près de 4 s. |
 
 ## Contrôle
 
 1. Format : « Je note [film] sur 10 », critère par critère, et « Moi vs Internet ».
 2. Rupture : ta note colle ou non à celle d'Internet ; idéalement une note qui surprend.
-3. Question : « et le film ? » posée à 0,7 s, résolue à 15,5 s (ta note), puis « qui a raison ? » résolue vers 20,6 s.
+3. Question : « et le film ? » posée à 0,7 s, résolue à 15,5 s (ta note), puis « qui a raison ? » résolue vers 24,6 s.
 4. Enchaînement : le livre a fait pleurer, mais le film ? donc critère par critère, donc ma note, mais Internet dit…, donc t'y vas ?
 5. Chutes : « Moi vs Internet » (0 s) se paie avec la comparaison ; le livre revient dans le choix « J'ai lu le livre, ça me suffit ».
 6. Partage : « Il a noté le film critère par critère, et il n'est pas d'accord avec Internet. »
