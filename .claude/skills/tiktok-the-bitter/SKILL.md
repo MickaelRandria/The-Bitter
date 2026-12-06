@@ -30,6 +30,10 @@ La référence, ce sont les films produit Apple : le son se remarque à peine. L
 - Pas de voix off pour l'instant (plus d'accès à ElevenLabs). Les `voix-off.md` et `video/source/voix.py` restent prêts au cas où. Donc la vidéo doit se comprendre entièrement en lisant.
 - Toute donnée simulée qui se présente comme un fait (chiffres d'Internet, avis) porte une mention en petit en bas du plan (« Avis d'Internet simulés »).
 
+## Le texte sous la vidéo
+
+Il apporte ce que la vidéo ne montre pas, il ne la résume pas : l'histoire en une phrase sans spoiler, le casting, la durée, la date de sortie, d'où vient le film (roman, suite). Que des faits vérifiés, aucun avis inventé. Il finit par une question qui appelle un commentaire.
+
 ## Les notes (série Le verdict)
 
 Une note dit la même chose que la phrase du critère, sinon elle sonne faux :
