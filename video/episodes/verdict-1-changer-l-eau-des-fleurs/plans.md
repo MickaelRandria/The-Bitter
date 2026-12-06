@@ -33,6 +33,6 @@
 5. Chutes : « Moi vs Internet » (0 s) se paie avec la comparaison ; le livre revient dans le choix « J'ai lu le livre, ça me suffit ».
 6. Partage : « Il a noté le film critère par critère, et il n'est pas d'accord avec Internet. »
 
-Vu en avant-première : Changer l’eau des fleurs de Jean-Pierre Jeunet, noté critère par critère. Le livre a fait pleurer tout le monde. Moi, je mets 7,3. Trop généreux ? Pas assez ? Donne ta note en commentaire.
+Vu en avant-première : Changer l’eau des fleurs de Jean-Pierre Jeunet, noté critère par critère. Le livre a fait pleurer tout le monde. Moi, je mets 6,4. Trop sévère ? Pas assez ? Donne ta note en commentaire.
 
 #changerleaudesfleurs #cinema #sortiecinema #critiquefilm #thebitter

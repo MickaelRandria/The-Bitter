@@ -30,6 +30,14 @@ La référence, ce sont les films produit Apple : le son se remarque à peine. L
 - Pas de voix off pour l'instant (plus d'accès à ElevenLabs). Les `voix-off.md` et `video/source/voix.py` restent prêts au cas où. Donc la vidéo doit se comprendre entièrement en lisant.
 - Toute donnée simulée qui se présente comme un fait (chiffres d'Internet, avis) porte une mention en petit en bas du plan (« Avis d'Internet simulés »).
 
+## Les notes (série Le verdict)
+
+Une note dit la même chose que la phrase du critère, sinon elle sonne faux :
+- ce qu'on trouve « pas ouf » (trop sage, trop appuyé, raté) : sous 6 ;
+- ce qu'on trouve cool, sans plus : autour de 7 ;
+- un critère vraiment incroyable : 8 et plus.
+La moyenne des quatre critères donne la note, comme le mode Bitter ; la phrase « Moi vs Internet » se choisit d'après elle, et l'avis tapé doit rester raccord.
+
 ## Le texte à l'écran
 
 - Au plus 3 mots par seconde pour les phrases à lire (le décor ne compte pas : initiales, axes, mails qui défilent, chiffres des tuiles). Vérifier avec `video/source/mots.cjs`.
