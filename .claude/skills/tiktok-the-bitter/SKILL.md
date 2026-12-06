@@ -21,11 +21,14 @@ Le fonctionnement technique (moteur, rendu MP4, planche, Notion) est dans `video
 
 ## Le son
 
-La référence, ce sont les films produit Apple. Les vidéos sortent **sans son** : la musique se pose dans TikTok.
+La référence, ce sont les films produit Apple : le son se remarque à peine. La musique se pose dans TikTok.
 
-- Aucun bruitage. Les sons de la compilation (`video/sfx/`), pops, dings, tic-tac et souffles compris, ont été jugés « trop goofy ». Si un jour on en remet, seulement un pack de sons d'interface discrets fourni par le propriétaire, 2 ou 3 par vidéo au plus (le tap du doigt, l'ouverture du vert).
-- Pas de voix off pour l'instant (plus d'accès à ElevenLabs). Les `voix-off.md` et `video/source/voix.py` restent prêts au cas où.
-- Donc tout passe par l'écrit : la vidéo doit se comprendre entièrement en lisant.
+- Bruitages très légers seulement, fabriqués par `video/source/sfx.py` (aucun fichier externe) : un clic feutré, une petite notification à deux notes, un souffle d'air. Crête vers -20 dB, pour passer sous la musique.
+- Un son seulement sur un geste ou une bascule : un doigt qui touche, une coche, la capture, l'ouverture du vert, un « Le verdict est tombé ». Jamais un son par texte, jamais de pop, ding, tic-tac ou whoosh appuyé.
+- Les sons de la compilation (`video/sfx/`) ont été jugés « trop goofy » : on ne les utilise plus.
+- Une nouvelle vidéo, ou un minutage changé, veut dire de nouvelles lignes dans `CUES` de `sfx.py`. Le fichier à publier est `video/out/<nom>-son.mp4`.
+- Pas de voix off pour l'instant (plus d'accès à ElevenLabs). Les `voix-off.md` et `video/source/voix.py` restent prêts au cas où. Donc la vidéo doit se comprendre entièrement en lisant.
+- Toute donnée simulée qui se présente comme un fait (chiffres d'Internet, avis) porte une mention en petit en bas du plan (« Avis d'Internet simulés »).
 
 ## Le texte à l'écran
 

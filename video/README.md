@@ -60,7 +60,11 @@ Il faut Chrome, Playwright et ffmpeg (`pip install imageio-ffmpeg` en fournit un
 
 ### Le son
 
-Les vidéos sortent sans son : la musique se pose dans TikTok. Pas de bruitages (référence : les films produit Apple).
+```
+python video/source/sfx.py          # toutes les vidéos, ou : python video/source/sfx.py v1 f2
+```
+
+Écrit `video/out/<nom>-son.mp4` : la vidéo avec des bruitages très légers fabriqués par le script (clic, petite notif, souffle d'air), seulement sur les gestes et les bascules. C'est ce fichier qu'on publie ; la musique se pose ensuite dans TikTok.
 
 Pour vérifier qu'une vidéo se lit sans le son, `PLAYWRIGHT=… node video/source/mots.cjs video/source/motion-f2.html` compte les mots de chaque plan (au plus 3 mots par seconde pour les phrases).
 

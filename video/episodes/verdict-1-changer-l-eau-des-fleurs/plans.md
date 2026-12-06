@@ -17,8 +17,8 @@
 | 07.png | 0:09,1 | 0:10,6 | Son | une frappe | Mouvement : Même geste, le dernier. |
 | 08.png | 0:10,6 | 0:12,4 | L’attente | la montée | Objet : Les quatre curseurs restent, la pilule « Le verdict » respire pendant la montée. |
 | 09.png | 0:12,4 | 0:15,0 | La note | le drop | Bascule : Le fond passe sur l’affiche floutée d’un coup, la note défile et s’arrête sur la frappe. Calcul : La moyenne des quatre critères, comme le mode Bitter. |
-| 10.png | 0:15,0 | 0:19,0 | Ce qu’en dit Internet | tenu | Objet : La carte de l’app : le ton, le public, la presse. Texte : Une ligne qui dit si tu es d’accord. C’est elle qui lance les commentaires. |
-| 11.png | 0:19,0 | 0:22,0 | La question | la relance | Texte : « Et toi, t’y vas ? », seule et en grand. Les réponses possibles passent dans le texte sous la vidéo. |
+| 10.png | 0:15,0 | 0:19,0 | Ce qu’en dit Internet | tenu | Objet : La carte de l’app : le ton, le public, la presse. Texte : Une ligne qui dit si tu es d’accord. En bas, en tout petit : « Avis d’Internet simulés : le film sort le 9 décembre. » |
+| 11.png | 0:19,0 | 0:22,0 | La question | la relance | Texte : « Et toi, tu mets combien ? », seule et en grand : elle lance le débat en commentaire. |
 | 12.png | 0:22,0 | 0:23,2 | La fin | coupe | Forme : Logo, 1,2 s, pour que la vidéo boucle. |
 
 ## Contrôle
@@ -30,6 +30,6 @@
 5. Chutes : « Moi vs Internet » (0 s) se paie avec la comparaison ; le livre revient dans le choix « J'ai lu le livre, ça me suffit ».
 6. Partage : « Il a noté le film critère par critère, et il n'est pas d'accord avec Internet. »
 
-Moi vs Internet : Changer l’eau des fleurs de Jean-Pierre Jeunet, noté critère par critère. Le livre a fait pleurer tout le monde, le film tient-il la route ? Et toi, t’y vas ou tu attends la plateforme ?
+Moi vs Internet : Changer l’eau des fleurs de Jean-Pierre Jeunet, noté critère par critère. Le livre a fait pleurer tout le monde. Moi, je mets 8. Trop généreux ? Pas assez ? Donne ta note en commentaire.
 
 #changerleaudesfleurs #cinema #sortiecinema #critiquefilm #thebitter

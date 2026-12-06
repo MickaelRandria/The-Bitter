@@ -1,0 +1,95 @@
+"""Bruitages très légers, fabriqués ici (aucun fichier externe) : un clic, une petite
+notification, un souffle d'air. Référence : les films produit Apple, où le son se
+remarque à peine. Peu de sons par vidéo, seulement sur un geste ou une bascule.
+
+    python video/source/sfx.py            # toutes les vidéos
+    python video/source/sfx.py v1 f2      # seulement celles-là
+
+Écrit video/out/<nom>-son.mp4 (vidéo copiée telle quelle, son AAC). La musique se pose
+ensuite dans TikTok, par-dessus : les bruitages restent très bas (crête vers -18 dB).
+"""
+import os, subprocess, sys, wave
+import numpy as np
+from scipy.signal import butter, sosfilt
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'out')
+FFMPEG = os.environ.get('FFMPEG', 'C:/Python310/lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe')
+SR = 48000
+rng = np.random.default_rng(7)  # toujours les mêmes sons
+
+def db(x): return 10 ** (x / 20)
+
+def click():
+    """Un clic sec et feutré, comme une touche d'écran : 25 ms."""
+    n = int(.025 * SR); t = np.arange(n) / SR
+    body = np.sin(2 * np.pi * 1900 * t) * np.exp(-t / .004)
+    tick = sosfilt(butter(2, [2500, 9000], 'band', fs=SR, output='sos'), rng.standard_normal(n)) * np.exp(-t / .0015)
+    return .7 * body + .35 * tick / np.abs(tick).max()
+
+def notif():
+    """Une petite notification : deux notes douces (mi, puis la), 0,5 s."""
+    out = np.zeros(int(.55 * SR))
+    for start, f in ((0, 1318.5), (.09, 1760.0)):
+        n = int(.42 * SR); t = np.arange(n) / SR
+        env = (1 - np.exp(-t / .004)) * np.exp(-t / .11)
+        tone = np.sin(2 * np.pi * f * t) + .18 * np.sin(2 * np.pi * 2 * f * t)
+        s = int(start * SR); out[s:s + n] += tone * env
+    return out
+
+def swoosh(dur=.45):
+    """Un souffle d'air : bruit filtré dont la bande monte, attaque et fin douces."""
+    n = int(dur * SR); t = np.linspace(0, 1, n)
+    noise = rng.standard_normal(n)
+    out = np.zeros(n); hop = 960
+    for i in range(0, n, hop):  # filtre qui glisse de 500 à 2500 Hz
+        c = 500 + 2000 * t[i] ** 1.5
+        seg = sosfilt(butter(2, [c * .6, c * 1.6], 'band', fs=SR, output='sos'), noise[max(0, i - 2000):i + hop])
+        out[i:i + hop] = seg[-len(out[i:i + hop]):]
+    env = np.sin(np.pi * t) ** 2  # monte puis redescend, sans claquement
+    return sosfilt(butter(2, 6000, 'low', fs=SR, output='sos'), out * env)
+
+# son -> (fabrique, niveau de crête en dB, décalage : où tombe le moment fort du son)
+KIT = {'clic': (click, -20, 0.0), 'notif': (notif, -21, 0.0), 'swoosh': (swoosh, -22, .26)}
+
+# (seconde, son) : seulement les gestes et les bascules, jamais un son par texte.
+CUES = {
+    'f1': ('fonction-1-verdict-de-groupe', [(5.0, 'clic'), (5.45, 'clic'), (5.9, 'clic'), (7.35, 'notif'),
+            (8.8, 'swoosh'), (14.5, 'swoosh'), (19.35, 'clic')]),
+    'f2': ('fonction-2-billet', [(7.6, 'clic'), (11.35, 'notif'), (13.25, 'clic'), (14.0, 'swoosh'), (18.15, 'notif')]),
+    'f3': ('fonction-3-ce-qu-en-dit-internet', [(5.15, 'clic'), (13.6, 'swoosh'), (18.7, 'clic')]),
+    'f5': ('fonction-5-jumeau-cine', [(13.4, 'clic'), (14.2, 'swoosh'), (14.6, 'notif')]),
+    'v1': ('verdict-1-changer-l-eau-des-fleurs', [(2.4, 'swoosh'), (4.75, 'clic'), (6.25, 'clic'), (7.75, 'clic'),
+            (9.25, 'clic'), (12.4, 'swoosh'), (15.45, 'notif')]),
+}
+
+def duration(path):
+    err = subprocess.run([FFMPEG, '-i', path], capture_output=True).stderr.decode('utf-8', 'replace')
+    h, m, s = err.split('Duration: ')[1].split(',')[0].split(':')
+    return int(h) * 3600 + int(m) * 60 + float(s)
+
+def build(key):
+    name, cues = CUES[key]
+    src = os.path.join(OUT, name + '.mp4')
+    dur = duration(src)
+    mix = np.zeros(int(SR * (dur + 1)))
+    for t, kind in cues:
+        make, level, hit = KIT[kind]
+        x = make(); x = x / np.abs(x).max() * db(level)
+        s = max(0, int((t - hit) * SR)); e = min(len(mix), s + len(x))
+        mix[s:e] += x[:e - s]
+    mix = mix[:int(SR * dur)]
+    st = np.stack([mix, mix], 1)
+    wav = os.path.join(OUT, name + '-son.wav')
+    with wave.open(wav, 'wb') as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((st * 32767).astype(np.int16).tobytes())
+    dst = os.path.join(OUT, name + '-son.mp4')
+    subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-i', src, '-i', wav, '-map', '0:v', '-map', '1:a',
+                    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', dst], check=True)
+    os.remove(wav)
+    print(dst)
+
+if __name__ == '__main__':
+    for k in (sys.argv[1:] or list(CUES)):
+        build(k)
