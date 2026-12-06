@@ -77,7 +77,7 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 </div></section>
 
 <!-- 4 à 8 · Les quatre critères, puis l'attente -->
-<section class="shot" data-t="6.4 15.4"><div class="safe">
+<section class="shot" data-t="6.4 15.4"><div class="safe" style="top:400px">
   <div class="card" data-a="up 6.42 .5"><div class="chead"><img src="assets/fleurs.jpg"><div><b id="ttl"></b><small>Ta note Bitter</small></div></div><div id="rows"></div></div>
   <div style="position:relative;height:160px" id="phr"></div>
   <div data-a="pop 13.95 .5" style="align-self:flex-start;margin-top:-170px"><span class="pill">Le verdict<span class="dots" id="dots"><i></i><i></i><i></i></span></span></div>
@@ -124,8 +124,8 @@ $('phr').innerHTML=V.c.map((c,i)=>`<p class="d h3 phr" data-a="up ${T0+i*STEP+.1
 const bars=[...document.querySelectorAll('[data-wv]')];
 Motion({duration:31.5,
   green:t=>{const c=x=>Math.min(1,Math.max(0,x));
-    if(t<5)return[c((t-2.6)/.3),'circle'];
-    if(t<15.4)return[1-c((t-5)/.24),'wipe'];
+    if(t<6.4)return[c((t-2.6)/.3),'circle'];
+    if(t<15.4)return[1-c((t-6.4)/.24),'wipe'];
     if(t<23.4)return[c((t-15.4)/.32),'circle'];
     return[1-c((t-23.4)/.24),'wipe']},
   custom:(t,{k,fr})=>{
