@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fonction 2 · Ton abonnement ciné est-il rentabilisé ? (animation)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+/* Animation de la Fonction 2, version 4 : papier sable, les vraies cartes UGC Illimité et CinéPass Pathé
+   (assets/carte-ugc.png et carte-cinepass.png, découpées dans montage-illimite.jpg, hors git), les affiches en coupes rapides,
+   très peu de texte. Vrais prix et vraies sorties dans l'objet D en bas ; seules les économies de l'année sont un exemple. */
+:root{--night:#0C0A09;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--leaf:#8FD3A6;--red:#E2553B;--lime:#D9FF00}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--night)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+.layer{position:absolute;inset:0}
+#room{background:radial-gradient(120% 75% at 50% 42%,#F7F5F0 0%,#F2EFE9 55%,#E9E4DA 100%)}
+#green,#endg{background:radial-gradient(130% 90% at 0% 0%,#EDEAE0 0%,#9DB0A2 18%,#3D6450 36%,#143326 58%,#050C09 85%)}
+#endg{opacity:0}
+#grain{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.12;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+.shot{position:absolute;inset:0;visibility:hidden}
+.abs{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;text-align:center}
+.num{font-variant-numeric:tabular-nums}
+.k{font-weight:900;letter-spacing:-.055em;line-height:.95;white-space:nowrap}
+.lbl{font-size:64px;font-weight:900;letter-spacing:-.045em;line-height:1;white-space:nowrap}
+.mono{font-size:46px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)}
+.src{position:absolute;left:0;right:0;bottom:255px;text-align:center;font-size:26px;font-weight:600;color:#9A9387}
+/* les vraies cartes d'abonnement */
+.cc{position:absolute;filter:drop-shadow(0 40px 50px rgba(26,26,26,.28)) drop-shadow(0 10px 16px rgba(26,26,26,.18))}
+.cc.u{width:640px}.cc.p{width:330px}
+.cc img{display:block;width:100%}
+/* affiches */
+.pst{position:relative;border-radius:22px;overflow:hidden;background:#222;box-shadow:0 2px 0 rgba(255,255,255,.12) inset,0 40px 90px rgba(0,0,0,.6);flex:none}
+.pst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.full .bg{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(46px) saturate(1.3) brightness(.42)}
+.full .pst{position:absolute;left:150px;top:300px;width:780px;height:1100px;border-radius:34px}
+.stamp{position:absolute;left:0;right:0;top:1460px;display:flex;justify-content:center}
+.stamp span{background:var(--cream);color:var(--ink);border-radius:999px;padding:20px 44px;font-size:64px;font-weight:900;letter-spacing:-.04em;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+/* une place = l'affiche + le talon du prix */
+.tk2{position:absolute;width:300px;border-radius:30px;overflow:hidden;background:#fff;color:var(--ink);box-shadow:0 1px 0 rgba(26,26,26,.04),0 30px 70px rgba(26,26,26,.22)}
+.tk2 .pst{width:300px;height:400px;border-radius:0;box-shadow:none}
+.tk2 b{display:block;text-align:center;padding:26px 0 24px;font-size:64px;font-weight:900;letter-spacing:-.05em;border-top:4px dashed #DDD5C8}
+.tk2::before,.tk2::after{content:"";position:absolute;top:384px;width:34px;height:34px;border-radius:50%;background:#F2EFE9;z-index:2}
+.tk2::before{left:-17px}.tk2::after{right:-17px}
+.pill{display:inline-block;border-radius:999px;padding:22px 48px;font-size:70px;font-weight:900;letter-spacing:-.045em;box-shadow:0 20px 44px rgba(26,26,26,.18);white-space:nowrap}
+.pill.g{background:#2F6B4F;color:var(--cream)}.pill.r{background:var(--red);color:#fff}
+/* le mois de janvier */
+.mon{display:grid;grid-template-columns:repeat(7,120px);gap:14px}
+.mon i{display:block;height:120px;border-radius:20px;background:#fff;border:2px solid #EAE4D9;position:relative;overflow:hidden}
+.mon i.e{background:none;border:0}
+.mon i.on{background:#222;border:4px solid var(--ink);box-shadow:0 16px 36px rgba(26,26,26,.3);z-index:2}
+.mon i.on img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dw{display:grid;grid-template-columns:repeat(7,120px);gap:14px;font-size:30px;font-weight:800;color:#A39C90;text-align:center;margin-bottom:14px}
+/* 7 · la carte de l'app, en objet */
+.card{background:#fff;color:var(--ink);border-radius:60px;padding:50px 52px 44px;box-shadow:0 1px 0 rgba(26,26,26,.04),0 40px 90px rgba(0,0,0,.35);position:relative;width:860px;text-align:left}
+.ch{display:flex;align-items:center;gap:24px}
+.ch b{display:block;font-size:44px;font-weight:900;letter-spacing:-.035em}
+.ch small{display:block;font-size:30px;font-weight:600;color:var(--mute);margin-top:4px}
+.st{position:relative;height:200px;margin-top:40px}
+.st>div{position:absolute;inset:0}
+.st .kk{color:var(--ink);font-size:92px;font-weight:900;letter-spacing:-.06em;line-height:.95;white-space:nowrap}
+.st p{font-size:36px;font-weight:700;color:var(--mute);letter-spacing:-.02em;margin-top:12px}
+.dots{display:flex;gap:14px;margin-top:6px}
+.dots span{flex:1;height:16px;border-radius:10px;background:#ECE7DD;overflow:hidden}
+.dots span i{display:block;height:100%;width:0;background:var(--forest)}
+.ses{margin-top:34px;border-top:2px solid #F0ECE4;padding-top:10px}
+.ses .r{display:flex;justify-content:space-between;align-items:center;font-size:36px;font-weight:800;letter-spacing:-.025em;padding:16px 0}
+.ses .r span{font-size:30px;font-weight:700;color:var(--mute)}
+.ses .r .th{width:54px;height:72px;border-radius:10px;object-fit:cover;margin-right:22px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.ses .r .ok{width:44px;height:44px;border-radius:50%;background:var(--forest);display:grid;place-items:center;margin-left:16px}
+.ses .r .ok svg{width:24px;height:24px}
+.add{display:flex;justify-content:center;margin-top:26px}
+.add span{position:relative;border:3px solid #E4DED2;border-radius:999px;padding:20px 40px;font-size:34px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.tap{position:absolute;right:-26px;bottom:-40px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.35);border:9px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ring{position:absolute;inset:-9px;border-radius:50%;border:6px solid #fff}
+.bgp{position:absolute;inset:-120px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;opacity:.2;filter:blur(2px) saturate(.8);transform:rotate(-8deg)}
+.bgp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:20px}
+.logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.wm i{font-style:normal;color:var(--lime)}
+.bio{display:inline-block;border:4px solid rgba(253,252,248,.75);color:var(--cream);border-radius:999px;padding:22px 46px;font-size:44px;font-weight:800;letter-spacing:-.02em}
+</style>
+</head>
+<body>
+<div class="layer" id="room"></div>
+<div class="layer" id="green"></div>
+<div class="layer" id="endg"></div>
+
+<!-- 1 · Les deux cartes tombent, le prix, la question -->
+<section class="shot" data-t="0 2.8">
+  <div class="cc u" id="cU" style="left:130px;top:470px"><img src="assets/carte-ugc.png" alt=""></div>
+  <div class="cc p" id="cP" style="left:650px;top:330px"><img src="assets/carte-cinepass.png" alt=""></div>
+  <div class="abs" style="top:1220px"><p class="k num" style="font-size:210px" data-a="pop 1.42 .4">23,90&nbsp;€</p></div>
+  <div class="abs" style="top:1440px"><p class="lbl" style="font-size:80px" data-a="focus 1.9 .4">par mois. Rentable&nbsp;?</p></div>
+</section>
+
+<!-- 2 · Décembre : les affiches en coupe rapide -->
+<div id="cuts"></div>
+
+<!-- 3 · Les places s'empilent, le compteur monte -->
+<section class="shot" data-t="6.195 9.945">
+  <div class="abs" style="top:330px"><p class="mono" data-a="fade 6.2 .3">Sans abonnement</p></div>
+  <div id="stack"></div>
+  <div class="abs" style="top:1330px"><p class="k num pulse" style="font-size:230px"><span id="tot">0</span>&nbsp;€</p></div>
+  <p class="src" data-a="fade 6.7 .4" id="src3"></p>
+</section>
+
+<!-- 4 · La carte avale les places -->
+<section class="shot" data-t="9.945 13.695">
+  <div class="abs" style="top:330px"><p class="mono" data-a="fade 9.95 .3">Avec la carte</p></div>
+  <div id="stack4"></div>
+  <div class="cc u" id="cU4" style="left:220px;top:880px"><img src="assets/carte-ugc.png" alt=""></div>
+  <div class="abs" style="top:1330px"><p class="k num pulse" style="font-size:230px"><span id="m4">79,50</span>&nbsp;€</p></div>
+  <div class="abs" style="top:1560px"><span class="pill g num pulse" data-a="pop 13.12 .4" id="g4"></span></div>
+</section>
+
+<!-- 5 · Janvier : une case allumée sur trente et un jours -->
+<section class="shot" data-t="13.695 17.445">
+  <div class="abs" style="top:330px"><p class="mono" data-a="fade 13.7 .3">Janvier</p></div>
+  <div class="abs" style="top:430px;flex-direction:column"><div class="dw"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="mon" id="mon"></div></div>
+  <div class="abs" style="top:1200px"><p class="lbl num" data-a="up 14.98 .35">1 film · <span id="t5"></span></p></div>
+  <div class="abs" style="top:1300px"><p class="lbl num" style="color:var(--mute)" data-a="up 15.45 .35">payé <span id="a5"></span></p></div>
+  <div class="abs" style="top:1450px"><span class="pill r num pulse" data-a="pop 15.93 .4" id="l5"></span></div>
+</section>
+
+<!-- 6 · Le seuil : un 2 géant, deux places -->
+<section class="shot" data-t="17.445 19.32">
+  <div id="t6"></div>
+  <div class="abs" style="top:330px"><p class="k num" style="font-size:760px;line-height:.8;color:var(--forest)" data-a="pop 17.36 .45">2</p></div>
+  <div class="abs" style="top:1330px"><p class="lbl" style="font-size:84px" data-a="focus 17.7 .4">séances par mois</p></div>
+  <div class="abs" style="top:1450px"><p class="lbl" style="font-size:84px;color:var(--forest)" data-a="focus 18.3 .4">et c’est rentable.</p></div>
+</section>
+
+<!-- 7 · The Bitter compte : la carte passe de « encore 1 séance » à « rentabilisé » -->
+<section class="shot" data-t="19.32 26.82">
+  <div class="abs" style="top:330px"><p class="lbl" style="font-size:84px;color:var(--cream)" data-a="focus 19.4 .45">The Bitter compte.</p></div>
+  <div class="abs" style="top:520px"><div data-a="zoom 19.7 .55"><div class="card">
+    <div class="ch"><img src="assets/carte-ugc.png" alt="" style="width:124px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2))">
+      <div><b id="cn"></b><small id="cp"></small></div></div>
+    <div class="st">
+      <div id="stA"><p class="kk">Encore 1 séance</p><p>pour rentabiliser ton abonnement</p></div>
+      <div id="stB"><p class="kk num" style="color:var(--forest)"><span id="sv"></span></p><p>économisés ce mois-ci</p></div>
+    </div>
+    <div class="dots"><span><i id="d0"></i></span><span><i id="d1"></i></span></div>
+    <div class="ses" id="ses"></div>
+    <div class="add" id="addw"><span>Ajouter une séance<span class="tap" id="tap"><span class="ring" id="ring"></span></span></span></div>
+  </div></div></div>
+</section>
+
+<!-- 8 · La réponse, façon Wrapped, sur un mur d'affiches -->
+<section class="shot" data-t="26.82 30.57" style="color:var(--cream)"><div class="layer" data-a="fade 26.82 .5"><div class="bgp" id="bgp"></div></div>
+  <div class="abs" style="top:560px"><p class="mono" style="color:rgba(253,252,248,.75)" data-a="fade 26.85 .3">Depuis janvier</p></div>
+  <div class="abs" style="top:660px"><p class="k num pulse" style="font-size:250px" data-a="pop 26.74 .45"><span id="y8"></span>&nbsp;€</p></div>
+  <div class="abs" style="top:950px"><p class="lbl" style="font-size:96px" data-a="focus 27.68 .4">économisés.</p></div>
+  <p class="src" style="color:rgba(253,252,248,.5)" data-a="fade 27.9 .4">Exemple</p>
+</section>
+
+<!-- 9 · La fin -->
+<section class="shot" data-t="30.57 34.77" style="color:var(--cream)">
+  <div class="abs" style="top:0;bottom:0;flex-direction:column;gap:56px">
+    <div data-a="soft 30.8 1"><img class="logoI" src="assets/icon.png"></div>
+    <p class="wm" data-a="soft 31.15 .9">The Bitter<i>.</i></p>
+    <p data-a="soft 31.85 .8"><span class="bio">Lien en bio</span></p>
+  </div>
+</section>
+
+<div id="grain"></div>
+
+<script>
+/* les coupes du plan 2 doivent exister avant que le moteur lise les plans */
+/* chaque coupe tombe sur un « claque » de Gambi (René Caovilla, 46,22 · 46,70 · 47,16 · 47,68 · 48,12 s du morceau,
+   posé à 2,8 s ici) ; la musique revient en entier à 5,6 s, sur « Sans abonnement » */
+{const F=[['2 déc.','asterix'],['9 déc.','fleurs'],['16 déc.','dune3'],['16 déc.','avengers'],['23 déc.','jumanji']],T=[2.8,3.285,3.784,4.226,4.742,6.195];
+document.getElementById('cuts').innerHTML=F.map(([d,f],i)=>{const a=T[i],b=T[i+1];return `<section class="shot full" data-t="${a.toFixed(2)} ${b.toFixed(2)}"><div class="bg" style="background-image:url(assets/${f}.jpg)"></div><div data-a="zoom ${a.toFixed(2)} .3"><div class="pst"><img src="assets/${f}.jpg" alt=""></div></div><div class="stamp" data-a="pop ${(a+.08).toFixed(2)} .3"><span>${d}</span></div></section>`}).join('')}
+</script>
+<script src="motion-engine.js"></script>
+<script>
+{
+/* ===== Données =====
+   Vrais tarifs relevés le 7 décembre 2026 : UGC Illimité 23,90 € par mois, CinéPass Pathé au même prix,
+   place plein tarif à l'UGC Ciné Cité Les Halles 15,90 €. Sorties de décembre 2026 d'après AlloCiné
+   (les dates des coupes du plan 2 sont dans le petit script juste au-dessus).
+   Seul year (économies depuis janvier) est un exemple, signalé à l'écran. */
+const D={sub:'UGC Illimité',monthly:23.90,ticket:15.90,where:'Place plein tarif, UGC Ciné Cité Les Halles · tarifs du 7 décembre',
+  films:[['2 déc.','Astérix, le royaume de Nubie','asterix'],['9 déc.','Changer l’eau des fleurs','fleurs'],['16 déc.','Dune, troisième partie','dune3'],['16 déc.','Avengers : Doomsday','avengers'],['23 déc.','Jumanji','jumanji']],
+  january:{day:13,film:3},year:143.10};
+/* ==================== */
+const $=id=>document.getElementById(id), eur=n=>n.toFixed(2).replace('.',','), E=n=>eur(n)+' €';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+const P=f=>`<img src="assets/${f}.jpg" alt="">`;
+const N=D.films.length, TOT=+(N*D.ticket).toFixed(2), GAIN=+(TOT-D.monthly).toFixed(2), LOSS=+(D.monthly-D.ticket).toFixed(2);
+const SEUIL=Math.ceil(D.monthly/D.ticket), SAVE=+(SEUIL*D.ticket-D.monthly).toFixed(2);
+/* grille du morceau (128 battements par minute) : un temps toutes les 0,46875 s, le premier après la coupure à 6,195 s.
+   La basse se coupe de 18,38 à 24,945 s ; elle revient pile quand la carte passe à « rentabilisé ». */
+const BEAT=.46875, B=n=>6.195+n*BEAT;
+const TK=B(0)-.12, TKS=BEAT, TAP=B(39), ROT=[-6,4,-3,7,-2];
+const KICKS=Array.from({length:32},(_,n)=>6.195+n*2*BEAT).filter(x=>x<18.3||x>24.9);
+
+/* 3 · la pile de places */
+const tk=(f,st,a)=>`<div class="tk2" style="${st}" ${a?`data-a="${a}"`:''}><div class="pst">${P(f)}</div><b class="num">${E(D.ticket)}</b></div>`;
+const at=i=>`left:${390+(i-2)*34}px;top:${440+i*22}px;rotate:${ROT[i]}deg`;
+$('stack').innerHTML=D.films.map(([,,f],i)=>tk(f,at(i),`drop ${TK+i*TKS} .4`)).join('');
+$('tot').setAttribute('data-count',`0 ${TOT} ${TK} ${(N-1)*TKS+.4} 2`);
+$('src3').textContent=D.where;
+/* 4 · les places plongent dans la carte */
+$('stack4').innerHTML=D.films.map(([,,f],i)=>tk(f,at(i))).join('');
+$('g4').textContent=E(GAIN)+' de gagnés';
+/* 5 · janvier 2027 commence un vendredi */
+const J=D.january; $('mon').innerHTML='<i class="e"></i>'.repeat(4)+Array.from({length:31},(_,i)=>`<i id="j${i+1}"${i+1===J.day?' class="on"':''}>${i+1===J.day?P(D.films[J.film][2]):''}</i>`).join('');
+$('t5').textContent=E(D.ticket);$('a5').textContent=E(D.monthly);$('l5').textContent='− '+(Number.isInteger(LOSS)?LOSS:eur(LOSS))+' € perdus';
+/* 6 · deux places de part et d'autre du 2 */
+$('t6').innerHTML=[D.films[0],D.films[2]].map(([,,f],i)=>tk(f,`left:${i?700:80}px;top:${i?700:560}px;rotate:${i?8:-8}deg;scale:.8`,`drop ${B(25+i)-.15} .4`)).join('');
+/* 7 · la carte */
+$('cn').textContent=D.sub;$('cp').textContent=E(D.monthly)+' / mois';
+$('ses').innerHTML=[D.films[0],D.films[2]].map(([d,t,f],i)=>`<div class="r" id="se${i}"><span style="color:var(--ink);font-size:36px;display:flex;align-items:center"><img class="th" src="assets/${f}.jpg">${t.split(',')[0]}</span><span style="display:flex;align-items:center">${d}<b class="ok">${CHECK}</b></span></div>`).join('');
+/* 8 · le mur d'affiches */
+$('bgp').innerHTML=Array(4).fill(D.films).flat().map(x=>P(x[2])).join('');
+
+Motion({duration:34.77,
+  green:t=>{const c=x=>Math.min(1,Math.max(0,x));return[c((t-19.32)/.34),'circle']},
+  custom:(t,{k,clamp})=>{
+    /* 1 · les cartes tombent en tournant, un reflet passe */
+    const u=k(t,.12,.45,'back'), p=k(t,.6,.45,'back');  // posées sur les temps 0,57 et 1,04
+    $('cU').style.transform=`translate(${(1-u)*-800}px,${(1-u)*-200}px) rotate(${-8+(1-u)*-30}deg)`;
+    $('cP').style.transform=`translate(${(1-p)*700}px,${(1-p)*-120}px) rotate(${10+(1-p)*30}deg)`;
+    /* 4 · la carte arrive, les places plongent dedans une par une, le compteur descend */
+    const c4=k(t,9.86,.45,'back');$('cU4').style.transform=`translateY(${(1-c4)*900}px) rotate(${-4*(1-c4)}deg)`;
+    [...$('stack4').children].forEach((el,i)=>{const s=B(10)-.25+(N-1-i)*BEAT/2, q=k(t,s,.25,'in');  // une place par demi-temps
+      el.style.transform=`translate(${(390-(390+(i-2)*34))*q}px,${(1000-(440+i*22))*q}px) scale(${1-.75*q})`;el.style.opacity=t<s+.24?1:0});
+    $('m4').textContent=eur(TOT+(D.monthly-TOT)*k(t,B(10)-.25,N*BEAT/2+.1,'io'));
+    /* 5 · les jours apparaissent en vague, un seul porte un film */
+    for(let i=1;i<=31;i++){const on=i===D.january.day,el=$('j'+i),q=on?k(t,B(18)-.12,.35,'back'):k(t,13.72+i*.02,.25);el.style.opacity=Math.min(1,on?q*2:q);el.style.transform=`scale(${on?.4+.6*q+.25*Math.exp(-Math.max(0,t-B(18))/.15)*(t>B(18)?1:0):.7+.3*q})`}
+    /* 7 · une séance au départ, le doigt en ajoute une, la carte bascule */
+    $('d0').style.width=k(t,B(30)-.1,.45,'io')*100+'%';$('d1').style.width=k(t,TAP+.25,.5,'io')*100+'%';
+    const s1=$('se1'), a=k(t,TAP+.15,.45,'back');
+    s1.style.opacity=clamp((t-TAP-.15)/.2);s1.style.transform=`translateX(${(1-a)*-120}px)`;
+    $('addw').style.opacity=1-k(t,TAP+.3,.3);
+    const b=k(t,TAP+.45,.45);$('stA').style.opacity=1-b;$('stA').style.transform=`translateY(${-30*b}px)`;
+    $('stB').style.opacity=b;$('stB').style.transform=`translateY(${30*(1-b)}px)`;
+    $('sv').textContent=E(SAVE*k(t,TAP+.45,.8));
+    const tp=k(t,TAP-.15,.25), rel=k(t,TAP+.1,.4);
+    $('tap').style.opacity=t<TAP-.45?0:Math.min(1,(t-TAP+.45)/.15)*(1-k(t,TAP+.3,.2));$('tap').style.transform=`scale(${1-.18*tp+.18*rel})`;
+    $('ring').style.opacity=t<TAP-.05?0:1-rel;$('ring').style.transform=`scale(${1+1.2*rel})`;
+    /* 8 · compteur de l'année, le mur d'affiches glisse */
+    $('y8').textContent=eur(D.year*k(t,26.82,1.4));$('bgp').style.translate=`0 ${-Math.max(0,t-26.82)*40}px`;
+    /* les gros chiffres et les pastilles battent sur la grosse caisse */
+    let last=-9;for(const x of KICKS)if(x<=t)last=x;const pz=1+.045*Math.exp(-(t-last)/.11)*(t-last<.5?1:0);
+    document.querySelectorAll('.pulse').forEach(el=>el.style.scale=pz);
+    const e=k(t,30.27,1.1,'io');$('endg').style.opacity=e;$('endg').style.transform=`scale(${1.08-.08*e})`;
+  }});
+}
+</script>
+</body>
+</html>

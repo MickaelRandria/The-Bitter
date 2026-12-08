@@ -16,8 +16,19 @@ Le fonctionnement technique (moteur, rendu MP4, planche, Notion) est dans `video
 - Motion produit, comme le Wrapped : formes et gros textes sur papier sable (#F2EFE9), bascule sur le vert de l'icône au moment fort, un doigt qui touche. Aucune capture d'écran de l'app.
 - Pas de vert citron fluo (#D9FF00) en dehors du point du logo. Pas d'emoji. Des phrases qui sonnent parlées.
 - Chaque plan reste à l'écran assez longtemps pour être lu : 3 à 4 secondes, peu de mots par plan.
+- Pas de voix off, donc c'est l'image qui doit impressionner : éviter les plans « fond clair + phrase écrite devant ». Chaque plan montre un objet réel (affiche, carte d'abonnement, place, calendrier, carte de l'app) qui bouge, et le texte se réduit à une étiquette ou un chiffre. On reste sur le papier sable : le fond noir avec un faisceau clair au milieu (« salle de ciné ») a été refusé. Coupes rapides (une affiche toutes les 0,5 s, sur son propre flou) pour donner du rythme. Les objets de marque (cartes UGC, Pathé…) sont les vraies images, jamais redessinés (Fonction 2, version 4).
+- Des visuels de films à chaque plan dès qu'on parle de films : les vraies affiches (posées en éventail, sur une place de ciné, en vignette dans une carte de l'app). Une suite de plans de texte seul a été jugée « trop de textes qui s'enchaînent » (Fonction 2, 7 décembre). Les affiches restent hors de git (`video/source/assets/`, téléchargées depuis AlloCiné).
 - Les chiffres se révèlent en grand (compteurs, barres) plutôt que dans des écrans chargés de texte. Pas d'écran de jeu sombre rempli de texte (la Fonction 4 « Qui a mis cette note ? » a été écartée pour ça).
 - Une seule fonctionnalité par vidéo. Toute donnée d'exemple (notes, pourcentages, chiffres d'Internet) est rangée dans un seul objet en bas du fichier et signalée comme à remplacer.
+
+## La cover
+
+Dans la grille du profil, on doit reconnaître la série d'un coup d'œil.
+
+- **Fonctions** (modèle : `video/source/cover-f1.html` et `cover-fonction.css`) : fond sable, les objets de l'app (visages, pastilles), puis **le nom de la fonctionnalité en très grand** (« Noter en groupe »), et l'accroche en plus petit (« Qui a mis 4 ? »). Jamais d'affiche de film en héros. La série se signe par **le numéro de l'épisode comme un point de liste, en vert, au début du titre** (« 1. Noter en groupe »), et « The Bitter. » en bas. Jamais le mot « Fonction » ; écartés aussi : le chiffre en exposant (ça se lit comme une puissance), le gros chiffre seul en tête, l'amorce de film.
+- **Le verdict** (modèle : `video/source/cover-v1.html`) : l'affiche du film en grand sur son propre flou, « Ma note ? », accent de la couleur de l'affiche. Son repère de série reste à trouver au Verdict 2, sur le même principe que le bandeau des Fonctions.
+- Écarté : la pilule avec l'icône (« trop cheap »), le sur-titre en capitales espacées entre deux filets (« fait trop IA »), le bandeau en tête au dégradé de l'icône (pas de bannière The Bitter en header), le mot « Fonction » écrit sur la cover.
+- Tout le texte tient dans le cadre 3:4 du centre (y de 240 à 1680).
 
 ## Le son
 
@@ -25,6 +36,7 @@ La référence, ce sont les films produit Apple : le son se remarque à peine. L
 
 - Bruitages très légers seulement, fabriqués par `video/source/sfx.py` (aucun fichier externe) : un clic feutré, une petite notification à deux notes, un souffle d'air. Crête vers -20 dB, pour passer sous la musique.
 - Un son seulement sur un geste ou une bascule : un doigt qui touche, une coche, la capture, l'ouverture du vert, un « Le verdict est tombé ». Jamais un son par texte, jamais de pop, ding, tic-tac ou whoosh appuyé.
+- Un souffle court et bas (`passe` dans `sfx.py`) à chaque changement de plan : sans lui, les plans s'enchaînent à sec (retour sur la Fonction 2, 7 décembre).
 - Les sons de la compilation (`video/sfx/`) ont été jugés « trop goofy » : on ne les utilise plus.
 - Une nouvelle vidéo, ou un minutage changé, veut dire de nouvelles lignes dans `CUES` de `sfx.py`. Le fichier à publier est `video/out/<nom>-son.mp4`.
 - Pas de voix off pour l'instant (plus d'accès à ElevenLabs). Les `voix-off.md` et `video/source/voix.py` restent prêts au cas où. Donc la vidéo doit se comprendre entièrement en lisant.

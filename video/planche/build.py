@@ -1,0 +1,196 @@
+# Rangé dans video/planche/ (voir README.md). Avant le 8 décembre, il vivait dans un dossier temporaire.
+# Construit index.html de la planche : nouvelle fiche Fonction 1, calendrier à jour,
+# images en data: (petites, 540 px) pour que l'app iPhone les affiche, vidéo F1 légère en Blob.
+import base64, io, json, re, sys
+from pathlib import Path
+from PIL import Image
+
+D = Path(__file__).parent
+h = (D / 'index.orig.html').read_text(encoding='utf-8')
+
+def sub(old, new):
+    global h
+    assert h.count(old) == 1, old[:80]
+    h = h.replace(old, new)
+
+# 1. Calendrier
+cal_old = h[h.index('const CAL=`'):h.index('</table></div>`;') + len('</table></div>`;')]
+sub(cal_old, '''const CAL=`<div class="box"><h2>Le rythme des deux séries</h2><table class="cal">
+<tr><td>dim. 6 déc.</td><td class="v">Le verdict 1 · Changer l’eau des fleurs, publié</td></tr>
+<tr><td>mar. 8</td><td>Fonction 1 · Noter en groupe, vers 19 h</td></tr>
+<tr><td>mer. 9</td><td>Story Dune ou Avengers · sortie de Changer l’eau des fleurs</td></tr>
+<tr><td>jeu. 10</td><td>Fonction 2 · L’abonnement ciné, à fabriquer</td></tr>
+<tr><td>sam. 12</td><td>Fonction 3 · Le billet, vidéo prête</td></tr>
+<tr><td>lun. 14</td><td>Fonction 4 · Ton jumeau ciné, vidéo prête</td></tr>
+<tr><td>mer. 16</td><td>Séance de Dune : Troisième partie, sortie le jour même</td></tr>
+<tr><td>jeu. 17</td><td class="v">Le verdict 2 · Dune : Troisième partie</td></tr>
+<tr><td>sam. 19</td><td>Fonction 5 · On se fait un ciné ? (proposé)</td></tr>
+<tr><td>lun. 21</td><td>Fonction 6 · Quoi regarder ce soir (proposé)</td></tr>
+</table></div>`;''')
+
+# 2. Verdict 1 : publié
+sub("'À publier le <b>dimanche 6 décembre</b>','Couleur : <b>celle de l’affiche</b>'",
+    "'Publié le <b>dimanche 6 décembre</b>','Couleur : <b>celle de l’affiche</b>'")
+sub("'<b>1080 × 1920</b>, 20,8 s, 60 i/s','À publier le <b>mardi 8 décembre</b>'",
+    "'<b>1080 × 1920</b>, 20,8 s, 60 i/s','À publier le <b>jeudi 10 décembre</b>'")
+
+# 3. Nouvelle fiche Fonction 1
+a = h.index("{id:'fonction-1',")
+b = h.index("{id:'fonction-2',")
+f1 = r"""{id:'fonction-1',tab:'<b>Fonction 1</b> · Noter en groupe',pre:'f1',
+ title:'Fonction 1 : on sort du ciné, personne n’est d’accord',
+ lead:'Premier épisode de la série des fonctionnalités. On part d’une galère que tout le monde connaît, et <b>les Espaces arrivent comme la réponse</b> : chacun note de son côté, le verdict du groupe tombe, on voit qui a mis quoi, critère par critère, et on le partage en story.',
+ video:'video/fonction-1-musique.mp4',blob:'F1V',alt:'video/fonction-1.mp4',
+ videoNote:'<b>Avec la musique, pour vérifier le calage.</b> 41 s. French Riviera (RimK &amp; L2B, instrumental) démarre à <b>1:06</b> du morceau : la basse revient à 12,2 s, pile sur la bascule verte du 6,7, puis chaque changement de plan tombe sur une mesure, et la basse se coupe sur l’écran de fin. Pour publier : la version sans musique, puis le morceau remis dans TikTok à 1:06.',
+ facts:['<b>1080 × 1920</b>, 41 s, 60 i/s','À publier le <b>mardi 8 décembre</b>, vers 19 h','Couleur : <b>le vert de l’icône</b>','Validée le 6 décembre'],
+ warn:'Le groupe, ses notes et ses prénoms sont des données de démonstration, avec des photos de banque d’images libre. Dune : Deuxième partie prépare le Verdict 2, sur la Troisième partie qui sort le 16.',
+ cap:'Sur The Bitter, tu crées un Espace avec ta bande : chacun note les films que vous voyez ensemble, critère par critère, et vous comparez vos notes. Le verdict du groupe tombe dès que plus de la moitié a noté. C’est qui le Lucas de ta bande ? Lien en bio.',
+ tags:'#dune #cinema #entrepotes #critiquefilm #thebitter',
+ shots:[
+ [0,2.9,'L’accroche','avant la batterie',[['Texte','« On sort du ciné. Personne n’est d’accord. », qui se met au point en montant. Rien de l’app pour l’instant.']]],
+ [2.9,6.2,'Quatre avis','un visage par frappe',[['Objet','Quatre visages avec leur prénom, chacun avec son avis en bulle, posés de travers.']]],
+ [6.2,9.8,'Chacun note','une coche par frappe',[['Objet','Les bulles s’effacent, les visages glissent jusqu’à leur place dans la rangée. Une coche verte par note, Sarah reste grise.'],['Dans l’app','Plus de la moitié du groupe suffit. À quatre, trois notes.']]],
+ [9.8,12.2,'Le verdict est tombé','la coupure',[['Objet','La notification de l’app descend : « Le verdict est tombé », « Dune, deuxième partie ». Petite notif sonore.']]],
+ [12.2,15.9,'La note du groupe','le drop',[['Bascule','Le fond passe au vert de l’icône, l’affiche monte, la note défile jusqu’à 6,7/10, sur le retour de la basse.']]],
+ [15.9,21.3,'Qui a mis quoi','un point par frappe',[['Objet','La réglette de 0 à 10 : une pastille par membre, la note du public en pointillé.'],['Chute','« J’ai dormi » revient au-dessus du 4 de Lucas, puis « Lucas, on doit parler. »']]],
+ [21.3,25.7,'Critère par critère','un critère par frappe',[['Objet','La fiche du verdict en grand, une pastille par personne sur chaque critère.'],['Texte','La ligne Écriture se surligne : « 6 points d’écart sur l’écriture. »']]],
+ [25.7,30,'Les rôles','deux frappes',[['Bascule','Fond vert, façon Wrapped : « La plus généreuse, Inès, 9,0 », puis « Le plus sévère, Lucas, 4,0 ».']]],
+ [30,32.6,'La story','tenu',[['Objet','La carte de la story. Le doigt touche « Partager en story », la carte s’agrandit en s’effaçant.']]],
+ [32.4,36.5,'La story partagée','la bascule',[['Objet','Un téléphone s’approche et montre la story en plein écran : affiche, « Le verdict est tombé », 6,7/10, les quatre visages avec leur note, le logo.']]],
+ [36.5,41,'La fin','la basse se coupe',[['Forme','Logo, « The Bitter. » et « Lien en bio », chacun à son tour, comme le Verdict 1.']]]],
+ foot:CAL+`<div class="box"><h2>Les règles de la série</h2><ul><li><b>Une galère dans la première seconde</b>, la fonctionnalité n’arrive qu’après.</li><li><b>Une seule fonctionnalité par vidéo</b>, montrée jusqu’au bout.</li><li><b>Le vert de l’icône</b> pour la série, la couleur du film pour le Verdict.</li><li><b>Une question à la fin</b> qui fait parler de sa propre bande.</li></ul></div>`},
+"""
+h = h[:a] + f1 + h[b:]
+
+# 3 bis. Textes des prochaines vidéos : ce que fait la fonctionnalité, une question, « Lien en bio » (retours du Verdict 1)
+sub("cap:'Le contrôleur attend, toute la file souffle et tu fouilles tes mails ? Une capture de ton billet UGC ou mk2 suffit. Le jour J, un geste, bip, tu passes. Tag celui qui bloque toujours la file.'",
+    "cap:'Sur The Bitter, une capture de ton billet UGC ou mk2 suffit : l’app retrouve la séance, lit le QR code et la range dans ton calendrier. Le jour J, ton billet s’ouvre en un geste depuis « Ta place ». Tag celui qui bloque toujours la file. Lien en bio.'")
+sub("cap:'Tu lis 200 avis avant d’aller voir un film et tu tombes sur la fin ? The Bitter les lit pour toi : la note du public, celle de la presse, ce qui divise, et zéro spoiler.'",
+    "cap:'Sur chaque fiche de film, The Bitter lit les avis à ta place : la note du public, celle de la presse, ce qu’on adore, ce qui divise, sans spoiler. Une fois le film noté, la carte se replie pour ne pas influencer ta note. Tu lis les avis avant d’y aller, toi ? Lien en bio.'")
+sub("cap:'Dans ta bande, qui a vraiment les mêmes goûts que toi ? Spoiler : pas celle que tu crois. Tag ton jumeau ciné.'",
+    "cap:'Dans les Stats de The Bitter, l’onglet Amis compare tes notes à celles de ta bande, sur les films notés en commun dans vos Espaces : ton pourcentage d’accord avec chacun, et ton jumeau ciné. C’est qui, le tien ? Tag-le. Lien en bio.'")
+
+# 3 ter. Le texte prêt à copier, avec les hashtags
+sub('<div class="side"><div class="box caption"><small>Texte sous la vidéo</small><p>${E.cap}</p><p style="color:var(--mute);font-size:14px">${E.tags}</p></div></div>',
+    '<div class="side"><div class="box caption"><small>Texte sous la vidéo, prêt à coller dans TikTok</small><p class="ready" id="ready">${E.cap}\n\n${E.tags}</p><button class="btn main" id="copy" style="margin-top:12px">Copier le texte</button></div></div>')
+sub("  $('foot').innerHTML=E.foot;\n",
+    "  $('foot').innerHTML=E.foot;\n  $('copy').onclick=()=>{const s=E.cap+'\\n\\n'+E.tags,ok=()=>{$('copy').textContent='Copié'};"
+    "(navigator.clipboard?navigator.clipboard.writeText(s).then(ok,sel):sel());function sel(){const r=document.createRange();r.selectNodeContents($('ready'));const g=getSelection();g.removeAllRanges();g.addRange(r);$('copy').textContent='Sélectionné, copie-le'}};\n")
+sub('.note{font-size:13px;color:#78716c;margin-top:26px}',
+    '.note{font-size:13px;color:#78716c;margin-top:26px}\n.ready{white-space:pre-wrap;-webkit-user-select:all;user-select:all;background:#0f0e0d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px!important}\n'
+    '.top.board{grid-template-columns:minmax(0,1fr)}.top.board .stagebox{display:none}\n'
+    '.kan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:26px;align-items:start}\n'
+    '.col h3{margin:0;font-size:15px;font-weight:800;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px}.col h3 span{color:var(--mute);font-weight:600}\n'
+    '.card{display:block;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c,#444);border-radius:12px;padding:11px 13px;margin-top:10px;color:#fff;text-decoration:none}\n'
+    'a.card:hover{background:#1d1b1a}.card b{display:block;font-size:14.5px;line-height:1.3}.card small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}.card i{font-style:normal;color:#f5e2a8;font-size:12.5px;display:block;margin-top:4px}')
+
+# 3 quater. La page de suivi
+sub("const EPS=[", r"""const BOARD=[];
+const boardHTML=()=>`<h1>Le suivi des vidéos</h1><p class="lead">Toutes les vidéos des deux séries, de la publiée à l’idée. Touche une vidéo pour ouvrir sa planche. Les idées « à faire » viennent des écrans de l’app : à confirmer avant d’écrire la vidéo.</p><div class="kan">${BOARD.map(([h,c,l])=>`<div class="col"><h3>${h}<span>${l.length}</span></h3>${l.map(([id,ti,sub,w])=>`<${id?`a href="#${id}"`:'div'} class="card" style="--c:${c}"><b>${ti}</b><small>${sub}</small>${w?`<i>${w}</i>`:''}</${id?'a':'div'}>`).join('')}</div>`).join('')}</div>`;
+const EPS=[
+{id:'suivi',tab:'<b>Suivi</b> · toutes les vidéos',board:true},""")
+sub("function render(){\n", "function render(){\n  document.querySelector('.top').classList.toggle('board',!!E.board);\n  if(E.board){$('info').innerHTML=boardHTML();$('reel').innerHTML='';$('foot').innerHTML=CAL;document.querySelectorAll('.tab[data-go]').forEach(t=>t.classList.toggle('on',t.dataset.go===E.id));return}\n")
+sub("document.addEventListener('keydown',e=>{", "document.addEventListener('keydown',e=>{if(E.board)return;")
+
+# 3 quinquies. Covers des Fonctions
+for n in (1,2,3,5):
+    sub(f"pre:'f{n}',", f"pre:'f{n}',cover:'f{n}-cover',")
+sub('<br><br><a href="${E.video}" target="_blank"', '${E.cover?`<br><br><b>Cover</b> (à choisir dans TikTok au moment de publier)<br><img src="img/${E.cover}.jpg" data-img="${E.cover}" style="width:220px;border-radius:14px;margin-top:10px">`:""}<br><br><a href="${E.video}" target="_blank"')
+
+# 3 sexies. Nouvelle liste des Fonctions (7 décembre) : l'abonnement en 2, le billet en 3, le jumeau en 4, « les avis » écartée.
+# Les fichiers gardent leur ancien nom (motion-f2 = le billet, motion-f5 = le jumeau) ; seuls les numéros affichés changent.
+a = h.index("{id:'fonction-3',"); b = h.index("{id:'fonction-5',")
+h = h[:a] + h[b:]
+sub("{id:'fonction-2',tab:'<b>Fonction 2</b> · Le billet'", "{id:'fonction-3',tab:'<b>Fonction 3</b> · Le billet'")
+sub("title:'Fonction 2 : le billet", "title:'Fonction 3 : le billet")
+sub("'À publier le <b>jeudi 10 décembre</b>'", "'À publier le <b>samedi 12 décembre</b>'")
+sub("{id:'fonction-5',tab:'<b>Fonction 5</b> · Ton jumeau ciné'", "{id:'fonction-4',tab:'<b>Fonction 4</b> · Ton jumeau ciné'")
+sub("title:'Fonction 5 : ton jumeau ciné'", "title:'Fonction 4 : ton jumeau ciné'")
+sub("Même bande que les Fonctions 1 et 3.", "Même bande que la Fonction 1.")
+sub("const UPCOMING=['<b>Le verdict 2</b> · Dune : Troisième partie, à venir'];",
+    "const UPCOMING=['<b>Fonction 2</b> · L’abonnement ciné, à venir','<b>Le verdict 2</b> · Dune : Troisième partie, à venir'];")
+a = h.index("const BOARD=["); b = h.index("const boardHTML")
+h = h[:a] + """const BOARD=[
+ ['Publiées','#7fb38f',[['verdict-1','Le verdict 1 · Changer l’eau des fleurs','Publiée le dimanche 6 décembre']]],
+ ['Validée, programmée','#A7D7B8',[['fonction-1','Fonction 1 · Noter en groupe','Mardi 8 décembre, vers 19 h · cover et texte prêts']]],
+ ['À fabriquer','#e08a5a',[['','Fonction 2 · Ton abonnement ciné est-il rentabilisé ?','Jeudi 10 décembre · dans une nouvelle conversation','Les deux côtés : j’ai un abonnement, il est rentabilisé ? Je n’en ai pas, j’y gagnerais ? Avec de vraies sorties ciné récentes et leurs vrais prix, avec et sans abonnement.']]],
+ ['Prêtes, à revoir avant de publier','#d6b35a',[
+   ['fonction-3','Fonction 3 · Le billet','Samedi 12 décembre · cover et texte prêts','À valider'],
+   ['fonction-4','Fonction 4 · Ton jumeau ciné','Lundi 14 décembre · cover et texte prêts','À valider']]],
+ ['En préparation','#8aa4d6',[['','Le verdict 2 · Dune : Troisième partie','Séance le mercredi 16, publication le jeudi 17']]],
+ ['À faire, dans l’ordre','#9a958b',[
+   ['','Fonction 5 · On se fait un ciné ?','Samedi 19 (proposé) · trois créneaux pris dans les vraies séances, l’autre choisit d’un geste'],
+   ['','Fonction 6 · Quoi regarder ce soir','Lundi 21 (proposé) · décrire son envie en une phrase'],
+   ['','Fonction 7 · Gratuit et légal','Ce qui se regarde gratuitement en France, et où'],
+   ['','Ton année ciné, façon Wrapped','Fin décembre']]],
+ ['Écartées','#6b6560',[
+   ['','Les avis, sans spoiler (ancienne Fonction 3)','Pas un besoin assez fort pour une vidéo ; le Verdict montre déjà « Ce qu’en dit Internet ».'],
+   ['','Qui a mis cette note ?','Écran de jeu sombre, trop de texte.']]]];
+""" + h[b:]
+
+# 3 septies. Fonction 2 · l'abonnement ciné (fabriquée le 7 décembre) : fiche avant le billet, suivi et calendrier à jour.
+f2 = r"""{id:'fonction-2',tab:'<b>Fonction 2</b> · Ton abo ciné',pre:'ab',cover:'ab-cover',
+ title:'Fonction 2 : ton abonnement ciné est-il rentabilisé ?',
+ lead:'Les deux côtés du même abonnement, avec <b>les vraies cartes, les vrais prix et les vraies affiches</b> : en décembre, sans carte, cinq films coûtent 79,50 € au lieu de 23,90 € ; en janvier, l’abonné qui ne voit qu’un film perd 8 €. Tout se joue à 2 séances par mois, et <b>The Bitter compte pour toi</b>. Version 4 : papier sable, les vraies cartes UGC et Pathé, les affiches en coupes rapides calées sur la musique, presque plus de texte.',
+ video:'video/fonction-2-abonnement-musique.mp4',blob:'ABV',
+ videoNote:'<b>Avec la musique, tout calé sur le beat.</b> 34,8 s. René Caovilla (Gambi) démarre à <b>0:42,9</b> du morceau : la basse se coupe sur Astérix, puis les quatre « claque » tombent sur les quatre affiches suivantes, <b>le dernier sur Jumanji</b>. La basse revient sur « Sans abonnement » ; chaque place tombe sur un temps (128 par minute), les gros chiffres battent sur la grosse caisse, et la carte passe à « rentabilisé » pile quand la basse revient après le break. Pour publier : la version sans musique, puis le morceau remis dans TikTok à 0:42,9.',alt:'video/fonction-2-abonnement.mp4',
+ facts:['<b>1080 × 1920</b>, 34,8 s, 60 i/s','À publier le <b>jeudi 10 décembre</b>','Couleur : <b>papier sable, puis le vert de l’icône</b>','Tarifs relevés le 7 décembre'],
+ warn:'Vrais chiffres : UGC Illimité 23,90 € par mois, CinéPass Pathé au même prix, place plein tarif à l’UGC Ciné Cité Les Halles 15,90 €, sorties de décembre 2026 d’après AlloCiné. Les cartes UGC et Pathé sont les vraies, découpées dans l’image fournie (montage-illimite). Seules les économies de l’année (143,10 €) sont un exemple, signalé à l’écran.',
+ cap:'UGC Illimité et CinéPass Pathé coûtent tous les deux 23,90 € par mois. Une place plein tarif aux Halles, c’est 15,90 € : l’abonnement est rentabilisé dès la 2e séance du mois. Dans The Bitter, tu entres ton abonnement et le prix de ta place, tu notes tes films, et l’app compte tes séances, ce qui te manque pour le rentabiliser et ce que tu as économisé. Tarifs relevés le 7 décembre. Et toi, combien de séances ce mois-ci ? Tag celui qui paie l’abo pour rien. Lien en bio.',
+ tags:'#cinema #ugc #pathe #abonnement #thebitter',
+ shots:[
+ [0,2.8,'L’accroche','les cartes tombent',[['Objet','Les vraies cartes UGC Illimité et CinéPass Pathé tombent en tournant. « 23,90 € par mois. Rentable ? »']]],
+ [2.8,3.78,'Décembre, en coupes','la basse se coupe, puis un « claque » par affiche',[['Coupe','Astérix quand la basse se coupe, puis une affiche plein écran sur chaque « claque » de Gambi, sur son propre flou, avec sa date : Astérix (2 déc.)…']]],
+ [3.78,6.2,'','dernier claque sur Jumanji',[['Coupe','…Changer l’eau des fleurs (9), Dune (16), Avengers (16), Jumanji (23).']]],
+ [6.2,9.95,'Sans abonnement','la basse revient, une place par temps',[['Objet','Les cinq places tombent en pile, chacune avec son affiche et son talon à 15,90 €. Le compteur monte jusqu’à 79,50 €. Source en petit.']]],
+ [9.95,11.8,'Avec la carte','une place par demi-temps',[['Objet','La carte UGC monte du bas ; les places plongent dedans une par une, le compteur redescend…']]],
+ [11.8,13.7,'','la notif',[['Objet','…jusqu’à 23,90 €. Pastille verte : « 55,60 € de gagnés ». Le côté de celui qui n’est pas abonné.']]],
+ [13.7,17.45,'Mais janvier','une ligne par temps',[['Objet','Le mois de janvier apparaît case par case ; une seule case porte une affiche. « 1 film · 15,90 € », « payé 23,90 € », pastille rouge « − 8 € perdus ». Le côté de l’abonné.']]],
+ [17.45,19.32,'Donc, le seuil','le 2 sur le temps',[['Objet','Un 2 géant, deux places de part et d’autre. « séances par mois, et c’est rentable. »']]],
+ [19.32,24.48,'The Bitter compte','le break, sans basse',[['Bascule','Fond vert. La carte de l’app : UGC Illimité, « Encore 1 séance pour rentabiliser ton abonnement ».']]],
+ [24.48,26.82,'Rentabilisé','la basse revient',[['Objet','Le doigt ajoute Dune, la deuxième barre se remplit, « 7,90 € économisés ce mois-ci ».']]],
+ [26.82,30.57,'La réponse','le compteur',[['Bascule','Sur un mur d’affiches qui glisse : « Depuis janvier, 143,10 € économisés. » Mention « Exemple ».']]],
+ [30.57,34.77,'La fin','fondu doux',[['Forme','Logo, « The Bitter. » et « Lien en bio ».']]]],
+ foot:CAL+`<div class="box"><h2>Contrôle</h2><ul><li><b>Format</b> : le calcul « ça vaut le coup ? » avec les vraies cartes et les vraies affiches, puis un chiffre révélé façon Wrapped.</li><li><b>Rupture</b> : la même carte fait gagner 55,60 € en décembre et perdre 8 € en janvier.</li><li><b>Question</b> posée à 1,9 s, résolue à 26,8 s.</li><li><b>Chutes</b> : la carte UGC du début avale les places ; Dune, vu en coupe, est la séance qui rentabilise.</li><li><b>Partage</b> : « T’as l’abo UGC ? Faut y aller deux fois par mois, sinon tu perds de l’argent. »</li></ul></div>`},
+"""
+a = h.index("{id:'fonction-3',tab:'<b>Fonction 3</b> · Le billet'")
+h = h[:a] + f2 + h[a:]
+sub("const UPCOMING=['<b>Fonction 2</b> · L’abonnement ciné, à venir','<b>Le verdict 2</b>", "const UPCOMING=['<b>Le verdict 2</b>")
+sub("<tr><td>jeu. 10</td><td>Fonction 2 · L’abonnement ciné, à fabriquer</td></tr>", "<tr><td>jeu. 10</td><td>Fonction 2 · Ton abo ciné, vidéo à valider</td></tr>")
+sub(" ['À fabriquer','#e08a5a',[['','Fonction 2 · Ton abonnement ciné est-il rentabilisé ?','Jeudi 10 décembre · dans une nouvelle conversation','Les deux côtés : j’ai un abonnement, il est rentabilisé ? Je n’en ai pas, j’y gagnerais ? Avec de vraies sorties ciné récentes et leurs vrais prix, avec et sans abonnement.']]],\n", "")
+sub("   ['fonction-3','Fonction 3 · Le billet','Samedi 12 décembre · cover et texte prêts','À valider'],",
+    "   ['fonction-2','Fonction 2 · Ton abonnement ciné est-il rentabilisé ?','Jeudi 10 décembre · fabriquée le 7, cover et texte prêts','À valider : version 4, musique de Gambi calée sur le beat'],\n   ['fonction-3','Fonction 3 · Le billet','Samedi 12 décembre · cover et texte prêts','À valider'],")
+
+# 4. Images en data: (540 px, pour l'animatique et le mobile) ; les liens gardent le fichier 1080 en taille réelle
+imgs = {}
+for p in sorted((D / 'img').glob('*.jpg')):
+    im = Image.open(p).convert('RGB')
+    im = im.resize((540, round(540 * im.height / im.width)), Image.LANCZOS)
+    buf = io.BytesIO(); im.save(buf, 'JPEG', quality=80, optimize=True, progressive=True)
+    imgs[p.stem] = 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+vid = base64.b64encode((D / 'f1-leger.mp4').read_bytes()).decode()
+vab = base64.b64encode((D / 'ab-leger.mp4').read_bytes()).decode()
+
+sub("const src=(e,i)=>`img/${e.pre}-${i+1}.jpg`;",
+    "const IMG=JSON.parse(document.getElementById('imgs').textContent);\n"
+    "const file=(e,i)=>`img/${e.pre}-${i+1}.jpg`;\n"
+    "const src=(e,i)=>IMG[`${e.pre}-${i+1}`]||file(e,i);\n"
+    "const fix=root=>root.querySelectorAll('img[data-img]').forEach(im=>{if(IMG[im.dataset.img])im.src=IMG[im.dataset.img]});\n"
+    "const BL={};const blobOf=k=>{const el=document.getElementById(k.toLowerCase());if(!el)return null;if(!BL[k]){const b=atob(el.textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BL[k]=URL.createObjectURL(new Blob([u],{type:'video/mp4'}))}return BL[k]};")
+# vidéo : le Blob léger d'abord (marche partout, y compris l'app iPhone), le fichier complet en lien
+sub('<video src="${E.video}" controls playsinline preload="metadata" poster="img/${E.pre}-5.jpg"></video>',
+    '<video src="${(E.blob&&blobOf(E.blob))||E.video}" controls playsinline preload="metadata" poster="${src(E,4)}"></video>')
+sub("Ouvrir le MP4</a>", "Ouvrir le MP4 en 1080</a>")
+sub("<p class=\"warn\">${E.warn}</p>", "<p class=\"warn\">${E.warn}</p>${E.blob?'':'<p class=\"now\">Sur l’app iPhone, cette vidéo ne se lit pas ici : ouvre la planche sur ordinateur, ou la fiche Notion.</p>'}")
+sub("  $('foot').innerHTML=E.foot;", "  $('foot').innerHTML=E.foot;fix($('info'));")
+# liens « taille réelle » : le fichier, pas la vignette
+sub('<p class="file"><a href="${src(E,i)}"', '<p class="file"><a href="${file(E,i)}"')
+# V1 : la cover passe aussi en data:
+sub('<img src="img/v1-cover.jpg" style=', '<img src="img/v1-cover.jpg" data-img="v1-cover" style=')
+
+data = ('<script type="application/json" id="imgs">' + json.dumps(imgs) + '</script>\n'
+        '<script type="text/plain" id="f1v">' + vid + '</script>\n'
+        '<script type="text/plain" id="abv">' + vab + '</script>\n')
+sub('<script>\n{', data + '<script>\n{')
+(D / 'index.html').write_text(h, encoding='utf-8')
+print(len(h.encode()) / 1e6, 'Mo,', len(imgs), 'images')

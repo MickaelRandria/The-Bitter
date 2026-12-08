@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Cover TikTok · Fonction 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="cover-fonction.css">
+<style>
+/* Objet : les quatre visages de la bande, qui se chevauchent. */
+.row{display:flex}
+.c h1{font-size:180px}
+.row .av{width:230px;height:230px;margin-left:-34px;border:10px solid #F4F1EB;font-size:90px;box-shadow:0 24px 50px rgba(20,51,38,.16)}
+.row .av:first-child{margin-left:0}
+</style></head><body>
+<div class="c">
+    <div class="row" id="row"></div>
+  <h1><span class="li">1.</span> Noter<br>en groupe</h1>
+  <p>Qui a mis 4<span>&nbsp;?</span></p>
+</div>
+<script>
+document.getElementById('row').innerHTML=[['I','#C2553A','ines'],['H','#3F5E8C','hugo'],['L','#8A6A2E','lucas'],['S','#8A6A9A','sarah']]
+ .map(([l,c,f])=>`<span class="av" style="background:${c}">${l}<img src="assets/profils/${f}.jpg" alt="" onerror="this.remove()"></span>`).join('');
+</script>
+<div class="sig">The Bitter<i>.</i></div>
+</body></html>

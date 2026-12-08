@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Cover TikTok · Fonction 3 (le billet ; fichier motion-f2)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="cover-fonction.css">
+<style>
+/* Objet : le billet rangé dans l'app, comme au plan 4 de la vidéo. Billet de démonstration, QR code décoratif. */
+.tk{width:760px;background:#fff;border-radius:40px;padding:34px 36px;text-align:left;transform:rotate(-3deg);
+  box-shadow:0 2px 0 rgba(0,0,0,.03),0 44px 90px rgba(31,74,55,.20)}
+.top{display:flex;gap:26px;align-items:center;padding-bottom:26px;border-bottom:3px dashed #E6E1D6}
+.top img{width:96px;height:140px;border-radius:12px;object-fit:cover}
+.top b{display:block;font-size:44px;font-weight:900;letter-spacing:-.035em;color:#121212;line-height:1.02}
+.top small{display:block;font-size:30px;font-weight:600;color:#8A857B;margin-top:8px}
+.bot{display:flex;align-items:center;justify-content:space-between;padding-top:24px}
+.bot .info{display:flex;gap:40px}
+.bot span{font-size:24px;font-weight:700;color:#8A857B}.bot span b{display:block;font-size:46px;font-weight:900;color:#121212;letter-spacing:-.03em}
+.qr{width:150px;height:150px;display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr)}
+.c h1{font-size:156px;margin-top:96px}
+
+.qr i{display:block}
+</style></head><body>
+<div class="c">
+    <div class="tk">
+    <div class="top"><img src="assets/fleurs.jpg" alt=""><div><b>Changer l’eau des fleurs</b><small>Mercredi 9 décembre · 20:15</small></div></div>
+    <div class="bot"><div class="info"><span>Salle<b>7</b></span><span>Place<b>F12</b></span><span>VF<b>1</b></span></div><div class="qr" id="qr"></div></div>
+  </div>
+  <h1><span class="li">3.</span> Ton billet<br>en un geste</h1>
+  <p>Et mon billet<span>&nbsp;?</span></p>
+</div>
+<script>
+/* QR code décoratif : trois repères et un motif fixe, il ne contient rien */
+let s=7,h='';const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const fin=(x,y)=>{for(const[a,b]of[[0,0],[14,0],[0,14]]){if(x>=a&&x<a+7&&y>=b&&y<b+7){const u=x-a,v=y-b;return u==0||v==0||u==6||v==6||(u>1&&u<5&&v>1&&v<5)}}return null};
+for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=fin(x,y);h+=`<i style="background:${(f===null?rnd()>.5:f)?'#121212':'transparent'}"></i>`}
+document.getElementById('qr').innerHTML=h;
+</script>
+<div class="sig">The Bitter<i>.</i></div>
+</body></html>

@@ -5,11 +5,11 @@ remarque à peine. Peu de sons par vidéo, seulement sur un geste ou une bascule
     python video/source/sfx.py            # toutes les vidéos
     python video/source/sfx.py v1 f2      # seulement celles-là
 
-Écrit video/out/<nom>-son.mp4 (vidéo copiée telle quelle, son AAC). La musique se pose
+Écrit video/out/<nom>/<nom>-son.mp4 (vidéo copiée telle quelle, son AAC). La musique se pose
 ensuite dans TikTok, par-dessus : les bruitages restent très bas (crête vers -18 dB).
 
 Musique de calage : si MUSIQUE donne un morceau pour la vidéo, écrit aussi
-video/out/<nom>-musique.mp4, le temps fort du morceau posé sur le temps fort de la vidéo.
+video/out/<nom>/<nom>-musique.mp4, le temps fort du morceau posé sur le temps fort de la vidéo.
 Cette version sert à vérifier le rythme ; on publie la version -son et on remet la
 musique dans TikTok, au même endroit. Les morceaux restent hors de git (video/musiques/).
 """
@@ -55,14 +55,25 @@ def swoosh(dur=.45):
     return sosfilt(butter(2, 6000, 'low', fs=SR, output='sos'), out * env)
 
 # son -> (fabrique, niveau de crête en dB, décalage : où tombe le moment fort du son)
-KIT = {'clic': (click, -20, 0.0), 'touche': (click, -31, 0.0), 'notif': (notif, -21, 0.0), 'swoosh': (swoosh, -22, .26)}
+KIT = {'clic': (click, -20, 0.0), 'touche': (click, -31, 0.0), 'notif': (notif, -21, 0.0), 'swoosh': (swoosh, -22, .26),
+       'passe': (lambda: swoosh(.32), -26, .18)}  # passe : souffle court et plus bas, à chaque changement de plan
 
 # (seconde, son) : seulement les gestes et les bascules, jamais un son par texte.
 CUES = {
-    'f1': ('fonction-1-verdict-de-groupe', [(5.0, 'clic'), (5.45, 'clic'), (5.9, 'clic'), (7.35, 'notif'),
-            (8.8, 'swoosh'), (14.5, 'swoosh'), (19.35, 'clic')]),
+    'f1': ('fonction-1-verdict-de-groupe', [(7.4, 'clic'), (7.9, 'clic'), (8.4, 'clic'), (10.3, 'notif'),
+            (12.2, 'swoosh'), (21.33, 'swoosh'), (25.67, 'swoosh'), (32.1, 'clic'), (32.4, 'swoosh')]),
     'f2': ('fonction-2-billet', [(7.6, 'clic'), (11.35, 'notif'), (13.25, 'clic'), (14.0, 'swoosh'), (18.15, 'notif')]),
     'f3': ('fonction-3-ce-qu-en-dit-internet', [(5.15, 'clic'), (13.6, 'swoosh'), (18.7, 'clic')]),
+    # Abonnement : un souffle court à chaque changement de plan, une touche par affiche ou par place qui tombe,
+    # le grand souffle sur l'ouverture du vert, le doigt et la petite notif quand la carte passe à « rentabilisé ».
+    # Abonnement : tout est posé sur la grille de René Caovilla (128 battements par minute, un temps = 0,46875 s,
+    # premier temps après la coupure à 6,195 s). Les coupes d'affiches n'ont pas de son : les « claque » du morceau suffisent.
+    # Souffle court aux changements de plan, touche très basse sur chaque carte ou place qui tombe, notif sur les deux
+    # résultats, grand souffle à l'ouverture du vert, le doigt, et la notif quand la basse revient sur « rentabilisé ».
+    'ab': ('fonction-2-abonnement-cine', [(t, 'passe') for t in (9.945, 13.695, 17.445, 26.82, 30.57)]
+            + [(.57, 'touche'), (1.04, 'touche')] + [(6.195 + i * .46875, 'touche') for i in range(5)]
+            + [(10.65 + i * .234, 'touche') for i in range(5)] + [(13.226, 'notif'), (14.633, 'touche'), (16.039, 'clic'),
+               (17.914, 'touche'), (18.383, 'touche'), (19.32, 'swoosh'), (24.476, 'clic'), (24.945, 'notif')]),
     'f5': ('fonction-5-jumeau-cine', [(13.4, 'clic'), (14.2, 'swoosh'), (14.6, 'notif')]),
     # Mon avis : une touche très basse par mot tapé, puis « Publié » (notif)
     'v1': ('verdict-1-changer-l-eau-des-fleurs', [(2.6, 'swoosh'), (6.55, 'clic'), (8.35, 'clic'), (10.15, 'clic'),
@@ -75,6 +86,12 @@ CUES = {
 MUSIQUE = {
     # Dernière danse (instrumental) : le refrain éclate à 1:40,65 ; il tombe sur le 8 sur 10.
     'v1': ('verdict 1/Indila - Dernière Danse Instrumental.mp3', 100.65, 15.4, -5),
+    # French Riviera (instrumental) : après 8 s de coupure, la basse revient à 1:18,38 ; elle tombe sur la bascule verte.
+    'f1': ('fonction 1/RimK & L2B - French Riviera (instrumental).mp3', 78.38, 12.2, -5),
+    # René Caovilla (Gambi) : la basse se coupe à 0:45,74 (première affiche, 2,8 s), puis les quatre « claque »
+    # (0:46,22 · 46,72 · 47,17 · 47,68) tombent sur les quatre affiches suivantes ; le dernier sur Jumanji (4,742 s).
+    # La basse revient à 0:49,135, sur « Sans abonnement » (6,195 s).
+    'ab': ('fonction 2/Gambi - RENÉ CAOVILLA (Clip Officiel).mp3', 47.682, 4.742, -5),
 }
 
 def duration(path):
@@ -84,7 +101,7 @@ def duration(path):
 
 def build(key):
     name, cues = CUES[key]
-    src = os.path.join(OUT, name + '.mp4')
+    src = os.path.join(OUT, name, name + '.mp4')
     dur = duration(src)
     mix = np.zeros(int(SR * (dur + 1)))
     for t, kind in cues:
@@ -94,11 +111,11 @@ def build(key):
         mix[s:e] += x[:e - s]
     mix = mix[:int(SR * dur)]
     st = np.stack([mix, mix], 1)
-    wav = os.path.join(OUT, name + '-son.wav')
+    wav = os.path.join(OUT, name, name + '-son.wav')
     with wave.open(wav, 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((st * 32767).astype(np.int16).tobytes())
-    dst = os.path.join(OUT, name + '-son.mp4')
+    dst = os.path.join(OUT, name, name + '-son.mp4')
     subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-i', src, '-i', wav, '-map', '0:v', '-map', '1:a',
                     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', dst], check=True)
     os.remove(wav)
@@ -110,7 +127,7 @@ def build(key):
         fx = (f'[1:a]atrim=start={start:.3f}:duration={dur:.3f},asetpts=PTS-STARTPTS,aresample={SR},'
               f'highpass=f=150:p=2,volume={gain}dB,afade=t=in:d=0.4,afade=t=out:st={dur - 2.5:.3f}:d=2.5[m];'
               '[0:a][m]amix=inputs=2:duration=first:normalize=0[a]')
-        out = os.path.join(OUT, name + '-musique.mp4')
+        out = os.path.join(OUT, name, name + '-musique.mp4')
         subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-i', dst, '-i', mus, '-filter_complex', fx,
                         '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', out], check=True)
         print(out, f'(morceau à partir de {int(start // 60)}:{start % 60:05.2f})')

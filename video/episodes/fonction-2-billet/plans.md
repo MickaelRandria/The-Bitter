@@ -30,6 +30,6 @@ Les images sont tirées de la vidéo.
 
 ## Texte sous la vidéo
 
-Le contrôleur attend, toute la file souffle et tu fouilles tes mails ? Une capture de ton billet UGC ou mk2 suffit. Le jour J, un geste, bip, tu passes. Tag celui qui bloque toujours la file.
+Sur The Bitter, une capture de ton billet UGC ou mk2 suffit : l’app retrouve la séance, lit le QR code et la range dans ton calendrier. Le jour J, ton billet s’ouvre en un geste depuis « Ta place ». Tag celui qui bloque toujours la file. Lien en bio.
 
 #cinema #ugc #mk2 #astuce #thebitter

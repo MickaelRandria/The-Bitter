@@ -30,6 +30,6 @@ Les images sont tirées de la vidéo.
 
 ## Texte sous la vidéo
 
-Tu lis 200 avis avant d’aller voir un film et tu tombes sur la fin ? The Bitter les lit pour toi : la note du public, celle de la presse, ce qui divise, et zéro spoiler.
+Sur chaque fiche de film, The Bitter lit les avis à ta place : la note du public, celle de la presse, ce qu’on adore, ce qui divise, sans spoiler. Une fois le film noté, la carte se replie pour ne pas influencer ta note. Tu lis les avis avant d’y aller, toi ? Lien en bio.
 
 #cinema #dune #spoiler #critiquefilm #thebitter

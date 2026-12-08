@@ -2,8 +2,8 @@
 // Une page d'animation déclare ses plans (<section class="shot" data-t="début fin">),
 // ses éléments animés par attributs, puis appelle Motion({ duration, green, custom }).
 //
-//   data-a="type début durée"     entrée : up, fade, pop, left, right, drop, rise, story, soft
-//   data-out="type début durée"   sortie : flyup, fade, shrink
+//   data-a="type début durée"     entrée : up, fade, pop, left, right, drop, rise, story, soft, focus, zoom
+//   data-out="type début durée"   sortie : flyup, fade, shrink, grow
 //   data-count="de à début durée décimales"   compteur
 //   data-w="début durée"          largeur de 0 à 100 %
 //   data-slide="valeur début durée"   position gauche de 0 à valeur × 10 %
@@ -28,11 +28,14 @@
     drop: (p, q) => [`translateY(${(1 - E.back(q)) * -140}px)`, Math.min(1, q * 3)],
     rise: (p) => [`translateY(${(1 - p) * 700}px) rotate(${(1 - p) * -6}deg)`, Math.min(1, p * 2)],
     soft: (p) => [`translateY(${(1 - p) * 36}px) scale(${0.94 + 0.06 * p})`, p],  // arrivée lente et calme
+    focus: (p) => [`translateY(${(1 - p) * 50}px)`, p, `blur(${(1 - p) * 14}px)`],  // le texte se met au point en montant
+    zoom: (p) => [`translateY(${(1 - p) * 60}px) scale(${0.82 + 0.18 * p})`, Math.min(1, p * 1.6)],  // un objet qui s'approche
     story: (p) => [`translateY(${(1 - p) * 500}px) rotate(${-4 * p}deg) scale(${0.8 + 0.2 * p})`, Math.min(1, p * 2)],
   };
   const OUT = {
     flyup: (p) => [`translateY(${-1500 * p}px) rotate(-4deg)`, 1],
     fade: (p) => ['', 1 - p],
+    grow: (p) => [`scale(${1 + 1.4 * p})`, 1 - p],  // la carte s'agrandit en disparaissant
     shrink: (p) => [`scale(${1 - 0.25 * p})`, 1 - p],
   };
   const parse = (sel, attr, num) =>
@@ -66,15 +69,17 @@
       }
       for (const a of anims) {
         const q = clamp((t - a.s) / a.d);
-        const [tr, op] = IN[a.ty](E.out(q), q);
+        const [tr, op, f] = IN[a.ty](E.out(q), q);
         a.el.style.transform = tr;
         a.el.style.opacity = op;
+        if (f !== undefined) a.el.style.filter = q >= 1 ? '' : f;
       }
       for (const o of outs) {
-        if (t < o.s) continue;
+        const own = !o.el.hasAttribute('data-a');  // pas d'entrée : la sortie seule décide de l'opacité
+        if (t < o.s) { if (own) { o.el.style.opacity = ''; o.el.style.transform = ''; } continue; }
         const [tr, op] = OUT[o.ty](k(t, o.s, o.d, 'in'));
         if (tr) o.el.style.transform = tr;
-        o.el.style.opacity = Math.min(+o.el.style.opacity || 1, op);
+        o.el.style.opacity = own ? op : Math.min(+o.el.style.opacity || 1, op);
       }
       for (const { el, v } of counts) el.textContent = fr(v[0] + (v[1] - v[0]) * k(t, v[2], v[3]), v[4]);
       for (const { el, v } of grows) el.style.width = k(t, v[0], v[1], 'io') * 100 + '%';

@@ -1,0 +1,18 @@
+/* Covers de la série Fonctions (modèle du 7 décembre).
+   Fond sable : un objet de l'app (.obj), le nom de la fonctionnalité en très grand (h1), l'accroche en plus petit (p).
+   Tout le texte tient dans le cadre 3:4 du centre, celui de la grille du profil (y de 240 à 1680). */
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(90% 60% at 50% 45%,#FBF9F4 0%,#F2EFE9 55%,#E4DED2 100%)}
+/* Le numéro de l'épisode comme un point de liste, en vert, au début du titre (« 1. Noter en groupe »).
+   « The Bitter. » signe en bas. Pas de bandeau, pas de mot « Fonction ». */
+h1 .li{color:#2F6B4F}
+.sig{position:absolute;left:0;right:0;top:1585px;text-align:center;font-size:44px;font-weight:900;letter-spacing:-.04em;color:#121212}
+.sig i{font-style:normal;color:#D9FF00}  /* le point du logo, seul vert citron autorisé */
+.c{position:absolute;inset:0;padding:120px 0 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1{color:#121212;font-size:200px;font-weight:900;letter-spacing:-.07em;line-height:.86;margin-top:110px}
+p{color:#3A3732;font-size:64px;font-weight:900;letter-spacing:-.025em;margin-top:40px}
+p span{color:#2F6B4F}
+/* pastilles photo, en aplat avec la photo par-dessus si elle existe */
+.av{border-radius:50%;position:relative;overflow:hidden;display:grid;place-items:center;font-weight:900;color:#fff}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

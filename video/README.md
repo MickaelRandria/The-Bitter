@@ -29,11 +29,25 @@ video/
     motion-f3.html animation de la Fonction 3 (chiffres dans l'objet D)
     motion-f5.html animation de la Fonction 5 (bande dans l'objet A)
     capture.cjs    enregistre une animation en MP4
-  out/             vidéos rendues (non commitées)
+  out/<vidéo>/     un dossier par vidéo : rendu muet, -son, -musique, cover.png (non commités)
     assets/        affiches (AlloCiné) et icône de l'app
 ```
 
 Dans chaque épisode, les images sont dans l'ordre du montage. `plans.md` donne le début et la fin de chaque plan, sur quel temps de la musique le caler, et le texte à publier sous la vidéo.
+
+## Numéros des Fonctions
+
+La liste a été revue le 7 décembre : une Fonction doit répondre à un vrai besoin. Les fichiers gardent leur ancien nom ; seuls les numéros affichés (covers, planche, Notion) ont changé.
+
+| Numéro publié | Vidéo | Fichiers |
+|---|---|---|
+| 1 | Noter en groupe | `motion-f1.html`, `cover-f1.html`, `episodes/fonction-1-verdict-de-groupe/` |
+| 2 | Ton abonnement ciné est-il rentabilisé ? | `motion-abonnement.html`, `cover-abonnement.html`, `episodes/fonction-2-abonnement-cine/` |
+| 3 | Le billet | `motion-f2.html`, `cover-f2.html`, `episodes/fonction-2-billet/` |
+| 4 | Ton jumeau ciné | `motion-f5.html`, `cover-f5.html`, `episodes/fonction-5-jumeau-cine/` |
+| écartée | Les avis, sans spoiler | `motion-f3.html`, `episodes/fonction-3-ce-qu-en-dit-internet/` |
+
+Les covers des Fonctions partagent `source/cover-fonction.css`.
 
 ## Avant d'écrire une vidéo
 
@@ -53,7 +67,7 @@ Pour voir un plan dans le navigateur, ouvrir `source/scenes.html#v1-0` : `v1`, `
 Une animation (`source/motion-*.html`) se joue en boucle si on l'ouvre dans Chrome. Pour l'enregistrer en MP4 (1080 × 1920, 60 images/s, H.264) :
 
 ```
-PLAYWRIGHT=<chemin vers node_modules/playwright> FFMPEG=<chemin vers ffmpeg>   node video/source/capture.cjs video/source/motion-f1.html video/out/fonction-1-verdict-de-groupe.mp4
+PLAYWRIGHT=<chemin vers node_modules/playwright> FFMPEG=<chemin vers ffmpeg>   node video/source/capture.cjs video/source/motion-f1.html video/out/fonction-1-verdict-de-groupe/fonction-1-verdict-de-groupe.mp4
 ```
 
 Il faut Chrome, Playwright et ffmpeg (`pip install imageio-ffmpeg` en fournit un). La vidéo sort muette. `--fps=4` donne un aperçu rapide.
@@ -64,7 +78,7 @@ Il faut Chrome, Playwright et ffmpeg (`pip install imageio-ffmpeg` en fournit un
 python video/source/sfx.py          # toutes les vidéos, ou : python video/source/sfx.py v1 f2
 ```
 
-Écrit `video/out/<nom>-son.mp4` : la vidéo avec des bruitages très légers fabriqués par le script (clic, petite notif, souffle d'air), seulement sur les gestes et les bascules. C'est ce fichier qu'on publie ; la musique se pose ensuite dans TikTok.
+Écrit `video/out/<nom>/<nom>-son.mp4` : la vidéo avec des bruitages très légers fabriqués par le script (clic, petite notif, souffle d'air), seulement sur les gestes et les bascules. C'est ce fichier qu'on publie ; la musique se pose ensuite dans TikTok.
 
 Pour vérifier qu'une vidéo se lit sans le son, `PLAYWRIGHT=… node video/source/mots.cjs video/source/motion-f2.html` compte les mots de chaque plan (au plus 3 mots par seconde pour les phrases).
 
@@ -75,3 +89,12 @@ Voix off, en réserve : chaque `episodes/<épisode>/voix-off.md` a un bloc prêt
 - Les images 04 à 10 du Verdict 1 contiennent des notes d'exemple, à remplacer après la séance.
 - Le billet de la Fonction 2 et les QR codes sont des démonstrations. Les QR codes ne contiennent rien.
 - Le dépôt est public : les affiches et les images rendues (qui les contiennent) ne sont pas commitées. `render.sh` retélécharge les affiches et refait les images ; les images finales sont aussi sur la planche en ligne.
+
+## Changer d'ordinateur
+
+Dans git : les animations (`source/*.html`), les scripts (`capture.cjs`, `sfx.py`, `mots.cjs`), les découpages (`episodes/*/plans.md`), le skill (`.claude/skills/tiktok-the-bitter/`) et la planche (`planche/build.py`).
+
+Hors git (dépôt public : affiches, photos, musiques), à copier à la main en gardant les chemins :
+`source/assets/` (affiches, cartes UGC et Pathé, photos de profil), `musiques/`, `out/` (MP4 et covers), `episodes/**/*.png`, `planche/img/`, `planche/video/`, `planche/*.mp4`.
+
+Outils : Node avec Playwright et Chrome, Python 3 avec numpy, scipy et Pillow, ffmpeg. Les scripts lisent les variables `PLAYWRIGHT` (chemin du module playwright) et `FFMPEG` (chemin de ffmpeg) ; sur l'ordinateur d'origine, c'était `C:/Users/vrymi/Downloads/WINTERY/node_modules/playwright` et le ffmpeg d'imageio_ffmpeg.

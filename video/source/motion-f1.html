@@ -5,188 +5,294 @@
 <title>Fonction 1 · Le verdict de groupe (animation)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <style>
-/* Animation de la Fonction 1, image par image. render(t) dessine l'instant t (en secondes).
-   Ouvert seul dans un navigateur, la page se joue en boucle ; capture.cjs l'enregistre en MP4. */
+/* Animation de la Fonction 1. Le groupe (prénoms, notes, critères) est dans l'objet G, en bas :
+   ce sont des données de démonstration. */
 :root{--sand:#F2EFE9;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--lime:#D9FF00}
 *{box-sizing:border-box;margin:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
-body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
 .layer{position:absolute;inset:0}
-#green{background:radial-gradient(130% 90% at 0% 0%,#EDEAE0 0%,#9DB0A2 18%,#3D6450 36%,#143326 58%,#050C09 85%)}
-.shot{position:absolute;inset:0;visibility:hidden;will-change:transform,opacity}
-.safe{position:absolute;top:190px;bottom:470px;left:84px;right:150px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+#sand{background:radial-gradient(120% 75% at 50% 42%,#F7F5F0 0%,#F2EFE9 55%,#E9E4DA 100%)}
+#green,#endg{background:radial-gradient(130% 90% at 0% 0%,#EDEAE0 0%,#9DB0A2 18%,#3D6450 36%,#143326 58%,#050C09 85%)}
+#endg{opacity:0}
+/* grain très fin, comme une pellicule : enlève l'effet « dégradé d'ordinateur » */
+#grain{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.10;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+.shot{position:absolute;inset:0;visibility:hidden}
+/* zone utile centrée sur l'écran (avant : 190 → 1450, tout montait trop haut) */
+.safe{position:absolute;top:300px;bottom:340px;left:84px;right:150px;display:flex;flex-direction:column;justify-content:center;gap:40px}
 .ctr{align-items:center;text-align:center}
 .d{font-weight:900;letter-spacing:-.05em;line-height:.98}
 .h1{font-size:118px}.h2{font-size:96px}.h3{font-size:72px;letter-spacing:-.045em;line-height:1.02}
-.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
-.cream{color:var(--cream)}.lime{color:var(--lime)}.forest{color:var(--forest)}
-[data-a],[data-out]{will-change:transform,opacity}
-.av{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;font-size:84px;font-weight:900;color:#fff;position:relative;flex:none}
-.av.sm{width:132px;height:132px;font-size:54px}
-.av .ok{position:absolute;right:-6px;bottom:-6px;width:52px;height:52px;border-radius:50%;background:var(--forest);border:7px solid var(--sand);display:grid;place-items:center}
-.av .ok svg{width:24px;height:24px}
+.cream{color:var(--cream)}.forest{color:var(--forest)}
+.num{font-variant-numeric:tabular-nums}
+/* pastilles en aplat (direction artistique de l'app), prénom dessous */
+.av{--s:150px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--s)*.40);font-weight:900;color:#fff;position:relative;flex:none}
 .av.wait{background:#D3CCBF!important;color:#8E877C}
-.bub{background:#fff;border-radius:40px;padding:26px 40px;font-size:52px;font-weight:800;letter-spacing:-.025em;box-shadow:0 14px 40px rgba(26,26,26,.08);white-space:nowrap}
-.row4{display:flex}
-.row4>div{border-radius:50%}
-.pill{background:var(--ink);color:var(--cream);border-radius:999px;padding:44px 66px;font-size:64px;font-weight:800;letter-spacing:-.025em;display:inline-flex;align-items:center;gap:28px;white-space:nowrap;overflow:hidden}
-.dots{display:inline-flex;gap:14px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--cream)}
-.poster{border-radius:30px;box-shadow:0 40px 90px rgba(0,0,0,.45);display:block}
-.card{background:#fff;border-radius:56px;padding:56px 54px;box-shadow:0 24px 70px rgba(26,26,26,.10)}
-.chead{display:flex;align-items:center;gap:28px;margin-bottom:34px}
-.chead img{width:96px;border-radius:16px}
-.chead b{font-size:44px;font-weight:900;letter-spacing:-.035em;line-height:1.02}
-.chead small{display:block;font-size:30px;font-weight:600;color:var(--mute);margin-top:6px}
-.cc{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;gap:30px;margin:40px 0;font-size:40px;font-weight:800;letter-spacing:-.02em}
-.cc .t2{position:relative;height:12px;border-radius:10px;background:#ECE7DD}
-.cc .t2 i{position:absolute;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:7px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
-.cc span:first-child{transition:none}
-.rul{position:relative;height:330px}
-.rul .ln{position:absolute;left:0;top:190px;height:14px;border-radius:10px;background:rgba(255,255,255,.25)}
-.rul .ax{position:absolute;top:224px;font-size:30px;font-weight:700;color:rgba(253,252,248,.6)}
-.rul .pt{position:absolute;top:40px;margin-left:-66px;width:132px;display:flex;flex-direction:column;align-items:center}
-.rul .pt b{font-size:44px;font-weight:900;margin-top:18px;letter-spacing:-.03em;color:var(--cream)}
-.rul .pub{position:absolute;top:168px;margin-left:-100px;width:200px;display:flex;flex-direction:column;align-items:center}
-.rul .pub i{width:8px;height:60px;background:rgba(253,252,248,.7);border-radius:4px}
-.rul .pub span{font-size:30px;font-weight:800;color:rgba(253,252,248,.7);margin-top:64px;white-space:nowrap}
-.story{width:520px;height:924px;border-radius:48px;background:#111;color:#fff;padding:54px 44px;display:flex;flex-direction:column;gap:18px;box-shadow:0 40px 90px rgba(0,0,0,.35);position:relative;overflow:hidden;text-align:left}
-.story .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.4)}
+.av .ph{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.av.wait .ph{filter:grayscale(1);opacity:.45}
+.av:has(.ph){color:transparent}
+.av .ok{position:absolute;right:-4%;bottom:-4%;width:34%;height:34%;border-radius:50%;background:var(--forest);border:5px solid var(--sand);display:grid;place-items:center}
+.av .ok svg{width:52%;height:52%}
+#fly .av{position:absolute}
+.who{display:flex;flex-direction:column;align-items:center;gap:16px}
+.who .nm{font-size:34px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.who .nm.wait{color:#A39C90}
+.row4{display:flex;gap:40px}
+.bub{background:#fff;border-radius:38px;padding:24px 38px;font-size:50px;font-weight:800;letter-spacing:-.025em;box-shadow:0 1px 0 rgba(26,26,26,.04),0 18px 44px rgba(26,26,26,.09);white-space:nowrap;position:relative}
+.bub.sm{font-size:40px;padding:20px 32px;border-radius:32px}
+.bub.dn::before{top:auto;bottom:-12px}
+.bub::before{content:"";position:absolute;top:-12px;left:50%;width:26px;height:26px;margin-left:-13px;background:#fff;transform:rotate(45deg);border-radius:5px}
+.poster{border-radius:28px;box-shadow:0 2px 0 rgba(255,255,255,.08) inset,0 40px 90px rgba(0,0,0,.5);display:block}
+/* notification */
+.notif{width:100%;background:rgba(255,255,255,.92);border-radius:46px;padding:34px 38px;display:flex;gap:30px;align-items:center;box-shadow:0 1px 0 rgba(26,26,26,.04),0 30px 70px rgba(26,26,26,.14)}
+.notif img{width:112px;height:112px;border-radius:26px;flex:none}
+.notif .hd{display:flex;justify-content:space-between;font-size:28px;font-weight:600;color:var(--mute);letter-spacing:.01em}
+.notif b{display:block;font-size:48px;font-weight:900;letter-spacing:-.035em;margin-top:8px}
+.notif p{font-size:36px;font-weight:600;color:var(--mute);letter-spacing:-.015em;margin-top:4px}
+/* réglette */
+.rul{position:relative;height:440px}
+.rul .ln{position:absolute;left:0;top:262px;height:12px;border-radius:10px;background:rgba(253,252,248,.28)}
+.rul .tk{position:absolute;top:252px;width:3px;height:32px;margin-left:-1.5px;border-radius:2px;background:rgba(253,252,248,.22)}
+.rul .pt{position:absolute;top:84px;width:200px;margin-left:-100px;display:flex;flex-direction:column;align-items:center}
+.rul .pt .av{--s:140px}
+.rul .pt .nt{font-size:60px;font-weight:900;letter-spacing:-.04em;color:var(--cream);margin-top:62px;line-height:1}
+.rul .pt .nm{font-size:32px;font-weight:700;color:rgba(253,252,248,.65);margin-top:8px}
+.rul .pub{position:absolute;top:0;width:240px;margin-left:-120px;display:flex;flex-direction:column;align-items:center}
+.rul .pub span{font-size:30px;font-weight:800;color:rgba(253,252,248,.75);white-space:nowrap;letter-spacing:-.01em}
+.rul .pub i{width:0;height:220px;border-left:4px dashed rgba(253,252,248,.5);margin-top:12px}
+/* carte critère par critère */
+.card{background:#fff;border-radius:60px;padding:58px 54px 30px;box-shadow:0 1px 0 rgba(26,26,26,.04),0 30px 80px rgba(26,26,26,.12)}
+.chead{display:flex;align-items:center;gap:30px}
+.chead img{width:108px;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.chead b{font-size:52px;font-weight:900;letter-spacing:-.04em;line-height:1.02}
+.chead small{display:block;font-size:32px;font-weight:600;color:var(--mute);margin-top:8px}
+.leg{display:flex;gap:30px;margin:38px 0 14px;font-size:30px;font-weight:700;color:var(--mute)}
+.leg span{display:flex;align-items:center;gap:12px}.leg .av{--s:46px;font-size:0}
+.cc{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:center;gap:24px;padding:34px 22px;margin:0 -22px;border-radius:30px;font-size:46px;font-weight:800;letter-spacing:-.025em}
+.cc .t2{position:relative;height:12px;border-radius:10px;background:#ECE7DD;margin-right:40px}
+.cc .t2 .av{position:absolute;top:50%;--s:80px;margin:-40px 0 0 -40px;box-shadow:0 0 0 6px #fff}
+/* les rôles du groupe */
+.role{display:flex;align-items:center;gap:40px}
+.role .av{--s:210px}
+.role small{display:block;font-size:44px;font-weight:700;letter-spacing:-.02em;color:rgba(253,252,248,.7)}
+.role b{display:block;font-size:110px;font-weight:900;letter-spacing:-.055em;line-height:1;color:var(--cream);margin-top:6px}
+.role .nt{margin-left:auto;font-size:96px;font-weight:900;letter-spacing:-.05em;color:var(--cream)}
+/* la story */
+.story{width:470px;height:836px;border-radius:46px;background:#111;color:#fff;padding:34px 36px 40px;display:flex;flex-direction:column;box-shadow:0 0 0 2px rgba(255,255,255,.06) inset,0 50px 100px rgba(0,0,0,.38);position:relative;overflow:hidden;text-align:left}
+.story .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) saturate(1.2) brightness(.42)}
 .story>*:not(.bg){position:relative}
-.share{background:var(--forest);color:#fff;border-radius:999px;padding:34px 54px;font-size:46px;font-weight:800;letter-spacing:-.025em;position:relative}
+.bars{display:flex;gap:8px}.bars span{flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}.bars i{display:block;height:100%;width:0;background:#fff}
+.sh{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:24px;font-weight:700}
+.sh img{width:48px;height:48px;border-radius:12px}.sh small{font-weight:600;opacity:.6;font-size:22px}
+.srow{display:flex;gap:18px;margin-top:auto}
+.srow .who{gap:8px}.srow .av{--s:84px}.srow .av .ok{border-width:4px}.srow .nm{font-size:22px;color:rgba(255,255,255,.75)}
+.share{background:var(--forest);color:#fff;border-radius:999px;padding:34px 56px;font-size:46px;font-weight:800;letter-spacing:-.025em;position:relative;box-shadow:0 18px 40px rgba(62,82,56,.3)}
 .tap{position:absolute;right:-30px;bottom:-40px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.35);border:9px solid #fff}
 .ring{position:absolute;inset:-9px;border-radius:50%;border:6px solid #fff}
+/* la story partagée, dans un téléphone */
+.phone{position:relative;width:540px;height:1150px;border-radius:92px;background:#0b0b0b;padding:15px;
+  box-shadow:inset 0 0 0 2px #2c2c2c,0 0 0 3px #161616,0 70px 130px rgba(0,0,0,.55),0 24px 44px rgba(0,0,0,.35)}
+.phone::before{content:"";position:absolute;right:-6px;top:290px;width:6px;height:130px;border-radius:0 4px 4px 0;background:#1d1d1d}
+.phone::after{content:"";position:absolute;left:-6px;top:240px;width:6px;height:80px;border-radius:4px 0 0 4px;background:#1d1d1d}
+.scr{position:relative;width:100%;height:100%;border-radius:78px;overflow:hidden;background:#140c08}
+.scr .bg{position:absolute;inset:-60px;background:url(assets/dune.jpg) center/cover;filter:blur(38px) saturate(1.3) brightness(.5)}
+.scr .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.15) 60%,rgba(0,0,0,.6) 100%)}
+.island{position:absolute;top:20px;left:50%;width:160px;height:46px;margin-left:-80px;border-radius:30px;background:#000;z-index:5}
+.glare{position:absolute;inset:0;border-radius:78px;background:linear-gradient(120deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 32%);z-index:6}
+.sbar{position:absolute;top:28px;left:52px;right:48px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:26px;font-weight:700;z-index:4}
+.sbar i{display:inline-block;width:44px;height:21px;border-radius:7px;border:2.5px solid rgba(255,255,255,.85);position:relative}
+.sbar i::after{content:"";position:absolute;inset:2.5px;right:9px;border-radius:3px;background:#fff}
+.st{position:absolute;inset:0;padding:92px 34px 40px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
+.st .bars{align-self:stretch}
+.st .sh{align-self:stretch;margin-top:18px}
+.st .pst{width:210px;border-radius:16px;box-shadow:0 30px 60px rgba(0,0,0,.55);transform:rotate(-3deg);margin-top:30px}
+.st .lbl{font-size:26px;font-weight:700;opacity:.8;margin-top:34px}
+.st .big{font-size:160px;font-weight:900;letter-spacing:-.07em;line-height:.95;color:var(--cream)}
+.st .big small{font-size:46px;letter-spacing:-.03em;opacity:.6}
+.st .ttl{font-size:38px;font-weight:900;letter-spacing:-.035em;margin-top:26px}
+.prow{display:flex;gap:22px;margin-top:auto}
+.prow .c{display:flex;flex-direction:column;align-items:center;gap:10px}
+.prow .av{--s:92px;box-shadow:0 0 0 4px rgba(255,255,255,.9)}
+.prow .av.wait{box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.prow b{font-size:26px;font-weight:800;background:rgba(255,255,255,.16);border-radius:99px;padding:5px 16px;min-width:60px}
+.prow .c.low b{background:var(--cream);color:var(--ink)}
+.st .wmk{font-size:34px;font-weight:900;letter-spacing:-.05em;margin-top:30px}
+.st .wmk i{font-style:normal;color:var(--lime)}
+/* fin, comme le Verdict 1 */
 .logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
 .wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1}
 .wm i{font-style:normal;color:var(--lime)}
+.bio{display:inline-block;border:4px solid rgba(253,252,248,.75);color:var(--cream);border-radius:999px;padding:22px 46px;font-size:44px;font-weight:800;letter-spacing:-.02em}
 </style>
 </head>
 <body>
-<div class="layer" id="sand" style="background:var(--sand)"></div>
+<div class="layer" id="sand"></div>
 <div class="layer" id="green"></div>
+<div class="layer" id="endg"></div>
 
 <!-- 1 · L'accroche -->
-<section class="shot" data-t="0 1.8"><div class="safe">
-  <p class="d h1" data-a="up .08 .5">On sort du ciné.</p>
-  <p class="d h1 forest" data-a="up .62 .5">Personne n’est d’accord.</p>
+<section class="shot" data-t="0 2.91"><div class="safe">
+  <p class="d h1" data-a="focus .08 .6">On sort du ciné.</p>
+  <p class="d h1 forest" data-a="focus .75 .6">Personne n’est d’accord.</p>
 </div></section>
 
-<!-- 2 · Quatre avis -->
-<section class="shot" data-t="1.8 4.2"><div class="safe"><div id="faces" style="display:grid;grid-template-columns:1fr 1fr;gap:80px 30px"></div></div></section>
+<!-- 2 · Quatre avis, avec les prénoms -->
+<section class="shot" data-t="2.91 6.2"><div class="safe"><div id="faces" style="display:grid;grid-template-columns:1fr 1fr;gap:70px 30px"></div></div></section>
 
 <!-- 3 · Chacun note -->
-<section class="shot" data-t="4.2 7"><div class="safe" style="gap:60px">
-  <p class="d h2" data-a="up 4.25 .45">Alors chacun note de son côté.</p>
+<section class="shot" data-t="6.2 9.8"><div class="safe" style="gap:64px">
+  <p class="d h2" data-a="focus 6.7 .55">Alors chacun note de son côté.</p>
   <div class="row4" id="row3"></div>
-  <div data-a="up 4.75 .45"><p class="d" style="font-size:200px;letter-spacing:-.07em;line-height:.9"><span id="nb">0</span> sur 4</p></div>
+  <div data-a="up 7.05 .5"><p class="d num" style="font-size:200px;letter-spacing:-.07em;line-height:.9"><span id="nb">0</span> sur 4</p></div>
 </div></section>
 
-<!-- 4 · Le verdict est tombé -->
-<section class="shot" data-t="7 8.8"><div class="safe" style="gap:70px">
-  <div data-a="up 7.02 .4"><div style="transform:scale(1.35);transform-origin:left center"><div class="row4" id="row4"></div></div></div>
-  <div data-a="pop 7.35 .5" style="align-self:flex-start"><span class="pill">Le verdict est tombé<span class="dots" id="dots4"><i></i><i></i><i></i></span></span></div>
+<!-- 4 · Le verdict est tombé : la notification de l'app -->
+<section class="shot" data-t="9.8 12.2"><div class="safe" style="gap:70px">
+  <div data-a="drop 10.2 .6"><div class="notif"><img src="assets/icon.png"><div style="flex:1"><div class="hd"><span>The Bitter</span><span>maintenant</span></div><b>Le verdict est tombé</b><p>Dune, deuxième partie</p></div></div></div>
+  <div data-a="up 9.82 .45"><div class="row4" id="row4"></div></div>
 </div></section>
 
 <!-- 5 · La note du groupe -->
-<section class="shot" data-t="8.8 11.2"><div class="safe ctr" style="gap:36px">
-  <div data-a="rise 8.85 .7"><img class="poster" src="assets/dune.jpg" style="width:330px"></div>
-  <p class="d cream" style="font-size:330px;letter-spacing:-.075em;line-height:1" data-a="pop 9.05 .45"><span data-count="0 6.7 9.05 .9 1">6,7</span></p>
-  <p class="d h3 cream" data-a="up 9.6 .45">La note du groupe</p>
+<section class="shot" data-t="12.2 15.91"><div class="safe ctr" style="gap:30px">
+  <div data-a="rise 12.25 .75"><img class="poster" src="assets/dune.jpg" style="width:360px"></div>
+  <p class="d cream num" style="font-size:330px;letter-spacing:-.075em;line-height:1" data-a="pop 12.45 .5"><span data-count="0 6.7 12.45 1 1">6,7</span><span style="font-size:90px;letter-spacing:-.04em;opacity:.6">/10</span></p>
+  <p class="d h3 cream" data-a="focus 13.1 .55">La note du groupe</p>
 </div></section>
 
 <!-- 6 · Qui a mis quoi -->
-<section class="shot" data-t="11.2 14.5"><div class="safe" style="gap:30px">
-  <p class="d h2 cream" data-a="up 11.25 .45">Mais qui a mis quoi&nbsp;?</p>
-  <div class="rul" id="rul"><span class="ln" data-w="11.6 .6"></span><span class="ax" style="left:0" data-a="fade 11.7 .3">0</span><span class="ax" style="right:0" data-a="fade 11.7 .3">10</span></div>
-  <p class="d h2 cream" data-a="pop 13.55 .5">Lucas, on doit parler.</p>
+<section class="shot" data-t="15.91 21.33"><div class="safe" style="gap:40px">
+  <p class="d h2 cream" data-a="focus 15.96 .55">Mais qui a mis quoi&nbsp;?</p>
+  <div class="rul" id="rul"><span class="ln" data-w="16.31 .7"></span></div>
+  <p class="d h2 cream" data-a="pop 19.11 .5">Lucas, on doit parler.</p>
 </div></section>
 
 <!-- 7 · Critère par critère -->
-<section class="shot" data-t="14.5 17.5"><div class="safe">
-  <div class="card" data-a="up 14.72 .5"><div class="chead"><img src="assets/dune.jpg"><div><b>Dune, deuxième partie</b><small>Critère par critère</small></div></div><div id="crit"></div></div>
-  <p class="d h3" data-a="up 16.35 .45">Le désaccord, c’est l’écriture.</p>
+<section class="shot" data-t="21.33 25.67"><div class="safe" style="gap:44px">
+  <div class="card" data-a="up 21.48 .55"><div class="chead"><img src="assets/dune.jpg"><div><b>Dune, deuxième partie</b><small>Critère par critère</small></div></div><div class="leg" id="leg"></div><div id="crit"></div></div>
+  <div data-a="focus 23.53 .55"><p class="d forest num" style="font-size:150px;letter-spacing:-.065em;line-height:.9"><span id="gap">6</span> points</p><p class="d" style="font-size:64px;letter-spacing:-.045em;margin-top:16px">d’écart sur l’écriture.</p></div>
 </div></section>
 
-<!-- 8 · La story -->
-<section class="shot" data-t="17.5 20.5"><div class="safe ctr" style="gap:70px">
-  <div data-a="story 17.55 .7" data-out="flyup 20.05 .4"><div class="story"><div class="bg" style="background-image:url(assets/dune.jpg)"></div><p style="font-size:28px;font-weight:700;opacity:.75">Le verdict est tombé</p><p class="d" style="font-size:170px;color:var(--cream);letter-spacing:-.07em;line-height:.9"><span data-count="0 6.7 17.75 .8 1">6,7</span></p><p class="d" style="font-size:42px;letter-spacing:-.035em">Dune, deuxième partie</p><div style="margin-top:auto" class="row4" id="row8"></div></div></div>
-  <div data-a="pop 18.75 .45" data-out="fade 20.05 .25"><span class="share">Partager en story<span class="tap" id="tap"><span class="ring" id="ring"></span></span></span></div>
+<!-- 8 · Les rôles du groupe, façon Wrapped -->
+<section class="shot" data-t="25.67 30"><div class="safe" style="gap:90px" id="roles"></div></section>
+
+<!-- 9 · La story -->
+<section class="shot" data-t="30 32.6"><div class="safe ctr" style="gap:56px">
+  <div data-a="story 30.05 .7" data-out="grow 32.3 .4"><div class="story"><div class="bg" style="background-image:url(assets/dune.jpg)"></div>
+    <div class="bars"><span><i id="bar"></i></span><span></span><span></span></div>
+    <div class="sh"><img src="assets/icon.png"><div>The Bitter<br><small>Ciné entre potes</small></div></div>
+    <p style="font-size:26px;font-weight:700;opacity:.75;margin-top:64px">Le verdict est tombé</p>
+    <p class="d num" style="font-size:180px;color:var(--cream);letter-spacing:-.07em;line-height:.92;margin-top:6px"><span data-count="0 6.7 30.25 .8 1">6,7</span></p>
+    <p class="d" style="font-size:44px;letter-spacing:-.035em;margin-top:8px">Dune, deuxième partie</p>
+    <div class="srow" id="row8"></div></div></div>
+  <div data-a="pop 31.2 .45" data-out="fade 32.22 .2"><span class="share">Partager en story<span class="tap" id="tap"><span class="ring" id="ring"></span></span></span></div>
 </div></section>
 
-<!-- 9 · La fin, courte pour que la vidéo boucle -->
-<section class="shot" data-t="20.5 21.7"><div class="safe ctr" style="gap:56px">
-  <div data-a="pop 20.62 .4"><img class="logoI" src="assets/icon.png"></div>
-  <p class="wm cream" data-a="up 20.75 .35">The Bitter<i>.</i></p>
+<!-- 9 bis · La story partagée, en plein écran dans un téléphone -->
+<section class="shot" data-t="32.4 36.5"><div class="safe ctr">
+  <div data-a="zoom 32.4 .75"><div class="phone"><div class="scr"><div class="bg"></div><div class="shade"></div>
+    <div class="sbar"><span>21:47</span><i></i></div><div class="island"></div>
+    <div class="st"><div class="bars"><span><i id="bar2"></i></span><span></span><span></span></div>
+      <div class="sh"><img src="assets/icon.png"><div>The Bitter<br><small>à l’instant</small></div></div>
+      <div data-a="up 32.85 .55"><img class="pst" src="assets/dune.jpg"></div>
+      <p class="lbl" data-a="fade 33.1 .4">Le verdict est tombé</p>
+      <p class="big num" data-a="pop 33.15 .5"><span data-count="0 6.7 33.15 .9 1">6,7</span><small>/10</small></p>
+      <p class="ttl" data-a="up 33.4 .45">Dune, deuxième partie</p>
+      <div class="prow" id="prow"></div>
+      <p class="wmk" data-a="fade 34.3 .5">The Bitter<i>.</i></p></div>
+    <div class="glare"></div></div></div></div>
 </div></section>
 
+<!-- 10 · La fin : le fond monte en fondu, puis le logo, le nom et « Lien en bio » -->
+<section class="shot" data-t="36.5 41"><div class="safe ctr" style="gap:56px">
+  <div data-a="soft 36.75 1"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm cream" data-a="soft 37.1 .9">The Bitter<i>.</i></p>
+  <p data-a="soft 37.8 .8"><span class="bio">Lien en bio</span></p>
+</div></section>
+
+<div class="layer" id="fly" style="z-index:5;pointer-events:none"></div>
+<div id="grain"></div>
+
+<script src="motion-engine.js"></script>
 <script>
 {
-const DURATION=21.7, FPS=60;
-const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
-const G=[{n:'Inès',c:'#C2553A',note:9,said:'Chef-d’œuvre',cr:[9,9,10,9]},{n:'Hugo',c:'#3F5E8C',note:7,said:'Très bon',cr:[8,7,8,6]},{n:'Lucas',c:'#8A6A2E',note:4,said:'J’ai dormi',cr:[3,5,6,4]},{n:'Sarah',c:'#8A6A9A',note:null,said:'Trop long'}];
-const PUB=8.1, CHECKS=[5.0,5.45,5.9];
-const fr=(n,d=1)=>n.toFixed(d).replace('.',',');
-/* construction */
-const av=(m,sm,ring,okId)=>`<span class="av${sm?' sm':''}${m.note==null?' wait':''}" style="background:${m.c}">${m.n[0]}${m.note!=null?`<span class="ok"${okId?` id="${okId}"`:''} style="border-color:${ring}">${CHECK}</span>`:''}</span>`;
-const row=(id,ring,ml,pre)=>{document.getElementById(id).innerHTML=G.map((m,i)=>`<div style="margin-left:${i?ml:0}px;box-shadow:0 0 0 10px ${ring}"${pre?` data-a="left ${pre+i*.08} .4"`:''}>${av(m,true,ring,id==='row3'&&m.note!=null?'ok'+i:'')}</div>`).join('')};
-document.getElementById('faces').innerHTML=G.map((m,i)=>`<div data-a="pop ${1.85+i*.5} .45"><div style="display:flex;flex-direction:column;align-items:center;gap:26px;transform:translateY(${i%2?60:0}px) rotate(${[-3,2,3,-2][i]}deg)"><span class="av" style="background:${m.c}">${m.n[0]}</span><span class="bub">${m.said}</span></div></div>`).join('');
-row('row3','var(--sand)',-26,4.45);row('row4','var(--sand)',-26);row('row8','#111',-22);
+/* ===== Groupe de démonstration (prénoms, notes, critères) ===== */
+/* photo : assets/profils/<fichier>.jpg (banque d'images libre, hors git) ; sans photo, l'initiale sur l'aplat */
+const G=[{n:'Inès',ph:'ines',f:1,c:'#C2553A',note:9,said:'Chef-d’œuvre',cr:[9,9,10,9]},{n:'Hugo',ph:'hugo',c:'#3F5E8C',note:7,said:'Très bon',cr:[8,7,8,6]},
+  {n:'Lucas',ph:'lucas',c:'#8A6A2E',note:4,said:'J’ai dormi',cr:[3,5,6,4]},{n:'Sarah',ph:'sarah',f:1,c:'#8A6A9A',note:null,said:'Trop long'}];
+const PUB=8.1;
+/* ============================================================== */
+const CHECKS=[7.4,7.9,8.4], TAP=32.1, ROT=[-3,2,3,-2];
+/* glissement des visages du plan 2 vers la rangée du plan 3 */
+const FLY0=6.0, FLY=.75, LAND=FLY0+FLY+3*.06;
+const $=id=>document.getElementById(id), fr=(n,d=1)=>n.toFixed(d).replace('.',',');
+const CHECK='<svg viewBox="0 0 24.93 24.93" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+const bg=c=>`background:${c}`;  /* aplat, comme dans l'app */
+const av=(m,{ring='var(--sand)',ok=true,id='',s=''}={})=>`<span class="av${m.note==null?' wait':''}" style="${bg(m.c)}${s?`;--s:${s}px`:''}">${m.n[0]}<img class="ph" src="assets/profils/${m.ph}.jpg" alt="" onerror="this.remove()">${ok&&m.note!=null?`<span class="ok"${id?` id="${id}"`:''} style="border-color:${ring}">${CHECK}</span>`:''}</span>`;
+const who=(m,o={})=>`<div class="who">${av(m,o)}<span class="nm${m.note==null?' wait':''}">${m.n}</span></div>`;
+/* 2 · les visages, posés de travers */
+$('faces').innerHTML=G.map((m,i)=>`<div data-a="pop ${3.0+i*.55} .5"><div style="display:flex;flex-direction:column;align-items:center;gap:30px;transform:translateY(${i%2?60:0}px) rotate(${ROT[i]}deg)"><div class="who">${av(m,{ok:false,s:180})}<span class="nm${m.note==null?' wait':''}" data-out="fade 5.85 .25">${m.n}</span></div><span class="bub" data-out="fade 5.85 .25">${m.said}</span></div></div>`).join('');
+/* 3, 4, 8 · rangées avec prénoms */
+$('row3').innerHTML=G.map((m,i)=>`<div class="who">${av(m,{id:m.note!=null?'ok'+i:'',s:170})}<span class="nm${m.note==null?' wait':''}" data-a="fade ${6.55+i*.06} .4">${m.n}</span></div>`).join('');
+$('fly').innerHTML=G.map(m=>av(m,{ok:false,s:180})).join('');
+$('row4').innerHTML=G.map(m=>who(m,{s:170})).join('');
+$('row8').innerHTML=G.map(m=>who(m,{ring:'#2a1d14'})).join('');
+/* 6 · la réglette */
 const rated=G.filter(m=>m.note!=null);
-document.getElementById('rul').insertAdjacentHTML('beforeend',rated.map((m,i)=>`<div class="pt" style="left:${m.note*10}%" data-a="drop ${12.15+i*.42} .5">${av(m,true,'#143326')}<b>${fr(m.note)}</b></div>`).join('')+`<div class="pub" style="left:${PUB*10}%" data-a="up 13.2 .4"><i></i><span>Public ${fr(PUB)}</span></div>`);
-document.getElementById('crit').innerHTML=['Écriture','Jeu','Visuel','Son'].map((l,k)=>`<div class="cc"><span id="cl${k}">${l}</span><span class="t2">${rated.map((m,j)=>`<i data-slide="${m.cr[k]} ${14.95+k*.28+j*.05} .55" style="background:${m.c}"></i>`).join('')}</span></div>`).join('');
-/* moteur */
-const E={out:x=>1-Math.pow(1-x,3),back:x=>{const c=1.6,c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)},in:x=>x*x*x,io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
-const k=(t,s,d,e='out')=>E[e](Math.min(1,Math.max(0,(t-s)/d)));
-const shots=[...document.querySelectorAll('.shot')].map(el=>{const [a,b]=el.dataset.t.split(' ').map(Number);return{el,a,b}});
-const anims=[...document.querySelectorAll('[data-a]')].map(el=>{const [ty,s,d]=el.dataset.a.split(' ');return{el,ty,s:+s,d:+d}});
-const outs=[...document.querySelectorAll('[data-out]')].map(el=>{const [ty,s,d]=el.dataset.out.split(' ');return{el,ty,s:+s,d:+d}});
-const counts=[...document.querySelectorAll('[data-count]')].map(el=>{const [f,to,s,d,dec]=el.dataset.count.split(' ').map(Number);return{el,f,to,s,d,dec}});
-const grows=[...document.querySelectorAll('[data-w]')].map(el=>{const [s,d]=el.dataset.w.split(' ').map(Number);return{el,s,d}});
-const slides=[...document.querySelectorAll('[data-slide]')].map(el=>{const [v,s,d]=el.dataset.slide.split(' ').map(Number);return{el,v,s,d}});
-const IN={
- up:(p,q)=>[`translateY(${(1-p)*80}px)`,p],
- fade:(p)=>['',p],
- pop:(p,q)=>[`scale(${.55+.45*k(q,0,1,'back')})`,Math.min(1,q*2.5)],
- left:(p)=>[`translateX(${(1-p)*-160}px)`,p],
- drop:(p,q)=>[`translateY(${(1-k(q,0,1,'back'))*-140}px)`,Math.min(1,q*3)],
- rise:(p)=>[`translateY(${(1-p)*700}px) rotate(${(1-p)*-6}deg)`,Math.min(1,p*2)],
- story:(p)=>[`translateY(${(1-p)*500}px) rotate(${-4*p}deg) scale(${.8+.2*p})`,Math.min(1,p*2)],
-};
-const OUT={flyup:(p)=>[`translateY(${-1500*p}px) rotate(-4deg)`,1],fade:(p)=>['',1-p]};
-const greenAt=t=>{ /* le vert entre au drop (8,8 s), sort au plan 7 (14,5 s), revient pour la fin (20,5 s) */
-  if(t<8.8)return 0; if(t<14.5)return k(t,8.8,.32,'out'); if(t<20.5)return 1-k(t,14.5,.24,'in'); return k(t,20.5,.32,'out')};
-function render(t){
-  const g=greenAt(t);
-  const gr=document.getElementById('green');
-  if(t>=14.5&&t<20.5)gr.style.clipPath=`inset(0 0 ${(1-g)*100}% 0)`;else gr.style.clipPath=`circle(${g*120}% at 50% 46%)`;
-  for(const s of shots){
-    const vis=t>=s.a&&t<s.b+.12;
-    s.el.style.visibility=vis?'visible':'hidden';
-    if(!vis)continue;
-    const leave=k(t,s.b,.12,'in');
-    const push=1+.025*Math.min(1,Math.max(0,(t-s.a)/(s.b-s.a)));
-    s.el.style.opacity=1-leave;
-    s.el.style.transform=`scale(${push*(1-.05*leave)})`;
-  }
-  for(const a of anims){const q=Math.min(1,Math.max(0,(t-a.s)/a.d));const p=E.out(q);const [tr,op]=IN[a.ty](p,q);a.el.style.transform=tr;a.el.style.opacity=op}
-  for(const o of outs){if(t<o.s)continue;const p=k(t,o.s,o.d,'in');const [tr,op]=OUT[o.ty](p);if(tr)o.el.style.transform=tr;o.el.style.opacity=Math.min(+o.el.style.opacity,op)}
-  for(const c of counts){c.el.textContent=fr(c.f+(c.to-c.f)*k(t,c.s,c.d,'out'),c.dec)}
-  for(const w of grows){w.el.style.width=(k(t,w.s,w.d,'io')*100)+'%'}
-  for(const s of slides){s.el.style.left=(k(t,s.s,s.d,'out')*s.v*10)+'%';s.el.style.opacity=t<s.s?0:Math.min(1,(t-s.s)/.12)}
-  /* coches et compteur du plan 3 */
-  let n=0;CHECKS.forEach((c,i)=>{const q=Math.min(1,Math.max(0,(t-c)/.35));const el=document.getElementById('ok'+i);if(el){el.style.transform=`scale(${k(t,c,.35,'back')})`;el.style.opacity=q>0?1:0}if(t>=c+.08)n++});
-  document.getElementById('nb').textContent=n;
-  /* points du plan 4 qui respirent */
-  document.querySelectorAll('#dots4 i').forEach((d,i)=>{d.style.opacity=.3+.7*(.5+.5*Math.sin((t-7.6)*7-i*1.1))});
-  /* l'écriture passe au vert au plan 7 */
-  document.getElementById('cl0').style.color=t>16.3?'var(--forest)':'';
-  /* le doigt sur « Partager en story » */
-  const tp=k(t,19.35,.25,'out'), rel=k(t,19.6,.4,'out');
-  const tap=document.getElementById('tap');tap.style.opacity=t<19.2?0:Math.min(1,(t-19.2)/.15);tap.style.transform=`scale(${1-.18*tp+.18*rel})`;
-  const ring=document.getElementById('ring');ring.style.opacity=t<19.45?0:1-rel;ring.style.transform=`scale(${1+1.2*rel})`;
-}
-window.render=render;window.DURATION=DURATION;window.FPS=FPS;
-render(0);
-if(!navigator.webdriver){let t0=performance.now();const loop=n=>{render(((n-t0)/1000)%DURATION);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+const lucas=G[2];
+$('rul').insertAdjacentHTML('beforeend',`<div style="position:absolute;left:${lucas.note*10}%;top:-40px;width:0;display:flex;justify-content:center;z-index:2"><span class="bub sm dn" data-a="pop 18.46 .45">${lucas.said}</span></div>`);
+$('rul').insertAdjacentHTML('beforeend',
+  Array.from({length:11},(_,i)=>`<span class="tk" style="left:${i*10}%" data-a="fade ${16.46+i*.03} .3"></span>`).join('')+
+  rated.map((m,i)=>`<div class="pt" id="pt${i}" style="left:${m.note*10}%" data-a="drop ${16.81+i*.45} .55">${av(m,{ring:'#143326'})}<span class="nt num">${fr(m.note)}</span><span class="nm">${m.n}</span></div>`).join('')+
+  `<div class="pub" style="left:${PUB*10}%" data-a="fade 18.21 .4"><span>Public ${fr(PUB)}</span><i></i></div>`);
+/* 7 · critère par critère */
+$('leg').innerHTML=rated.map(m=>`<span>${av(m,{ok:false})}${m.n}</span>`).join('');
+$('crit').innerHTML=['Écriture','Jeu','Visuel','Son'].map((l,k)=>`<div class="cc" id="cc${k}"><span id="cl${k}">${l}</span><span class="t2">${rated.map((m,j)=>av(m,{ok:false}).replace('<span class="av','<span data-slide="'+m.cr[k]+' '+(21.78+k*.3+j*.06)+' .6" class="av')).join('')}</span></div>`).join('');
+const W=rated.map(m=>m.cr[0]);$('gap').textContent=Math.max(...W)-Math.min(...W);
+/* 8 · les rôles : la note la plus haute et la plus basse du groupe */
+const hi=rated.reduce((a,m)=>m.note>a.note?m:a), lo=rated.reduce((a,m)=>m.note<a.note?m:a);
+$('roles').innerHTML=[[hi,hi.f?'La plus généreuse':'Le plus généreux',25.92],[lo,lo.f?'La plus sévère':'Le plus sévère',27.07]].map(([m,r,t])=>
+  `<div class="role" data-a="up ${t} .55">${av(m,{ok:false})}<div><small>${r}</small><b>${m.n}</b></div><span class="nt num">${fr(m.note)}</span></div>`).join('');
+
+$('prow').innerHTML=G.map((m,i)=>`<div class="c${m===lo?' low':''}" data-a="pop ${33.65+i*.12} .45">${av(m,{ok:false})}<b class="num">${m.note==null?'–':fr(m.note)}</b></div>`).join('');
+
+Motion({duration:41,
+  green:t=>{const c=x=>Math.min(1,Math.max(0,x));
+    if(t<21.33)return[c((t-12.2)/.32),'circle'];   // le vert s'ouvre sur la note du groupe
+    if(t<25.67)return[1-c((t-21.33)/.24),'wipe'];    // se replie pour la carte des critères
+    if(t<30)return[c((t-25.67)/.32),'circle'];    // revient pour les rôles
+    if(t<32.4)return[1-c((t-30)/.24),'wipe'];      // se replie pour la story
+    return[c((t-32.4)/.36),'circle']},             // et revient quand la story s'ouvre en grand
+  custom:(t,{k,clamp})=>{
+    /* coches et compteur du plan 3 */
+    let n=0;CHECKS.forEach((c,i)=>{const el=$('ok'+i);if(el){el.style.transform=`scale(${k(t,c,.35,'back')})`;el.style.opacity=t<c?0:1}if(t>=c+.08)n++});
+    $('nb').textContent=n;
+    /* les visages glissent du plan 2 à la rangée du plan 3 */
+    if(window.FL){const fa=[...$('faces').querySelectorAll('.av')], ra=[...$('row3').querySelectorAll('.av')], fl=[...$('fly').children];
+      G.forEach((m,i)=>{const s0=FLY0+i*.06, p=k(t,s0,FLY,'io'), on=t>=FLY0&&t<LAND+.02;
+        const [a,b]=[FL.a[i],FL.b[i]], x=a.x+(b.x-a.x)*p, y=a.y+(b.y-a.y)*p, sz=180+(170-180)*p;
+        const f=fl[i];f.style.display=on?'grid':'none';f.style.width=f.style.height=sz+'px';f.style.fontSize=sz*.4+'px';
+        f.style.left=x-sz/2+'px';f.style.top=y-sz/2+'px';f.style.transform=`rotate(${ROT[i]*(1-p)}deg) scale(${a.s+(b.s-a.s)*p})`;
+        fa[i].style.opacity=t>=FLY0?0:1; ra[i].style.opacity=t>=LAND+.02?1:0;});}
+    /* Lucas se détache quand on l'appelle */
+    const l=k(t,19.11,.45,'back');$('pt2').querySelector('.av').style.transform=`scale(${1+.14*l})`;
+    $('pt2').querySelector('.nm').style.color=t>19.11?'var(--cream)':'';
+    /* l'écriture se surligne */
+    const h=k(t,23.53,.4);$('cc0').style.background=`rgba(62,82,56,${.09*h})`;$('cl0').style.color=t>23.53?'var(--forest)':'';
+    /* barre de progression de la story */
+    $('bar').style.width=clamp((t-30.3)/3)*100+'%';$('bar2').style.width=clamp((t-32.7)/4)*100+'%';
+    /* le doigt sur « Partager en story » */
+    const tp=k(t,TAP-.15,.25), rel=k(t,TAP+.1,.4);
+    $('tap').style.opacity=t<TAP-.3?0:Math.min(1,(t-TAP+.3)/.15);$('tap').style.transform=`scale(${1-.18*tp+.18*rel})`;
+    $('ring').style.opacity=t<TAP-.05?0:1-rel;$('ring').style.transform=`scale(${1+1.2*rel})`;
+    /* calque de fin : fondu lent */
+    const e=k(t,36.2,1.1,'io');$('endg').style.opacity=e;$('endg').style.transform=`scale(${1.08-.08*e})`;
+  }});
+/* positions de départ et d'arrivée du glissement, mesurées une fois */
+const ctr=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,s:r.width/el.offsetWidth}};
+window.FL=null;render(FLY0);const A=[...$('faces').querySelectorAll('.av')].map(el=>{const c=ctr(el);c.s=+el.closest('.shot').style.transform.match(/[\d.]+/)[0];return c});
+render(LAND);const B=[...$('row3').querySelectorAll('.av')].map(el=>{const c=ctr(el);c.s=+el.closest('.shot').style.transform.match(/[\d.]+/)[0];return c});
+window.FL={a:A,b:B};render(0);
 }
 </script>
 </body>

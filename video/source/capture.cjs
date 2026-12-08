@@ -19,7 +19,10 @@ const opt = Object.fromEntries(rest.map((a) => a.replace(/^--/, '').split('=')))
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   await page.goto(pathToFileURL(path.resolve(html)).href);
   await page.evaluate(async () => {
+    // Inter vient de Google Fonts : sans elle, le texte sort dans une autre police. On l'attend, sinon on s'arrête.
+    await Promise.all(['400', '700', '800', '900'].map((w) => document.fonts.load(`${w} 40px Inter`)));
     await document.fonts.ready;
+    if (!document.fonts.check('900 40px Inter')) throw new Error('Police Inter non chargée : vérifier la connexion et relancer.');
     await Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r)))));
   });
   const { duration, fps } = await page.evaluate(() => ({ duration: window.DURATION, fps: window.FPS }));

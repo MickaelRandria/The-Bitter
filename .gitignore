@@ -52,3 +52,12 @@ video/out/
 video/sfx/
 video/voix/
 video/musiques/
+
+# Photos de profil de démonstration (banque d’images), non commitées
+video/source/assets/profils/
+video/source/assets/carte-*.png
+# planche : images, vidéos et page construite (affiches et photos dedans), hors dépôt public
+video/planche/img/
+video/planche/video/
+video/planche/*.mp4
+video/planche/index.html

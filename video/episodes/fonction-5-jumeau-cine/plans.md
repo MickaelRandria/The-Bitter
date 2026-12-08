@@ -29,6 +29,6 @@ Les images sont tirées de la vidéo.
 
 ## Texte sous la vidéo
 
-Dans ta bande, qui a vraiment les mêmes goûts que toi ? Spoiler : pas celle que tu crois. Tag ton jumeau ciné.
+Dans les Stats de The Bitter, l’onglet Amis compare tes notes à celles de ta bande, sur les films notés en commun dans vos Espaces : ton pourcentage d’accord avec chacun, et ton jumeau ciné. C’est qui, le tien ? Tag-le. Lien en bio.
 
 #cinema #amis #cinephile #stats #thebitter

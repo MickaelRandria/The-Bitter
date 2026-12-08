@@ -8,8 +8,8 @@ du bloc « À coller dans ElevenLabs » de episodes/<épisode>/voix-off.md (paus
 entre les répliques). Le script coupe aux pauses, pose chaque réplique à la seconde du
 tableau « Calage », et écrit deux fichiers :
 
-    video/out/<épisode>-voix.mp4        avec la voix
-    video/out/<épisode>-sans-voix.mp4   la même vidéo, muette
+    video/out/<épisode>/<épisode>-voix.mp4        avec la voix
+    video/out/<épisode>/<épisode>-sans-voix.mp4   la même vidéo, muette
 
 Pas de bruitages : la référence, ce sont les films produit Apple (voix et musique,
 la musique se pose dans TikTok).
@@ -54,7 +54,7 @@ def split(x):
     return [x[max(0, a * hop - pad):b * hop + pad] for a, b in segs]
 
 def video_name(ep):
-    return os.path.join(ROOT, 'out', ep + '.mp4')
+    return os.path.join(ROOT, 'out', ep, ep + '.mp4')
 
 def duration(path):
     err = subprocess.run([FFMPEG, '-i', path], capture_output=True).stderr.decode('utf-8', 'replace')
@@ -83,14 +83,14 @@ def build(ep):
     speech = mix[np.abs(mix) > 0.02]
     mix *= 10 ** (TARGET / 20) / (np.sqrt((speech ** 2).mean()) + 1e-9)
     mix = np.clip(mix, -0.89, 0.89)
-    wav = os.path.join(ROOT, 'out', ep + '-voix.wav')
+    wav = os.path.join(ROOT, 'out', ep, ep + '-voix.wav')
     with wave.open(wav, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((mix * 32767).astype(np.int16).tobytes())
     run = lambda *a: subprocess.run([FFMPEG, '-y', '-loglevel', 'error', *a], check=True)
     run('-i', src, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ac', '2',
-        '-shortest', os.path.join(ROOT, 'out', ep + '-voix.mp4'))
-    run('-i', src, '-c', 'copy', '-an', os.path.join(ROOT, 'out', ep + '-sans-voix.mp4'))
+        '-shortest', os.path.join(ROOT, 'out', ep, ep + '-voix.mp4'))
+    run('-i', src, '-c', 'copy', '-an', os.path.join(ROOT, 'out', ep, ep + '-sans-voix.mp4'))
     os.remove(wav)
     print(f'{ep} : -voix.mp4 et -sans-voix.mp4')
 
