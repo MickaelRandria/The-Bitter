@@ -161,6 +161,68 @@ sub(" ['À fabriquer','#e08a5a',[['','Fonction 2 · Ton abonnement ciné est-il 
 sub("   ['fonction-3','Fonction 3 · Le billet','Samedi 12 décembre · cover et texte prêts','À valider'],",
     "   ['fonction-2','Fonction 2 · Ton abonnement ciné est-il rentabilisé ?','Jeudi 10 décembre · fabriquée le 7, cover et texte prêts','À valider : version 4, musique de Gambi calée sur le beat'],\n   ['fonction-3','Fonction 3 · Le billet','Samedi 12 décembre · cover et texte prêts','À valider'],")
 
+# 3 octies. Le suivi refait (8 décembre) : dans le langage de l'app, en direct depuis la base « videos » de la planche.
+# La logique est dans suivi.js, le style dans suivi.css. Nouveau calendrier : un Verdict 2 sur une sortie du 9 décembre,
+# Dune passe en Verdict 3 (le film du Verdict 2 est Behemoth!, choisi le 8) ; le billet glisse au lundi 14, le jumeau au samedi 19.
+sub("</style>", (D / 'suivi.css').read_text(encoding='utf-8') + "</style>")
+sub("const BOARD=[", (D / 'suivi.js').read_text(encoding='utf-8') + "\nconst BOARD=[")
+sub("$('info').innerHTML=boardHTML();$('reel').innerHTML='';$('foot').innerHTML=CAL;",
+    "$('info').innerHTML='<div id=\"sv\"></div>';SV.mount($('sv'));$('reel').innerHTML='';$('foot').innerHTML='';")
+sub("<title>Planches TikTok The Bitter</title>",
+    "<title>Planches TikTok The Bitter</title>\n<meta name=\"claude:search\" content=\"Planche de montage et suivi des vidéos TikTok de The Bitter, une app de notes de films. On y lit chaque vidéo en animatique, plan par plan, avec son texte à publier. L’onglet Suivi montre la file de publication en direct : covers en grand, vidéos montées d’avance, statuts et dates modifiables dans une feuille.\">")
+sub("{id:'suivi',tab:'<b>Suivi</b> · toutes les vidéos',board:true}", "{id:'suivi',tab:'<b>Suivi</b> · la file',board:true}")
+sub("'À publier le <b>mardi 8 décembre</b>, vers 19 h'", "'Publiée le <b>mardi 8 décembre</b>, vers 19 h'")
+sub("'À publier le <b>lundi 14 décembre</b>'", "'À publier le <b>samedi 19 décembre</b>'")
+sub("'À publier le <b>samedi 12 décembre</b>'", "'À publier le <b>lundi 14 décembre</b>'")
+sub("Dune : Deuxième partie prépare le Verdict 2, sur la Troisième partie qui sort le 16", "Dune : Deuxième partie prépare le Verdict 3, sur la Troisième partie qui sort le 16")
+sub("const UPCOMING=['<b>Le verdict 2</b> · Dune : Troisième partie, à venir'];",
+    "const UPCOMING=['<b>Le verdict 2</b> · Behemoth!','<b>Le verdict 3</b> · Dune : Troisième partie'];")
+a = h.index('const CAL=`'); b = h.index('</table></div>`;') + len('</table></div>`;')
+h = h[:a] + '''const CAL=`<div class="box"><h2>Le rythme des deux séries</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">L’état en direct est dans l’onglet Suivi.</p><table class="cal">
+<tr><td>dim. 6 déc.</td><td class="v">Le verdict 1 · Changer l’eau des fleurs, publié</td></tr>
+<tr><td>mar. 8</td><td>Fonction 1 · Noter en groupe, publiée</td></tr>
+<tr><td>mer. 9</td><td>Séance de Behemoth! (sorti le 2)</td></tr>
+<tr><td>jeu. 10</td><td>Fonction 2 · Ton abo ciné</td></tr>
+<tr><td>sam. 12</td><td class="v">Le verdict 2 · Behemoth!</td></tr>
+<tr><td>lun. 14</td><td>Fonction 3 · Le billet</td></tr>
+<tr><td>mer. 16</td><td>Séance de Dune : Troisième partie</td></tr>
+<tr><td>jeu. 17</td><td class="v">Le verdict 3 · Dune : Troisième partie</td></tr>
+<tr><td>sam. 19</td><td>Fonction 4 · Ton jumeau ciné</td></tr>
+<tr><td>lun. 21</td><td>Fonction 5 · On se fait un ciné ? (proposé)</td></tr>
+<tr><td>mer. 23</td><td>Fonction 6 · Quoi regarder ce soir (proposé)</td></tr>
+</table></div>`;''' + h[b:]
+
+# 3 nonies. Le verdict 2 · Behemoth! (fabriqué le 8 décembre) : fiche entre la Fonction 2 et le billet.
+v2 = r"""{id:'verdict-2',tab:'<b>Le verdict 2</b> · Behemoth!',pre:'v2',cover:'v2-cover',
+ title:'Le verdict 2 : Behemoth!, neuf compositeurs pour un film',
+ lead:'Le film de Tony Gilroy avec Pedro Pascal, en violoncelliste. <b>Neuf compositeurs de légende pour une seule musique</b> : on ouvre là-dessus, et la réponse tombe au critère Son. Ta note, 7,1, est au-dessus de la France (6,2 et 6,4) et <b>pile celle de la presse américaine</b> (Metacritic 71).',
+ video:'video/verdict-2.mp4',blob:'V2V',
+ videoNote:'<b>Avec la musique, tout calé sur le beat.</b> 38,9 s. Make Mine Salty (The Behemoth! Collective, Haley Reinhart) démarre à <b>1:09,5</b> du morceau : chaque coupe tombe sur un temps (89 par minute), la basse se retire sur « J’ai tendu l’oreille », chaque critère arrive sur une frappe, puis la musique se coupe : <b>les trois points du « Le verdict » s’allument sur les trois coups dans le silence</b>, et le groupe revient pile sur le 7,1. Pour publier : la version sans musique, puis le morceau remis dans TikTok à 1:09,5.',
+ facts:['<b>1080 × 1920</b>, 38,9 s, 60 i/s','En salle depuis le <b>mercredi 2 décembre</b>','À publier le <b>samedi 12 décembre</b>','Couleur : <b>le bleu canard de l’affiche</b>'],
+ warn:'<b>Vraies notes</b> : les tiennes (écriture 7, jeu 8, visuel 5,5, son 8, moyenne 7,1) et celles d’Internet relevées le 8 décembre : AlloCiné spectateurs 3,1/5 (188 notes) et presse 3,2/5 (25 titres), soit 6,2 et 6,4 sur 10 ; Metacritic 71/100 (45 critiques). SensCritique n’a pas de fiche pour ce film et IMDb n’a pas pu être lu. Cover : repère de série proposé, le numéro en point de liste comme les Fonctions (« 2. Ma note ? »).',
+ cap:'Behemoth!, de Tony Gilroy (Michael Clayton, la série Andor), en salle depuis le 2 décembre. Pedro Pascal y joue un violoncelliste qui rentre à Los Angeles après vingt ans de tournées ; il a appris le violoncelle pour le rôle. La musique est signée par neuf compositeurs, dont Michael Giacchino, Alan Silvestri et James Newton Howard, et l’Académie des Oscars l’a jugée inéligible pour cette raison. 2 h 07. Tu l’as vu ? Tu lui mets combien ? Note tes films sur The Bitter, lien en bio.',
+ tags:'#behemoth #pedropascal #tonygilroy #critiquefilm #cinema #thebitter',
+ shots:[
+ [0,3.4,'L’accroche','',[['Texte','« Moi vs Internet », puis « Neuf compositeurs », leurs neuf noms en pastilles, « sur un seul film. » et « Ça donne quoi ? ».']]],
+ [3.4,5.12,'Le film','le cercle s’ouvre, sur un temps',[['Objet','L’affiche monte sur son propre flou, « Tony Gilroy, avec Pedro Pascal » dessous.']]],
+ [5.12,6.7,'J’ai tendu l’oreille','la basse se retire',[['Mouvement','L’affiche part en haut à gauche, la phrase arrive.'],['Texte','La relance garde les neuf compositeurs en tête jusqu’au critère Son.']]],
+ [6.7,10.4,'Écriture · 7','la carte sur le temps fort, une frappe',[['Objet','La carte de notation de l’app, curseur bleu canard.'],['Texte','« Un puzzle de souvenirs, malin, mais un peu long. »']]],
+ [10.4,12.65,'Jeu · 8','une frappe',[['Texte','« Pedro Pascal porte tout, archet compris. »']]],
+ [12.65,13.97,'Visuel · 5,5','une frappe',[['Texte','« Propre, sans plus. »']]],
+ [13.97,16.07,'Son · 8','la réponse à l’accroche',[['Texte','« Neuf compositeurs, et ça s’entend. »']]],
+ [16.07,17.6,'L’attente','la musique se coupe',[['Objet','Les quatre curseurs restent, la pilule « Le verdict » arrive sur le premier coup.'],['Mouvement','Ses trois points s’allument un à un sur les trois coups suivants.']]],
+ [17.6,19.68,'La note','le groupe revient',[['Bascule','Le fond passe sur l’affiche floutée, la note défile jusqu’à 7,1.']]],
+ [19.68,25.65,'Mon avis','',[['Texte','« Un récit qui s’étire, » puis « mais Pascal et la musique emportent tout. », tapé lettre par lettre.'],['Geste','Tap sur « Publier », qui passe au bleu « Publié ».']]],
+ [25.65,30.99,'Ce qu’en dit Internet','la chute',[['Objet','La carte : « Mitigé en France », 6,2 (spectateurs), 6,4 (presse), 7,1 (presse américaine) en bleu.'],['Texte','« Pile comme les Américains. »']]],
+ [30.99,34.2,'La question','',[['Texte','« Et toi, tu mets combien ? », seule et en grand.']]],
+ [33.9,38.9,'La fin','fondu, la musique s’éteint',[['Forme','Logo, « The Bitter. » et « Lien en bio ».']]]],
+ foot:CAL+`<div class="box"><h2>Contrôle</h2><ul><li><b>Format</b> : « Je note Behemoth! sur 10 » et « Moi vs Internet ».</li><li><b>Rupture</b> : la France boude (6,2 et 6,4), ta note tombe pile sur celle de la presse américaine (7,1).</li><li><b>Question</b> « Ça donne quoi ? » posée à 2 s, résolue au Son (14 s), puis « qui a raison ? » résolue à 27 s.</li><li><b>Chutes</b> : les neuf compositeurs de l’accroche reviennent au critère Son.</li><li><b>Partage</b> : « Il a mis 7,1, comme la presse américaine. Toi t’en as pensé quoi ? »</li></ul></div>`},
+"""
+a = h.index("{id:'fonction-3',tab:'<b>Fonction 3</b> · Le billet'")
+h = h[:a] + v2 + h[a:]
+sub("const UPCOMING=['<b>Le verdict 2</b> · Behemoth!','<b>Le verdict 3</b> · Dune : Troisième partie'];",
+    "const UPCOMING=['<b>Le verdict 3</b> · Dune : Troisième partie'];")
+
 # 4. Images en data: (540 px, pour l'animatique et le mobile) ; les liens gardent le fichier 1080 en taille réelle
 imgs = {}
 for p in sorted((D / 'img').glob('*.jpg')):
@@ -170,6 +232,7 @@ for p in sorted((D / 'img').glob('*.jpg')):
     imgs[p.stem] = 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
 vid = base64.b64encode((D / 'f1-leger.mp4').read_bytes()).decode()
 vab = base64.b64encode((D / 'ab-leger.mp4').read_bytes()).decode()
+vv2 = base64.b64encode((D / 'v2-leger.mp4').read_bytes()).decode()
 
 sub("const src=(e,i)=>`img/${e.pre}-${i+1}.jpg`;",
     "const IMG=JSON.parse(document.getElementById('imgs').textContent);\n"
@@ -190,7 +253,8 @@ sub('<img src="img/v1-cover.jpg" style=', '<img src="img/v1-cover.jpg" data-img=
 
 data = ('<script type="application/json" id="imgs">' + json.dumps(imgs) + '</script>\n'
         '<script type="text/plain" id="f1v">' + vid + '</script>\n'
-        '<script type="text/plain" id="abv">' + vab + '</script>\n')
+        '<script type="text/plain" id="abv">' + vab + '</script>\n'
+        '<script type="text/plain" id="v2v">' + vv2 + '</script>\n')
 sub('<script>\n{', data + '<script>\n{')
 (D / 'index.html').write_text(h, encoding='utf-8')
 print(len(h.encode()) / 1e6, 'Mo,', len(imgs), 'images')

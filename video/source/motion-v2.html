@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le verdict 2 · Behemoth! (animation)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Animation du Verdict 2 (Behemoth!), sur le modèle du Verdict 1. Notes, phrases et chiffres d'Internet dans l'objet V, en bas.
+   Couleur : le bleu canard de l'affiche. Chiffres d'Internet relevés le 8 décembre (AlloCiné, Metacritic). */
+:root{--sand:#F2EFE9;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--lime:#D9FF00;--plum:#0A262D;--pink:#17788C;--sky:#8FD6E3}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.layer{position:absolute;inset:0;overflow:hidden}
+#green{background:var(--plum)}
+#green .blur{position:absolute;inset:-60px;background:url(assets/behemoth.jpg) center/cover;filter:blur(46px) saturate(1.25) brightness(.55)}
+#green .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55))}
+#endg{background:radial-gradient(130% 90% at 0% 0%,#EDEAE0 0%,#9DB0A2 18%,#3D6450 36%,#143326 58%,#050C09 85%)}
+.shot{position:absolute;inset:0;visibility:hidden}
+.safe{position:absolute;top:190px;bottom:470px;left:84px;right:150px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.ctr{align-items:center;text-align:center}
+.d{font-weight:900;letter-spacing:-.05em;line-height:.98}
+.h1{font-size:118px}.h3{font-size:72px;letter-spacing:-.045em;line-height:1.02}
+.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.cream{color:var(--cream)}.pink{color:var(--pink)}
+.poster{border-radius:34px;box-shadow:0 40px 90px rgba(0,0,0,.45);display:block}
+.card{background:#fff;border-radius:56px;padding:56px 54px;box-shadow:0 24px 70px rgba(26,26,26,.10)}
+.chead{display:flex;align-items:center;gap:28px;margin-bottom:34px}
+.chead img{width:96px;border-radius:16px}
+.chead b{font-size:44px;font-weight:900;letter-spacing:-.035em;line-height:1.02}
+.chead small{display:block;font-size:30px;font-weight:600;color:var(--mute);margin-top:6px}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr) 110px;align-items:center;gap:30px;margin:30px 0;font-size:40px;font-weight:800;letter-spacing:-.02em}
+.trk{height:22px;border-radius:20px;background:#ECE7DD;position:relative}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:20px;background:var(--ink)}
+.trk i::after{content:"";position:absolute;right:0;top:50%;width:44px;height:44px;transform:translate(50%,-50%);border-radius:50%;background:#fff;border:10px solid var(--ink)}
+.row .v{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.row.on .trk i{background:var(--pink)}.row.on .trk i::after{border-color:var(--pink)}.row.on .v{color:var(--pink)}
+.phr{position:absolute;left:0;right:0;top:0}
+.tag{border-radius:999px;padding:14px 28px;font-size:34px;font-weight:800;letter-spacing:-.02em;background:rgba(26,26,26,.08);color:var(--ink)}
+.pill{background:var(--ink);color:var(--cream);border-radius:999px;padding:34px 54px;font-size:46px;font-weight:800;letter-spacing:-.025em;display:inline-flex;align-items:center;gap:26px}
+.dots{display:inline-flex;gap:12px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--cream)}
+.netc{background:var(--cream);color:var(--ink);border-radius:56px;padding:56px 54px}
+.tone{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:14px 30px;font-size:34px;font-weight:800;margin-top:22px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}
+.nums div{font-size:30px;font-weight:700;color:var(--mute);line-height:1.2}
+.nums b{display:block;font-size:84px;font-weight:900;color:var(--ink);letter-spacing:-.05em;line-height:1;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.choice{border:6px solid var(--ink);border-radius:999px;padding:30px 46px;font-size:46px;font-weight:800;letter-spacing:-.025em;align-self:flex-start;position:relative}
+.tap{position:absolute;right:-34px;bottom:-44px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.4);border:9px solid var(--ink)}
+.logoI{width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.wm{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.wm i{font-style:normal;color:var(--lime)}
+.rev{background:var(--cream);color:var(--ink);border-radius:56px;padding:56px 54px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.rev .txt{font-size:58px;font-weight:900;letter-spacing:-.045em;line-height:1.06;margin-top:6px}
+.cur{display:inline-block;width:7px;height:.9em;background:var(--pink);vertical-align:-.08em;margin:0 -11px 0 4px;border-radius:3px}
+.pub{display:flex;justify-content:flex-end;margin-top:44px}
+.pub span{position:relative;background:var(--ink);color:var(--cream);border-radius:999px;padding:24px 46px;font-size:40px;font-weight:800;letter-spacing:-.02em}
+.pub .tap{right:-30px;bottom:-40px;width:84px;height:84px;border:8px solid var(--ink);background:rgba(255,255,255,.45)}
+.bio{display:inline-block;border:4px solid rgba(253,252,248,.75);color:var(--cream);border-radius:999px;padding:22px 46px;font-size:44px;font-weight:800;letter-spacing:-.02em}
+</style>
+</head>
+<body>
+<div class="layer" style="background:var(--sand)"></div>
+<div class="layer" id="green"><div class="blur"></div><div class="shade"></div></div>
+<div class="layer" id="endg"></div>
+
+<!-- 1 · L'accroche -->
+<section class="shot" data-t="0 3.4"><div class="safe" style="gap:30px">
+  <div data-a="fade .02 .3" style="display:flex;gap:18px;flex-wrap:wrap"><span class="tag" style="background:var(--ink);color:var(--cream)">Moi vs Internet</span><span class="tag" id="cred"></span></div>
+  <p class="d h1" data-a="up .08 .5">Neuf compositeurs</p>
+  <div id="names" style="display:flex;flex-wrap:wrap;gap:14px"></div>
+  <p class="d h3" data-a="up 1.43 .45">sur un seul film.</p>
+  <p class="d h1 pink" data-a="up 2.0 .5">Ça donne quoi&nbsp;?</p>
+</div></section>
+
+<!-- 2 · Le film -->
+<section class="shot" data-t="3.4 5.12"><div class="safe ctr" style="gap:44px">
+  <div data-a="rise 3.45 .7"><img class="poster" src="assets/behemoth.jpg" style="width:600px"></div>
+  <p class="t cream" style="font-size:42px;color:rgba(253,252,248,.8)" data-a="up 3.75 .4"><b style="color:#fff" id="dir"></b><br>avec Pedro Pascal</p>
+</div></section>
+
+<!-- 3 · La relance : la basse se retire (1:14,60 du morceau), on tend l’oreille -->
+<section class="shot" data-t="5.12 6.7"><div class="safe">
+  <div data-a="left 5.14 .45"><img class="poster" src="assets/behemoth.jpg" style="width:300px;transform:rotate(-5deg)"></div>
+  <p class="d h1 cream" data-a="up 5.3 .45">J’ai tendu l’oreille.</p>
+</div></section>
+
+<!-- 4 à 8 · Les quatre critères, puis l'attente -->
+<section class="shot" data-t="6.7 17.6"><div class="safe" style="top:400px">
+  <div class="card" data-a="up 6.72 .5"><div class="chead"><img src="assets/behemoth.jpg"><div><b id="ttl"></b><small>Ta note Bitter</small></div></div><div id="rows"></div></div>
+  <div style="position:relative;height:160px" id="phr"></div>
+  <div data-a="pop 16.07 .45" style="align-self:flex-start;margin-top:-170px"><span class="pill">Le verdict<span class="dots" id="dots"><i></i><i></i><i></i></span></span></div>
+</div></section>
+
+<!-- 9 · La note -->
+<section class="shot" data-t="17.6 19.68"><div class="safe ctr" style="gap:30px">
+  <p class="d cream" style="font-size:400px;letter-spacing:-.075em;line-height:1" data-a="pop 17.6 .45"><span id="score">0</span><span style="font-size:96px;letter-spacing:-.04em;opacity:.7">/10</span></p>
+</div></section>
+
+<!-- 9 bis · Mon avis, tapé en direct -->
+<section class="shot" data-t="19.68 25.65"><div class="safe">
+  <div class="rev" data-a="up 19.73 .5"><div class="chead"><img src="assets/behemoth.jpg"><div><b>Mon avis</b><small id="ttl2"></small></div></div>
+    <p class="txt" id="typed"></p>
+    <div class="pub"><span id="pubb">Publier<i class="tap" id="tap"></i></span></div></div>
+</div></section>
+
+<!-- 10 · Ce qu'en dit Internet -->
+<section class="shot" data-t="25.65 30.99"><div class="safe">
+  <div class="netc" data-a="up 25.7 .5"><p class="d" style="font-size:52px;letter-spacing:-.035em">Ce qu’en dit Internet</p><span class="tone" data-a="pop 26.3 .4" id="tone"></span><div class="nums"><div><b id="pub">0</b>Spectateurs français</div><div><b id="press">0</b>Presse française</div><div><b id="us" style="color:var(--pink)">0</b>Presse américaine</div></div></div>
+  <p class="d h3 cream" data-a="up 28.37 .45" id="vs"></p>
+</div><p class="t" style="position:absolute;left:84px;right:150px;bottom:400px;font-size:28px;font-weight:600;color:rgba(253,252,248,.62)" data-a="fade 25.95 .4">Notes sur 10 d’AlloCiné et Metacritic, au 8 décembre.</p></section>
+
+<!-- 11 · La question -->
+<section class="shot" data-t="30.99 34.2"><div class="safe" style="gap:34px">
+  <p class="d" style="font-size:150px;letter-spacing:-.06em;line-height:.96" data-a="up 31.09 .5" data-out="fade 33.45 .5">Et toi,<br>tu mets combien&nbsp;?</p>
+</div></section>
+
+<!-- 12 · La fin : le fond monte en fondu, puis le logo, le nom et « Lien en bio », sans à-coup -->
+<section class="shot" data-t="33.9 38.9"><div class="safe ctr" style="gap:56px">
+  <div data-a="soft 33.94 1"><img class="logoI" src="assets/icon.png"></div>
+  <p class="wm cream" data-a="soft 34.66 .9">The Bitter<i>.</i></p>
+  <p data-a="soft 35.4 .8"><span class="bio">Lien en bio</span></p>
+</div></section>
+
+<script src="motion-engine.js"></script>
+<script>
+{
+/* ===== Les notes du propriétaire (8 décembre) et les chiffres d'Internet relevés le 8 décembre ===== */
+const V={title:'Behemoth!',dir:'Tony Gilroy',seen:'Behemoth!',
+  names:['Giacchino','Silvestri','Newton Howard','Jackman','Abels','Bear','Frank','Melumad','Roberts'],
+  c:[['Écriture',7,'Un puzzle de souvenirs,<br>malin, mais un peu long.',3.36],['Jeu',8,'Pedro Pascal porte tout, archet compris.',2.25],
+     ['Visuel',5.5,'Propre, sans plus.',1.32],['Son',8,'Neuf compositeurs,<br>et ça s’entend.',2.1]],
+  review:['Un récit qui s’étire,','\nmais Pascal et la musique\nemportent tout.'],tone:'Mitigé en France',pub:6.2,press:6.4,us:7.1,
+  vs:'Pile comme les Américains.'};
+/* ========================================================= */
+const avg=V.c.reduce((a,c)=>a+c[1],0)/4;
+const $=id=>document.getElementById(id);
+$('dir').textContent=V.dir;$('cred').textContent=V.seen;$('ttl').textContent=V.title;$('ttl2').textContent=V.title;$('tone').textContent=V.tone;$('vs').innerHTML=V.vs.replace('\n','<br>');
+$('names').innerHTML=V.names.map((n,i)=>`<span class="tag" data-a="pop ${(.45+i*.075).toFixed(3)} .35">${n}</span>`).join('');
+/* Calage sur « Make Mine Salty » démarré à 1:09,48 : frappes à 7,04 · 10,40 · 12,65 · 13,97 ; la basse se coupe à 15,55,
+   les stabs tombent à 16,07 · 16,74 · 17,07 · 17,31 et le groupe revient à 17,6, sur la note. */
+const T0=7.04, ST=[];V.c.reduce((s,c)=>(ST.push(s),s+c[3]),T0);const END=16.07;
+$('rows').innerHTML=V.c.map((c,i)=>`<div class="row" id="r${i}"><span>${c[0]}</span><span class="trk"><i data-wv="${c[1]}"></i></span><span class="v" id="v${i}"></span></div>`).join('');
+$('phr').innerHTML=V.c.map((c,i)=>`<p class="d h3 phr" data-a="up ${ST[i]+.15} .4"${i<3?` data-out="fade ${ST[i+1]-.05} .15"`:` data-out="fade ${END} .2"`}>${c[2]}</p>`).join('');
+const bars=[...document.querySelectorAll('[data-wv]')];
+const tapEl=$('tap'), pubEl=$('pubb');
+Motion({duration:38.9,
+  green:t=>{const c=x=>Math.min(1,Math.max(0,x));
+    if(t<6.7)return[c((t-3.4)/.3),'circle'];
+    if(t<17.6)return[1-c((t-6.7)/.24),'wipe'];
+    if(t<30.99)return[c((t-17.6)/.32),'circle'];
+    return[1-c((t-30.99)/.24),'wipe']},
+  custom:(t,{k,fr,clamp,E})=>{
+    V.c.forEach((c,i)=>{const s=ST[i],STEP=c[3];const p=k(t,s,.55);
+      bars[i].style.width=(p*c[1]*10)+'%';
+      $('v'+i).textContent=t<s?'':fr(p*c[1]);
+      $('r'+i).style.opacity=t<s-.05?.25:1;
+      $('r'+i).classList.toggle('on',t>=s&&t<s+STEP&&t<END)});
+    document.querySelectorAll('#dots i').forEach((d,i)=>{d.style.opacity=.3+.7*clamp((t-[16.74,17.07,17.31][i])/.06)});
+    $('score').textContent=fr(avg*k(t,17.6,1.0));
+    $('pub').textContent=fr(V.pub*k(t,26.4,.8));$('press').textContent=fr(V.press*k(t,26.65,.8));$('us').textContent=fr(V.us*k(t,26.98,.8));
+    /* l'avis s'écrit : première phrase, un temps, puis le « Mais » ; le curseur clignote quand on n'écrit pas */
+    {const [a,b]=V.review, full=a+b;
+     const na=Math.round(a.length*clamp((t-20.31)/1.0)), nb=Math.round(b.length*clamp((t-21.64)/2.0));
+     const n=na+nb, typing=(t>20.31&&t<21.33)||(t>21.64&&t<23.66);
+     const blink=typing||Math.floor(t*2.4)%2===0, done=t>=24.35;
+     const br=x=>x.replace(/\n/g,'<br>');
+     const ws=Math.max(full.lastIndexOf(' ',n-1),full.lastIndexOf('\n',n-1))+1, we=(full.indexOf(' ',n)+1||full.length+1)-1, hid=x=>`<span style="opacity:0">${br(x)}</span>`;
+     $('typed').innerHTML=br(full.slice(0,ws))+'<span style="white-space:nowrap">'+full.slice(ws,n)+(done?'':`<i class="cur" style="opacity:${blink?1:0}"></i>`)+hid(full.slice(n,we))+'</span>'+hid(full.slice(we));
+     const q=clamp((t-24.1)/.35);tapEl.style.opacity=t<24.1||t>24.8?0:Math.sin(Math.PI*clamp((t-24.1)/.7));tapEl.style.transform=`scale(${1.25-.25*E.out(q)})`;
+     pubEl.firstChild.nodeValue=done?'Publié':'Publier';pubEl.style.background=done?'var(--pink)':'var(--ink)';}
+    /* calque de fin : fondu lent, pas de cercle */
+    const e=k(t,33.5,1.1,'io');$('endg').style.opacity=e;$('endg').style.transform=`scale(${1.08-.08*e})`;
+  }});
+}
+</script>
+</body>
+</html>

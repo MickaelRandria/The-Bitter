@@ -76,6 +76,11 @@ CUES = {
                (17.914, 'touche'), (18.383, 'touche'), (19.32, 'swoosh'), (24.476, 'clic'), (24.945, 'notif')]),
     'f5': ('fonction-5-jumeau-cine', [(13.4, 'clic'), (14.2, 'swoosh'), (14.6, 'notif')]),
     # Mon avis : une touche très basse par mot tapé, puis « Publié » (notif)
+    # Verdict 2 (Behemoth!) : même grammaire que le Verdict 1, plus le souffle court aux changements de plan.
+    'v2': ('verdict-2-behemoth', [(t, 'passe') for t in (5.12, 6.7, 25.65, 30.99)] + [(3.4, 'swoosh'), (17.6, 'swoosh')]
+            + [(t, 'clic') for t in (7.04, 10.40, 12.65, 13.97)]
+            + [(20.31 + (i + .5) * .25, 'touche') for i in range(4)] + [(21.64 + (i + .5) * 2 / 7, 'touche') for i in range(7)]
+            + [(24.35, 'notif'), (26.3, 'clic')]),
     'v1': ('verdict-1-changer-l-eau-des-fleurs', [(2.6, 'swoosh'), (6.55, 'clic'), (8.35, 'clic'), (10.15, 'clic'),
             (11.95, 'clic'), (15.4, 'swoosh')] + [(x, 'touche') for x in (18.08, 18.24, 18.44, 19.0, 19.77, 20.09,
             20.22, 20.54, 21.03, 21.3)] + [(21.45, 'notif'), (23.05, 'clic')]),
@@ -92,6 +97,10 @@ MUSIQUE = {
     # (0:46,22 · 46,72 · 47,17 · 47,68) tombent sur les quatre affiches suivantes ; le dernier sur Jumanji (4,742 s).
     # La basse revient à 0:49,135, sur « Sans abonnement » (6,195 s).
     'ab': ('fonction 2/Gambi - RENÉ CAOVILLA (Clip Officiel).mp3', 47.682, 4.742, -5),
+    # Make Mine Salty (Behemoth!) démarré à 1:09,48 : la basse se retire à 1:14,60 (plan 3), se coupe à 1:25,03,
+    # quatre stabs dans le silence (1:25,55 · 26,22 · 26,55 · 26,79) allument « Le verdict… », et le groupe revient
+    # à 1:27,08 sur la note (17,6 s). Toutes les coupes tombent sur un temps (89 BPM, 0,672 s).
+    'v2': ('verdict 2/The Behemoth! Collective, Haley Reinhart - Make Mine Salty (From BEHEMOTH!Audio).mp3', 87.08, 17.6, -5),
 }
 
 def duration(path):
