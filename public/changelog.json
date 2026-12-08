@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-08-scan-affiche",
+  "version": "2026-12-08-zest",
   "label": "Version du 8 décembre",
   "items": [
+    {
+      "title": "Voici Zest, ton agent ciné",
+      "body": "Touche le bouton vert en haut de chaque page, ou maintiens le +, et parle normalement. « J’ai vu Babylon, trop beau à voir » : Zest prépare ta note critère par critère (ce que tu as dit en chiffres, et ce qu’il devine de tes mots, marqué « Estimé »), joint ton avis, puis ouvre ta grille habituelle pour que tu valides. « Séance demain à 20 h à l’UGC pour Hunger Games » l’ajoute à ton calendrier, « Mets In the Mood for Love dans ma liste » la range. Rien n’est enregistré sans ton accord, et tu peux aussi taper ta phrase."
+    },
     {
       "title": "Scanne une affiche",
       "body": "Une affiche de film croisée dans la rue ? Touche le +, puis « Scanner une affiche », et prends-la en photo (ou choisis-la dans ta galerie). The Bitter lit le titre et ouvre la fiche du film, prête à mettre dans tes À voir ou tes Vus. Si plusieurs films se ressemblent, tu choisis le bon parmi deux ou trois, le film à l’affiche en premier. La photo n’est pas gardée."
@@ -297,13 +301,13 @@
   ],
   "highlights": [
     {
+      "title": "Voici Zest, ton agent ciné"
+    },
+    {
+      "title": "Scanne une affiche"
+    },
+    {
       "title": "Ton Wrapped 2026"
-    },
-    {
-      "title": "Un accueil plus léger"
-    },
-    {
-      "title": "La neige et le sapin des fêtes"
     }
   ]
 }

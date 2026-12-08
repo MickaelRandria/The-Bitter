@@ -64,6 +64,8 @@ import {
   DEFAULT_CUSTOM_WEIGHTS,
   familyValue,
   resolveStoredProfileId,
+  criterionFamily,
+  type CriterionFamily,
 } from '../config/ratingProfiles';
 import {
   buildCriteriaForProfile,
@@ -147,6 +149,18 @@ interface AddMovieModalProps {
    * calendrier ; ignorée (`ask`), App la repose une fois, juste après.
    */
   onSeance?: (choice: SeanceChoice, film: { title: string; tmdbId?: number; posterUrl?: string; runtime?: number }) => void;
+  /**
+   * Zest : les notes dites à la voix (par famille de critères) et l'avis,
+   * posés dans la grille une fois ce film chargé. Rien n'est enregistré avant
+   * le bouton habituel ; un critère non dit reste à noter, comme le critère du genre.
+   */
+  prefill?: ZestPrefill | null;
+}
+
+export interface ZestPrefill {
+  tmdbId: number;
+  families: Partial<Record<CriterionFamily, number>>;
+  comment?: string;
 }
 
 /** La sortie en salle en France (TMDB, type 3), sinon la première sortie française connue. */
@@ -273,6 +287,7 @@ const AddMovieModal: React.FC<AddMovieModalProps> = ({
   reviewOnly,
   favoriteCinema,
   onSeance,
+  prefill,
 }) => {
   const { t, language } = useLanguage();
   const dialog = useDialog(onClose, t('addMovie.newVerdict'));
@@ -484,6 +499,38 @@ const AddMovieModal: React.FC<AddMovieModalProps> = ({
       }
     }
   }, [isOpen, initialData, tmdbIdToLoad, initialStatus, initialMediaType, initialWatchedDay]);
+
+  /**
+   * Zest : ce qui a été dit à la voix rejoint la grille une fois le film
+   * chargé, puis à chaque changement de grille (le genre détecté après coup en
+   * change les clés). Ce qui a été dit l'emporte sur une note déjà enregistrée ;
+   * l'avis n'est posé qu'une fois par ouverture.
+   */
+  const prefillProfilesRef = useRef<Set<string>>(new Set());
+  const prefillCommentRef = useRef(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    prefillProfilesRef.current = new Set();
+    prefillCommentRef.current = false;
+  }, [isOpen, prefill]);
+  useEffect(() => {
+    if (!isOpen || !prefill || formData.tmdbId !== prefill.tmdbId) return;
+    if (!prefillProfilesRef.current.has(profileId)) {
+      prefillProfilesRef.current.add(profileId);
+      const values: Record<string, number> = {};
+      for (const criterion of buildCriteriaForProfile(profileId, undefined, customWeights)) {
+        const family = criterionFamily(criterion.key);
+        const value = family ? prefill.families[family] : undefined;
+        if (value != null) values[criterion.key] = value;
+      }
+      if (Object.keys(values).length) setCriteriaValues((prev) => ({ ...prev, ...values }));
+    }
+    if (!prefillCommentRef.current && prefill.comment) {
+      prefillCommentRef.current = true;
+      setFormData((prev) => ({ ...prev, comment: prefill.comment }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, prefill, formData.tmdbId, profileId]);
 
   useEffect(() => {
     if (!isOpen) return;

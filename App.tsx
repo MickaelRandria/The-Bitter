@@ -80,7 +80,7 @@ import { screeningMovie } from './utils/screeningFollowup';
 import ScreeningRatingLink from './components/ScreeningRatingLink';
 import ScreeningPromptCard from './components/ScreeningPromptCard';
 import { calendarDay } from './utils/calendarAgenda';
-import type { CinemaScreening } from './types';
+import type { CinemaScreening, CinemaScreeningInput } from './types';
 import {
   backfillProfileToSupabase,
   fetchRemoteMovies,
@@ -192,7 +192,8 @@ import { createScreening, listUpcomingScreenings } from './services/screenings';
 import { BOOKING_RETURN_EVENT, BookingReturnStep, takeBookingTrip } from './services/bookingReturn';
 import { useMyPlaces, useUpcomingScreenings } from './services/myScreenings';
 import { APPROX_NOTE } from './utils/seance';
-import { rememberCinema } from './services/cinemaMemory';
+import { knownCinemas as rememberedCinemas, rememberCinema } from './services/cinemaMemory';
+import type { ZestPrefill } from './components/AddMovieModal';
 import HomeVoteCard, { VoteRequest } from './components/HomeVoteCard';
 import VoteWaitingSheet from './components/VoteWaitingSheet';
 import { isUploadedAvatar, removeAvatarPhotos, uploadAvatarPhoto } from './services/avatarUpload';
@@ -236,6 +237,7 @@ const TicketQrSheet = lazy(() => import('./components/TicketQrSheet'));
 const BookingReturnSheet = lazy(() => import('./components/BookingReturnSheet'));
 const TicketImportModal = lazy(() => import('./components/TicketImportModal'));
 const PosterScanModal = lazy(() => import('./components/PosterScanModal'));
+const ZestModal = lazy(() => import('./components/ZestModal'));
 import {
   TOUR_STEPS,
   RATING_TOUR_STEPS,
@@ -747,6 +749,10 @@ const App: React.FC = () => {
   /** « Dicter un avis » : le choix du film, avant la fenêtre de notation. */
   const [dictatePickerOpen, setDictatePickerOpen] = useState(false);
   const [posterScanOpen, setPosterScanOpen] = useState(false);
+  /** Zest, l'agent : ouvert depuis l'en-tête ou l'appui long sur le +. */
+  const [zestOpen, setZestOpen] = useState(false);
+  /** Ce que Zest a préparé pour la grille de notation, posé une fois le film chargé. */
+  const [zestPrefill, setZestPrefill] = useState<ZestPrefill | null>(null);
   // Toutes les fermetures (enregistrement compris) : la prochaine ouverture par
   // une fiche ou par Découvrir ne doit hériter ni de « Autre chose ? » ni de la dictée.
   useEffect(() => {
@@ -3661,6 +3667,7 @@ const App: React.FC = () => {
     setAddFromNav(opts.fromNav ?? false);
     setAddFocusReview(opts.focusReview ?? false);
     setAddReviewOnly(null);
+    setZestPrefill(null);
     setAddModalSeq((n) => n + 1);
     setIsModalOpen(true);
   };
@@ -3682,6 +3689,7 @@ const App: React.FC = () => {
 
   const closeAddModal = () => {
     adventEdit.current = null;
+    setZestPrefill(null);
     setIsModalOpen(false);
     ratingScreeningRef.current = null;
     setRatingScreening(null);
@@ -3816,6 +3824,55 @@ const App: React.FC = () => {
       return;
     }
     handleNavAddMenu(kind);
+  };
+
+  // ── Zest ──────────────────────────────────────────────────────────────────
+  const zestCinemas = useMemo(() => {
+    const names = [
+      ...(activeProfile?.favoriteCinemas ?? []).map((c) => c.name),
+      ...(activeProfile?.favoriteCinema ? [activeProfile.favoriteCinema.name] : []),
+      ...rememberedCinemas(),
+    ];
+    return names.filter((name, i) => name && names.indexOf(name) === i);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeProfile?.favoriteCinemas, activeProfile?.favoriteCinema, zestOpen]);
+
+  const openZest = () => {
+    haptics.soft();
+    if (viewMode === 'SharedSpace') handleBackToFeed();
+    setZestOpen(true);
+  };
+
+  /** La note préparée par Zest : la grille habituelle s'ouvre sur ce film, remplie. */
+  const handleZestRate = (prefill: ZestPrefill) => {
+    setZestOpen(false);
+    if (mediaMode !== 'movie') setMediaMode('movie');
+    const known = findCollectionWork(activeProfile?.movies ?? [], { tmdbId: prefill.tmdbId, mediaType: 'movie' });
+    openAddModal('watched', 'movie');
+    if (known) {
+      // Déjà vu : on modifie la note (l'ancienne rejoint l'historique) ; dans la liste : on la note.
+      setEditingMovie(isWatchedWork(known) ? known : { ...known, status: 'watched', dateWatched: Date.now() });
+    } else {
+      setTmdbIdToLoad(prefill.tmdbId);
+    }
+    setZestPrefill(prefill);
+  };
+
+  const handleZestSeance = async (input: CinemaScreeningInput): Promise<boolean> => {
+    const userId = session?.user?.id;
+    if (!userId) {
+      setToastMessage(t('agenda.loginSessions'));
+      return false;
+    }
+    const result = await createScreening(userId, input);
+    if (!result.ok) {
+      setToastMessage(t('zest.seanceError'));
+      return false;
+    }
+    if (input.cinemaName) rememberCinema(input.cinemaName);
+    haptics.success();
+    setToastMessage(t('zest.seanceAdded', { title: input.title }));
+    return true;
   };
 
   const ownedStatusOf = (work: SelectedWork): OwnedStatus => {
@@ -4348,6 +4405,20 @@ const App: React.FC = () => {
 
             </div>
             <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Zest, l'agent : sur chaque page, avant la cloche. */}
+              {session?.user && (
+                <button
+                  type="button"
+                  onClick={openZest}
+                  aria-label={t('zest.open')}
+                  data-testid="zest-header"
+                  className="w-9 h-9 rounded-full grid place-items-center bg-bitter-lime text-charcoal shadow-md active:scale-90 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                >
+                  <svg viewBox="0 0 24 24" width={19} height={19} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
+                    <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+                  </svg>
+                </button>
+              )}
               {/* Le Fil du jour : sur l'accueil, avant la cloche. */}
               {/* Les notifications suivent la partie ouverte : leurs libellés
                   parlent de films, et une série n'a rien à y faire. */}
@@ -5294,6 +5365,7 @@ const App: React.FC = () => {
         paletteOpen={showPageActions}
         addMenu={navAddMenu}
         onAddMenu={handleNavAddMenu}
+        onZest={session?.user ? openZest : undefined}
         emphasize={uniqueMovies.length < 3}
         discoveryBlocked={tourActive || pendingTour !== null || activeTooltip !== null}
         selection={selection}
@@ -5575,6 +5647,20 @@ const App: React.FC = () => {
             onClose={() => setDictatePickerOpen(false)}
           />
         )}
+        {zestOpen && (
+          <ZestModal
+            movies={allMovies}
+            knownCinemas={zestCinemas}
+            onClose={() => setZestOpen(false)}
+            onRate={handleZestRate}
+            onWatchlist={(tmdbId) => handleQuickWatchlist(tmdbId, 'movie')}
+            onSeance={handleZestSeance}
+            onScan={() => {
+              setZestOpen(false);
+              setPosterScanOpen(true);
+            }}
+          />
+        )}
         {posterScanOpen && (
           <PosterScanModal
             movies={allMovies}
@@ -5600,6 +5686,7 @@ const App: React.FC = () => {
                `editingMovie` qui décide si l'on modifie ou si l'on ajoute. */
             initialData={editingMovie ?? seasonDraft}
             initialDataIsDraft={!!seasonDraft && !editingMovie}
+            prefill={zestPrefill}
             tmdbIdToLoad={tmdbIdToLoad}
             initialMediaType={mediaTypeToLoad}
             initialStatus={initialStatusForAdd}
