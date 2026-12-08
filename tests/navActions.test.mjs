@@ -72,8 +72,8 @@ test('chaque action a son libellé', () => {
 });
 
 test('le menu global dépend de la partie et reste complet depuis un espace', () => {
-  assert.deepEqual(nav.addMenuFor('movie', false), ['watched', 'watchlist', 'series', 'ticket', 'dictate']);
-  assert.deepEqual(nav.addMenuFor('tv', false), ['series', 'watched', 'watchlist', 'movie', 'ticket', 'dictate']);
+  assert.deepEqual(nav.addMenuFor('movie', false), ['watched', 'watchlist', 'series', 'ticket', 'scan', 'dictate']);
+  assert.deepEqual(nav.addMenuFor('tv', false), ['series', 'watched', 'watchlist', 'movie', 'ticket', 'scan', 'dictate']);
   assert.deepEqual(nav.addMenuFor('movie', true), nav.addMenuFor('movie', false));
   assert.deepEqual(nav.addMenuFor('tv', true), nav.addMenuFor('tv', false));
   assert.equal(nav.addMenuLabelKey('watched', 'movie'), 'nav.add.watched');

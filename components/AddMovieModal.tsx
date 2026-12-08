@@ -27,6 +27,7 @@ import {
   Check,
   PlayCircle,
   Mic,
+  ScanLine,
   Ticket,
 } from 'lucide-react';
 import { GENRES, TMDB_API_KEY, TMDB_BASE_URL, TMDB_IMAGE_URL } from '../constants';
@@ -130,7 +131,7 @@ interface AddMovieModalProps {
   /** Ouvert depuis le + de la barre : affiche la ligne « Autre chose ? » sous la recherche. */
   showShortcuts?: boolean;
   /** Raccourcis qui quittent la modale : App la ferme puis lance l'action. */
-  onShortcut?: (kind: 'series' | 'movie' | 'ticket') => void;
+  onShortcut?: (kind: 'series' | 'movie' | 'ticket' | 'scan') => void;
   /** Ouvert par « Dicter un avis » : met l'avis en avant dès que le film est choisi. */
   focusReview?: boolean;
   /**
@@ -1383,6 +1384,13 @@ const AddMovieModal: React.FC<AddMovieModalProps> = ({
                           icon={<Ticket size={14} />}
                           label={t('nav.add.ticket')}
                           onClick={() => onShortcut('ticket')}
+                        />
+                      )}
+                      {onShortcut && searchType !== 'tv' && (
+                        <ShortcutChip
+                          icon={<ScanLine size={14} />}
+                          label={t('nav.add.scan')}
+                          onClick={() => onShortcut('scan')}
                         />
                       )}
                       {dictationAvailable && (

@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-03-notifications",
-  "label": "Version du 3 décembre",
+  "version": "2026-12-08-scan-affiche",
+  "label": "Version du 8 décembre",
   "items": [
+    {
+      "title": "Scanne une affiche",
+      "body": "Une affiche de film croisée dans la rue ? Touche le +, puis « Scanner une affiche », et prends-la en photo (ou choisis-la dans ta galerie). The Bitter lit le titre et ouvre la fiche du film, prête à mettre dans tes À voir ou tes Vus. Si plusieurs films se ressemblent, tu choisis le bon parmi deux ou trois, le film à l’affiche en premier. La photo n’est pas gardée."
+    },
     {
       "title": "Un accueil qui respire",
       "body": "Le haut de l’accueil s’allège : « Films ▾ » devient le titre (touche-le pour passer aux séries), le sapin se place au centre, et le Fil du jour rejoint tes espaces dans une rangée de bulles, comme des stories. Un espace qui t’attend est entouré de vert. Les outils perdent leur cadre et le coup de cœur du mois tient dans une bannière plus basse : tes films arrivent plus vite."
