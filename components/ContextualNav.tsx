@@ -52,6 +52,8 @@ export interface ContextualNavProps {
   onPrimary: () => void;
   addMenu: AddMenuKind[];
   onAddMenu: (kind: AddMenuKind) => void;
+  /** Zest, l'agent : sa carte ouvre le menu de l'appui long. Absent hors connexion. */
+  onZest?: () => void;
   /** Collection presque vide : le + pulse doucement (motion-safe), comme avant. */
   emphasize: boolean;
   /** Visite guidée en cours ou prévue, ou bulle d'intro affichée : ni éventail ni astuce. */
@@ -906,6 +908,29 @@ function ContextualNav(props: ContextualNavProps) {
             >
               {t('nav.add.title')}
             </span>
+            {props.onZest && (
+              <button
+                type="button"
+                role="menuitem"
+                data-add="zest"
+                onClick={() => {
+                  haptics.soft();
+                  closeMenu(false);
+                  latest.current.onZest?.();
+                }}
+                className="mb-1 flex items-center gap-3 rounded-[1.2rem] bg-forest p-2.5 text-left text-white ring-[1.5px] ring-inset ring-bitter-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bitter-lime"
+              >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-bitter-lime text-charcoal">
+                  <svg viewBox="0 0 24 24" width={19} height={19} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
+                    <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+                  </svg>
+                </span>
+                <span className="grid gap-0.5">
+                  <span className="text-[15px] font-black tracking-[-0.02em]">{t('zest.open')}</span>
+                  <span className="text-[11.5px] font-semibold leading-snug text-white/75">{t('zest.menuHint')}</span>
+                </span>
+              </button>
+            )}
             {addMenu.map((kind) => {
               const Icon = ADD_ICONS[kind];
               return (

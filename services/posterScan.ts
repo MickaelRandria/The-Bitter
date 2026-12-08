@@ -158,8 +158,8 @@ const filmsOfPerson = async (name: string): Promise<PosterCandidate[]> => {
     .map((movie) => ({ ...toCandidate(movie), cast: [person.name] }));
 };
 
-/** Le générique utile au classement : réalisateurs et têtes d'affiche. */
-const withCredits = async (candidate: PosterCandidate): Promise<PosterCandidate> => {
+/** Le générique utile au classement : réalisateurs et têtes d'affiche. Zest s'en sert aussi. */
+export const withCredits = async (candidate: PosterCandidate): Promise<PosterCandidate> => {
   const credits = await tmdb<{ cast?: { name: string }[]; crew?: { name: string; job?: string }[] }>(
     `/movie/${candidate.id}/credits`
   );
