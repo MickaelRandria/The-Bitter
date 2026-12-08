@@ -235,6 +235,7 @@ const ShowtimesSheet = lazy(() => import('./components/ShowtimesList'));
 const TicketQrSheet = lazy(() => import('./components/TicketQrSheet'));
 const BookingReturnSheet = lazy(() => import('./components/BookingReturnSheet'));
 const TicketImportModal = lazy(() => import('./components/TicketImportModal'));
+const PosterScanModal = lazy(() => import('./components/PosterScanModal'));
 import {
   TOUR_STEPS,
   RATING_TOUR_STEPS,
@@ -745,6 +746,7 @@ const App: React.FC = () => {
   const [addReviewOnly, setAddReviewOnly] = useState<'dictate' | 'write' | null>(null);
   /** « Dicter un avis » : le choix du film, avant la fenêtre de notation. */
   const [dictatePickerOpen, setDictatePickerOpen] = useState(false);
+  const [posterScanOpen, setPosterScanOpen] = useState(false);
   // Toutes les fermetures (enregistrement compris) : la prochaine ouverture par
   // une fiche ou par Découvrir ne doit hériter ni de « Autre chose ? » ni de la dictée.
   useEffect(() => {
@@ -3777,6 +3779,10 @@ const App: React.FC = () => {
         closeAddModal();
         setDictatePickerOpen(true);
         return;
+      case 'scan':
+        closeAddModal();
+        setPosterScanOpen(true);
+        return;
     }
   };
 
@@ -3803,7 +3809,7 @@ const App: React.FC = () => {
   };
 
   /** Un raccourci « Autre chose ? » de la fenêtre d'ajout : on la quitte pour l'autre parcours. */
-  const handleAddShortcut = (kind: 'series' | 'movie' | 'ticket') => {
+  const handleAddShortcut = (kind: 'series' | 'movie' | 'ticket' | 'scan') => {
     if (kind === 'ticket') {
       closeAddModal();
       openTicketImport();
@@ -5567,6 +5573,17 @@ const App: React.FC = () => {
             mediaType={mediaMode}
             onPick={handleDictatePick}
             onClose={() => setDictatePickerOpen(false)}
+          />
+        )}
+        {posterScanOpen && (
+          <PosterScanModal
+            movies={allMovies}
+            onClose={() => setPosterScanOpen(false)}
+            onPick={(tmdbId) => {
+              // La fiche habituelle : « À voir » et « Vu » y sont déjà, sans nouveau chemin d'enregistrement.
+              setPosterScanOpen(false);
+              openFilm(tmdbId, 'movie');
+            }}
           />
         )}
         {isModalOpen && (

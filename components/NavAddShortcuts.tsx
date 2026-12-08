@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Film, Mic, Plus, Ticket, Tv } from 'lucide-react';
+import { Film, Mic, Plus, ScanLine, Ticket, Tv } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { haptics } from '../utils/haptics';
 import { readNavDiscovery, subscribeNavDiscovery } from '../utils/navDiscovery';
 
-export type NavShortcut = 'movie' | 'series' | 'ticket' | 'dictate';
+export type NavShortcut = 'movie' | 'series' | 'ticket' | 'scan' | 'dictate';
 
 const SHORTCUTS = [
   { kind: 'movie', icon: Film },
   { kind: 'series', icon: Tv },
   { kind: 'ticket', icon: Ticket },
+  { kind: 'scan', icon: ScanLine },
   { kind: 'dictate', icon: Mic },
 ] as const;
 

@@ -11,6 +11,7 @@ import {
   Mic,
   PieChart,
   Plus,
+  ScanLine,
   Send,
   Share2,
   Star,
@@ -88,6 +89,7 @@ const ADD_ICONS: Record<AddMenuKind, LucideIcon> = {
   series: Tv,
   movie: Film,
   ticket: Ticket,
+  scan: ScanLine,
   dictate: Mic,
 };
 

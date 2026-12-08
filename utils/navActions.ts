@@ -60,11 +60,12 @@ export const STATS_SHARE_EVENT = 'bitter:share-stats-card';
 export const primaryLabelKey = (kind: PrimaryKind): string => `nav.primary.${kind}`;
 
 /** Entrées du menu d'ajout ouvert par un appui long. */
-export type AddMenuKind = 'watched' | 'watchlist' | 'series' | 'movie' | 'ticket' | 'dictate';
+export type AddMenuKind = 'watched' | 'watchlist' | 'series' | 'movie' | 'ticket' | 'scan' | 'dictate';
 
 /**
  * Dans la partie Films : film vu, film à voir, puis une série (qui fait passer
- * dans la partie Séries), un billet, une dictée. Dans la partie Séries, l'ordre
+ * dans la partie Séries), un billet, une affiche à scanner, une dictée. Dans la
+ * partie Séries, l'ordre
  * s'inverse : on commence une série, et le film est le détour.
  *
  * Ce menu reste global depuis un espace. La palette contextuelle propose, elle,
@@ -73,8 +74,8 @@ export type AddMenuKind = 'watched' | 'watchlist' | 'series' | 'movie' | 'ticket
 export const addMenuFor = (mediaMode: MediaMode, _inSpace: boolean): AddMenuKind[] => {
   // Le menu global reste personnel, y compris depuis un espace.
   return mediaMode === 'tv'
-    ? ['series', 'watched', 'watchlist', 'movie', 'ticket', 'dictate']
-    : ['watched', 'watchlist', 'series', 'ticket', 'dictate'];
+    ? ['series', 'watched', 'watchlist', 'movie', 'ticket', 'scan', 'dictate']
+    : ['watched', 'watchlist', 'series', 'ticket', 'scan', 'dictate'];
 };
 
 /** Le libellé dépend de la partie : « Film vu » chez les films, « Série vue » chez les séries. */
