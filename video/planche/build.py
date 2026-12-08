@@ -134,7 +134,7 @@ f2 = r"""{id:'fonction-2',tab:'<b>Fonction 2</b> · Ton abo ciné',pre:'ab',cove
  lead:'Les deux côtés du même abonnement, avec <b>les vraies cartes, les vrais prix et les vraies affiches</b> : en décembre, sans carte, cinq films coûtent 79,50 € au lieu de 23,90 € ; en janvier, l’abonné qui ne voit qu’un film perd 8 €. Tout se joue à 2 séances par mois, et <b>The Bitter compte pour toi</b>. Version 4 : papier sable, les vraies cartes UGC et Pathé, les affiches en coupes rapides calées sur la musique, presque plus de texte.',
  video:'video/fonction-2-abonnement-musique.mp4',blob:'ABV',
  videoNote:'<b>Avec la musique, tout calé sur le beat.</b> 34,8 s. René Caovilla (Gambi) démarre à <b>0:42,9</b> du morceau : la basse se coupe sur Astérix, puis les quatre « claque » tombent sur les quatre affiches suivantes, <b>le dernier sur Jumanji</b>. La basse revient sur « Sans abonnement » ; chaque place tombe sur un temps (128 par minute), les gros chiffres battent sur la grosse caisse, et la carte passe à « rentabilisé » pile quand la basse revient après le break. Pour publier : la version sans musique, puis le morceau remis dans TikTok à 0:42,9.',alt:'video/fonction-2-abonnement.mp4',
- facts:['<b>1080 × 1920</b>, 34,8 s, 60 i/s','À publier le <b>jeudi 10 décembre</b>','Couleur : <b>papier sable, puis le vert de l’icône</b>','Tarifs relevés le 7 décembre'],
+ facts:['<b>1080 × 1920</b>, 34,8 s, 60 i/s','À publier le <b>vendredi 11 décembre</b>','Couleur : <b>papier sable, puis le vert de l’icône</b>','Tarifs relevés le 7 décembre'],
  warn:'Vrais chiffres : UGC Illimité 23,90 € par mois, CinéPass Pathé au même prix, place plein tarif à l’UGC Ciné Cité Les Halles 15,90 €, sorties de décembre 2026 d’après AlloCiné. Les cartes UGC et Pathé sont les vraies, découpées dans l’image fournie (montage-illimite). Seules les économies de l’année (143,10 €) sont un exemple, signalé à l’écran.',
  cap:'UGC Illimité et CinéPass Pathé coûtent tous les deux 23,90 € par mois. Une place plein tarif aux Halles, c’est 15,90 € : l’abonnement est rentabilisé dès la 2e séance du mois. Dans The Bitter, tu entres ton abonnement et le prix de ta place, tu notes tes films, et l’app compte tes séances, ce qui te manque pour le rentabiliser et ce que tu as économisé. Tarifs relevés le 7 décembre. Et toi, combien de séances ce mois-ci ? Tag celui qui paie l’abo pour rien. Lien en bio.',
  tags:'#cinema #ugc #pathe #abonnement #thebitter',
@@ -163,7 +163,9 @@ sub("   ['fonction-3','Fonction 3 · Le billet','Samedi 12 décembre · cover et
 
 # 3 octies. Le suivi refait (8 décembre) : dans le langage de l'app, en direct depuis la base « videos » de la planche.
 # La logique est dans suivi.js, le style dans suivi.css. Nouveau calendrier : un Verdict 2 sur une sortie du 9 décembre,
-# Dune passe en Verdict 3 (le film du Verdict 2 est Behemoth!, choisi le 8) ; le billet glisse au lundi 14, le jumeau au samedi 19.
+# Dune passe en Verdict 3 (le film du Verdict 2 est Behemoth!, choisi le 8).
+# Planning revu le 8 au soir : Behemoth! avancé au mercredi 9, puis une vidéo tous les deux jours
+# (abo ciné ven. 11, billet dim. 13, jumeau mar. 15, Dune jeu. 17, on se fait un ciné sam. 19, quoi regarder lun. 21).
 sub("</style>", (D / 'suivi.css').read_text(encoding='utf-8') + "</style>")
 sub("const BOARD=[", (D / 'suivi.js').read_text(encoding='utf-8') + "\nconst BOARD=[")
 sub("$('info').innerHTML=boardHTML();$('reel').innerHTML='';$('foot').innerHTML=CAL;",
@@ -172,8 +174,8 @@ sub("<title>Planches TikTok The Bitter</title>",
     "<title>Planches TikTok The Bitter</title>\n<meta name=\"claude:search\" content=\"Planche de montage et suivi des vidéos TikTok de The Bitter, une app de notes de films. On y lit chaque vidéo en animatique, plan par plan, avec son texte à publier. L’onglet Suivi montre la file de publication en direct : covers en grand, vidéos montées d’avance, statuts et dates modifiables dans une feuille.\">")
 sub("{id:'suivi',tab:'<b>Suivi</b> · toutes les vidéos',board:true}", "{id:'suivi',tab:'<b>Suivi</b> · la file',board:true}")
 sub("'À publier le <b>mardi 8 décembre</b>, vers 19 h'", "'Publiée le <b>mardi 8 décembre</b>, vers 19 h'")
-sub("'À publier le <b>lundi 14 décembre</b>'", "'À publier le <b>samedi 19 décembre</b>'")
-sub("'À publier le <b>samedi 12 décembre</b>'", "'À publier le <b>lundi 14 décembre</b>'")
+sub("'À publier le <b>lundi 14 décembre</b>'", "'À publier le <b>mardi 15 décembre</b>'")
+sub("'À publier le <b>samedi 12 décembre</b>'", "'À publier le <b>dimanche 13 décembre</b>'")
 sub("Dune : Deuxième partie prépare le Verdict 2, sur la Troisième partie qui sort le 16", "Dune : Deuxième partie prépare le Verdict 3, sur la Troisième partie qui sort le 16")
 sub("const UPCOMING=['<b>Le verdict 2</b> · Dune : Troisième partie, à venir'];",
     "const UPCOMING=['<b>Le verdict 2</b> · Behemoth!','<b>Le verdict 3</b> · Dune : Troisième partie'];")
@@ -181,15 +183,15 @@ a = h.index('const CAL=`'); b = h.index('</table></div>`;') + len('</table></div
 h = h[:a] + '''const CAL=`<div class="box"><h2>Le rythme des deux séries</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">L’état en direct est dans l’onglet Suivi.</p><table class="cal">
 <tr><td>dim. 6 déc.</td><td class="v">Le verdict 1 · Changer l’eau des fleurs, publié</td></tr>
 <tr><td>mar. 8</td><td>Fonction 1 · Noter en groupe, publiée</td></tr>
-<tr><td>mer. 9</td><td>Séance de Behemoth! (sorti le 2)</td></tr>
-<tr><td>jeu. 10</td><td>Fonction 2 · Ton abo ciné</td></tr>
-<tr><td>sam. 12</td><td class="v">Le verdict 2 · Behemoth!</td></tr>
-<tr><td>lun. 14</td><td>Fonction 3 · Le billet</td></tr>
+<tr><td>mer. 9</td><td class="v">Le verdict 2 · Behemoth!</td></tr>
+<tr><td>ven. 11</td><td>Fonction 2 · Ton abo ciné</td></tr>
+<tr><td>dim. 13</td><td>Fonction 3 · Le billet</td></tr>
+<tr><td>mar. 15</td><td>Fonction 4 · Ton jumeau ciné</td></tr>
 <tr><td>mer. 16</td><td>Séance de Dune : Troisième partie</td></tr>
 <tr><td>jeu. 17</td><td class="v">Le verdict 3 · Dune : Troisième partie</td></tr>
-<tr><td>sam. 19</td><td>Fonction 4 · Ton jumeau ciné</td></tr>
-<tr><td>lun. 21</td><td>Fonction 5 · On se fait un ciné ? (proposé)</td></tr>
-<tr><td>mer. 23</td><td>Fonction 6 · Quoi regarder ce soir (proposé)</td></tr>
+<tr><td>sam. 19</td><td>Fonction 5 · On se fait un ciné ? (proposé)</td></tr>
+<tr><td>lun. 21</td><td>Fonction 6 · Quoi regarder ce soir (proposé)</td></tr>
+<tr><td>lun. 28</td><td class="v">Ton année ciné, façon Wrapped (proposé)</td></tr>
 </table></div>`;''' + h[b:]
 
 # 3 nonies. Le verdict 2 · Behemoth! (fabriqué le 8 décembre) : fiche entre la Fonction 2 et le billet.
@@ -198,7 +200,7 @@ v2 = r"""{id:'verdict-2',tab:'<b>Le verdict 2</b> · Behemoth!',pre:'v2',cover:'
  lead:'Le film de Tony Gilroy avec Pedro Pascal, en violoncelliste. <b>Neuf compositeurs de légende pour une seule musique</b> : on ouvre là-dessus, et la réponse tombe au critère Son. Ta note, 7,1, est au-dessus de la France (6,2 et 6,4) et <b>pile celle de la presse américaine</b> (Metacritic 71).',
  video:'video/verdict-2.mp4',blob:'V2V',
  videoNote:'<b>Avec la musique, tout calé sur le beat.</b> 38,9 s. Make Mine Salty (The Behemoth! Collective, Haley Reinhart) démarre à <b>1:09,5</b> du morceau : chaque coupe tombe sur un temps (89 par minute), la basse se retire sur « J’ai tendu l’oreille », chaque critère arrive sur une frappe, puis la musique se coupe : <b>les trois points du « Le verdict » s’allument sur les trois coups dans le silence</b>, et le groupe revient pile sur le 7,1. Pour publier : la version sans musique, puis le morceau remis dans TikTok à 1:09,5.',
- facts:['<b>1080 × 1920</b>, 38,9 s, 60 i/s','En salle depuis le <b>mercredi 2 décembre</b>','À publier le <b>samedi 12 décembre</b>','Couleur : <b>le bleu canard de l’affiche</b>'],
+ facts:['<b>1080 × 1920</b>, 38,9 s, 60 i/s','En salle depuis le <b>mercredi 2 décembre</b>','À publier le <b>mercredi 9 décembre</b>','Couleur : <b>le bleu canard de l’affiche</b>'],
  warn:'<b>Vraies notes</b> : les tiennes (écriture 7, jeu 8, visuel 5,5, son 8, moyenne 7,1) et celles d’Internet relevées le 8 décembre : AlloCiné spectateurs 3,1/5 (188 notes) et presse 3,2/5 (25 titres), soit 6,2 et 6,4 sur 10 ; Metacritic 71/100 (45 critiques). SensCritique n’a pas de fiche pour ce film et IMDb n’a pas pu être lu. Cover : repère de série proposé, le numéro en point de liste comme les Fonctions (« 2. Ma note ? »).',
  cap:'Behemoth!, de Tony Gilroy (Michael Clayton, la série Andor), en salle depuis le 2 décembre. Pedro Pascal y joue un violoncelliste qui rentre à Los Angeles après vingt ans de tournées ; il a appris le violoncelle pour le rôle. La musique est signée par neuf compositeurs, dont Michael Giacchino, Alan Silvestri et James Newton Howard, et l’Académie des Oscars l’a jugée inéligible pour cette raison. 2 h 07. Tu l’as vu ? Tu lui mets combien ? Note tes films sur The Bitter, lien en bio.',
  tags:'#behemoth #pedropascal #tonygilroy #critiquefilm #cinema #thebitter',

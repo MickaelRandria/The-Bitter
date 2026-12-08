@@ -1,6 +1,6 @@
 # Le verdict 2 : Behemoth!, neuf compositeurs pour un film
 
-1080 × 1920 · En salle depuis le mercredi 2 décembre · À publier le samedi 12 décembre · Couleur : le bleu canard de l’affiche
+1080 × 1920 · En salle depuis le mercredi 2 décembre · À publier le mercredi 9 décembre · Couleur : le bleu canard de l’affiche
 
 > Film choisi par le propriétaire le 8 décembre, déjà vu en salle.
 

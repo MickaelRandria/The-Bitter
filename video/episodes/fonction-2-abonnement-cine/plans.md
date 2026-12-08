@@ -1,6 +1,6 @@
 # Fonction 2 : ton abonnement ciné est-il rentabilisé ?
 
-1080 × 1920, 34,8 s · À publier le jeudi 10 décembre · Couleur : papier sable, puis le vert de l’icône (version 4)
+1080 × 1920, 34,8 s · À publier le vendredi 11 décembre · Couleur : papier sable, puis le vert de l’icône (version 4)
 
 > Vrais prix et vraies sorties dans l’objet D de `source/motion-abonnement.html` (relevés le 7 décembre 2026). Seules les économies de l’année (plan 8) sont un exemple, signalé à l’écran. Pas de vert citron.
 
