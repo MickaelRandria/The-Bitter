@@ -58,7 +58,7 @@ f1 = r"""{id:'fonction-1',tab:'<b>Fonction 1</b> · Noter en groupe',pre:'f1',
  [30,32.6,'La story','tenu',[['Objet','La carte de la story. Le doigt touche « Partager en story », la carte s’agrandit en s’effaçant.']]],
  [32.4,36.5,'La story partagée','la bascule',[['Objet','Un téléphone s’approche et montre la story en plein écran : affiche, « Le verdict est tombé », 6,7/10, les quatre visages avec leur note, le logo.']]],
  [36.5,41,'La fin','la basse se coupe',[['Forme','Logo, « The Bitter. » et « Lien en bio », chacun à son tour, comme le Verdict 1.']]]],
- foot:CAL+`<div class="box"><h2>Les règles de la série</h2><ul><li><b>Une galère dans la première seconde</b>, la fonctionnalité n’arrive qu’après.</li><li><b>Une seule fonctionnalité par vidéo</b>, montrée jusqu’au bout.</li><li><b>Le vert de l’icône</b> pour la série, la couleur du film pour le Verdict.</li><li><b>Une question à la fin</b> qui fait parler de sa propre bande.</li></ul></div>`},
+ foot:CAL+`<div class="box"><h2>Les règles de la série</h2><ul><li><b>Une galère dans la première seconde</b>, la fonctionnalité n’arrive qu’après.</li><li><b>Une seule fonctionnalité par vidéo</b>, montrée jusqu’au bout.</li><li><b>Le vert de l’icône</b> pour la série, la couleur du film pour le Verdict.</li><li><b>Une question à la fin</b> qui fait parler de son groupe d’amis.</li></ul></div>`},
 """
 h = h[:a] + f1 + h[b:]
 
@@ -276,6 +276,29 @@ a = h.index("{id:'fonction-4',"); b = h.index("`},\n", h.index("foot:", a)) + 4
 jum = h[a:b]; h = h[:a] + h[b:]
 c = h.index("{id:'fonction-3',tab:'<b>Fonction 4</b> · Le billet, refait'")
 h = h[:c] + jum + h[c:]
+
+# 3 duodecies. Le jumeau refait (9 décembre) : jugé sans vraie plus-value ni effet premium, et « ta bande » à bannir.
+# Nouvelle histoire : « à qui faire confiance pour un film ? », quatre avis au début, un seul compte à la fin.
+a = h.index("{id:'fonction-4',"); b = h.index("`},\n", h.index("foot:", a)) + 4
+j2 = r"""{id:'fonction-4',tab:'<b>Fonction 3</b> · Ton jumeau ciné, refait',pre:'j2',
+ title:'Fonction 3 : à qui faire confiance pour un film',
+ lead:'La première version révélait un pourcentage, sans dire à quoi il sert. <b>Celle-ci part d’un vrai problème</b> : un film, quatre potes, quatre avis, et on ne sait plus qui écouter. Les notes tranchent : ton jumeau ciné, la preuve par les films où vous êtes d’accord, le contrepoint avec celui qui te divise, puis <b>la chute qui revient à l’affiche du début, où un seul avis compte désormais</b>. Tous les écrans sont ceux de l’onglet Amis des Stats.',
+ facts:['<b>1080 × 1920</b>, environ 23 s, 60 i/s','À publier le <b>dimanche 13 décembre</b>','Couleur : <b>le sable de l’app</b>, le noir de la carte du jumeau pour la révélation, le citron seulement sur ton avatar et le pourcentage, comme dans l’app'],
+ warn:'<b>Storyboard à valider</b> : images fixes, une par plan, avant toute animation. Prénoms, pourcentages et notes d’exemple ; Sarah, Hugo, Inès et Lucas sont des profils de démonstration. Jamais « ta bande » : « tes potes », « ton groupe d’amis ».',
+ cap:'Un film, quatre potes, quatre avis : tu écoutes qui ? Sur The Bitter, l’onglet Amis des Stats compare tes notes à celles de tes potes, sur les films que vous avez notés tous les deux : ton pourcentage d’accord avec chacun, ton jumeau ciné, et le film qui vous divise. Tag celui ou celle dont tu suis les conseils les yeux fermés. Lien en bio.',
+ tags:'#cinema #amis #cinephile #dune #thebitter',
+ shots:[
+ [0,3,'Un film, quatre avis','avant la batterie',[['Objet','L’affiche de Dune se pose ; les notes des quatre potes tombent dessus, une par frappe : Hugo 9, Inès 6,5, Lucas 4, Sarah 8,5.'],['Texte','« Un film, quatre potes, quatre avis. » puis « Alors, j’écoute qui ? »']]],
+ [3,6.5,'Les notes tranchent','la batterie entre',[['Objet','« Tes affinités » : les barres font la course, Sarah finit en tête, sa barre passe au vert.'],['Texte','« J’ai laissé mes notes trancher. »']]],
+ [6.5,11,'Le jumeau','le drop',[['Bascule','Tout passe au noir de la carte « Ton jumeau ciné », en plein cadre ; les deux avatars se rejoignent.'],['Objet','« Sarah », 41 films en commun, puis 86 % qui monte en citron, et l’écart moyen de 0,6 point.'],['Texte','« Pas celle que j’aurais dite. »']]],
+ [11,14,'La preuve','un temps',[['Objet','« Vous êtes d’accord sur » : trois affiches qui tombent, une par frappe, avec vos deux notes.'],['Texte','« Les mêmes coups de cœur. »']]],
+ [14,17.5,'Le contrepoint','tenu',[['Objet','« Le film qui vous divise » : Changer l’eau des fleurs, 8,5 contre 3 ; les deux notes s’écartent sur la ligne.'],['Texte','« Avec Lucas, par contre… » et le bouton « Lancer le débat ».']]],
+ [17.5,20.8,'La chute','la frappe',[['Objet','Retour à l’affiche du début : les avis de Hugo, Inès et Lucas pâlissent, celui de Sarah grandit, cerclé de citron, avec ses 86 %.'],['Texte','« Maintenant, quand Sarah dit d’y aller, j’y vais. »']]],
+ [20.8,23.5,'La question','le dernier temps',[['Texte','« Et toi, ton jumeau ciné, c’est qui ? » « Dans Stats › Amis. »'],['Forme','L’icône et « The Bitter. », pour que la vidéo boucle.']]]],
+ foot:CAL+`<div class="box"><h2>À trancher</h2><ul><li><b>La musique</b> : sans musique d’abord, comme le billet, avec des souffles doux aux transitions ? Ou un morceau dont le drop tombe sur le passage au noir (6,5 s).</li><li><b>La cover</b> : la cover actuelle (« 3. Ton jumeau ciné », « Qui a vraiment tes goûts ? ») reste juste ; on peut aussi la passer sur la question « J’écoute qui ? ».</li></ul></div><div class="box"><h2>Contrôle</h2><ul><li><b>Format</b> : « POV : quatre potes, quatre avis sur le même film ».</li><li><b>Problème</b> : posé dans la première seconde, réglé par la fonction.</li><li><b>Plus-value</b> : savoir à qui faire confiance avant d’aller voir un film, pas un chiffre pour un chiffre.</li><li><b>Chute</b> : l’affiche du début revient, un seul avis reste allumé.</li><li><b>Partage</b> : « Tag celui ou celle dont tu suis les conseils les yeux fermés. »</li></ul></div>`},
+"""
+h = h[:a] + j2 + h[b:]
+sub("<tr><td>dim. 13</td><td>Fonction 3 · Ton jumeau ciné</td></tr>", "<tr><td>dim. 13</td><td>Fonction 3 · Ton jumeau ciné, refait : à qui faire confiance pour un film</td></tr>")
 
 # 4. Images en data: (540 px, pour l'animatique et le mobile) ; les liens gardent le fichier 1080 en taille réelle
 imgs = {}

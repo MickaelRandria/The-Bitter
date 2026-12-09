@@ -1,5 +1,9 @@
 # Fonction 5 : ton jumeau ciné
 
+> **Refaite le 9 décembre (v2, storyboard à valider)** : la v1 révélait un pourcentage sans dire à quoi il sert, et « ma bande » est à bannir (« mes potes », « mon groupe d'amis »).
+> Nouvelle histoire : « Un film, quatre potes, quatre avis. Alors, j'écoute qui ? ». Les plans : les notes tranchent (Tes affinités), le jumeau en plein cadre (Sarah, 86 %), la preuve (Vous êtes d'accord sur), le contrepoint (le film qui vous divise), puis la chute qui revient à l'affiche du début, où seul l'avis de Sarah compte (« Maintenant, quand Sarah dit d'y aller, j'y vais. »), et enfin « Et toi, ton jumeau ciné, c'est qui ? ».
+> Images fixes : `source/storyboard-jumeau.html#0…6`, rendues dans `v2/`. La v1 ci-dessous reste pour mémoire.
+
 1080 × 1920, 21,8 s · À publier le dimanche 13 décembre (à la place de « Qui a mis cette note ? », écartée) · Couleur : le vert de l’icône
 
 > Bande, pourcentages et notes d’exemple dans l’objet A de `source/motion-f5.html`. Pas de vert citron.
