@@ -6,7 +6,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <style>
 /* Fonction 3 refaite le 9 décembre : « à qui faire confiance pour un film ? »
-   Une histoire en boucle : quatre avis sur Dune au début, un seul compte à la fin (celui de Sarah).
+   Raccord avec la série (fil rouge dans la planche) : les notes de Dune 2 sont celles de la Fonction 1
+   (Inès 9, Hugo 7, Lucas 4, Sarah n'a pas noté : « Trop long ») ; mes notes sont les vraies des avis du mercredi
+   (Changer l'eau des fleurs 6,4, Behemoth! 7,1). La fin annonce l'avis du mercredi 3 (Dune 3, le 16).
    Les écrans reprennent l'onglet Amis des Stats (components/analytics/FriendsTab.tsx), à l'échelle 2,6.
    Prénoms, pourcentages et notes d'exemple. Images fixes : storyboard-jumeau.html#0 … #6, en 1080 × 1920. */
 :root{--sand:#F2EFE9;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--mint:#A7D7B8;--lime:#D9FF00;--orange:#C2630F;--stone:#78716C}
@@ -30,6 +32,8 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 .chip .av{width:92px;height:92px}
 .chip b{font-size:62px;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .chip small{display:block;font-size:26px;font-weight:800;color:var(--mute);margin-bottom:-6px}
+.chip.wait{background:#E9E4DA}.chip.wait b{color:#A29B90;font-size:40px;letter-spacing:-.03em}
+.rap{display:inline-block;font-size:28px;font-weight:800;color:var(--forest);background:#E3E8DE;padding:10px 22px;border-radius:999px;margin-bottom:26px}
 /* plan 2 : « Tes affinités » */
 .head{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px}
 .head h3{font-size:50px;font-weight:900;letter-spacing:-.04em}
@@ -89,13 +93,13 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 
 <!-- 1 · Un film, quatre avis -->
 <section class="shot" id="s0">
-  <div class="txt" style="top:200px"><p class="d h2">Un film,<br>quatre potes,</p><p class="d h2 forest">quatre avis.</p></div>
+  <div class="txt" style="top:170px"><span class="rap">Dans la Fonction 1</span><p class="d h2">Dune 2,<br>quatre potes,</p><p class="d h2 forest">quatre avis.</p></div>
   <div class="post" style="left:250px;top:690px;width:580px;height:870px;background-image:url(assets/dune.jpg);transform:rotate(-2deg)"></div>
-  <div class="chip" style="left:70px;top:760px;transform:rotate(-4deg)"><div class="av"><img src="assets/profils/hugo.jpg" alt=""></div><div><small>Hugo</small><b>9</b></div></div>
-  <div class="chip" style="left:640px;top:880px;transform:rotate(3deg)"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><div><small>Inès</small><b>6,5</b></div></div>
-  <div class="chip" style="left:110px;top:1230px;transform:rotate(2deg)"><div class="av"><img src="assets/profils/lucas.jpg" alt=""></div><div><small>Lucas</small><b>4</b></div></div>
-  <div class="chip" style="left:600px;top:1380px;transform:rotate(-3deg)"><div class="av"><img src="assets/profils/sarah.jpg" alt=""></div><div><small>Sarah</small><b>8,5</b></div></div>
-  <div class="txt" style="top:1640px"><p class="t" style="font-size:46px;color:var(--ink)">Alors, j’écoute qui&nbsp;?</p></div>
+  <div class="chip" style="left:70px;top:760px;transform:rotate(-4deg)"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><div><small>Inès</small><b>9</b></div></div>
+  <div class="chip" style="left:660px;top:880px;transform:rotate(3deg)"><div class="av"><img src="assets/profils/hugo.jpg" alt=""></div><div><small>Hugo</small><b>7</b></div></div>
+  <div class="chip" style="left:110px;top:1230px;transform:rotate(2deg)"><div class="av"><img src="assets/profils/lucas.jpg" alt=""></div><div><small>Lucas · « J’ai dormi »</small><b>4</b></div></div>
+  <div class="chip wait" style="left:560px;top:1380px;transform:rotate(-3deg)"><div class="av" style="filter:grayscale(1);opacity:.7"><img src="assets/profils/sarah.jpg" alt=""></div><div><small>Sarah</small><b>« Trop long »</b></div></div>
+  <div class="txt" style="top:1620px"><p class="t" style="font-size:46px;color:var(--ink);line-height:1.2">Moi, je l’avais raté.<br>Pour le 3, j’écoute qui&nbsp;?</p></div>
 </section>
 
 <!-- 2 · Les notes tranchent : « Tes affinités » -->
@@ -117,32 +121,32 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
     <p class="pct">86<span>%</span></p>
     <p class="ln">0,6 point d’écart en moyenne. Sarah est un peu plus sévère (−0,4).</p>
   </div>
-  <div class="txt" style="top:1560px"><p class="d h3 cream">Pas celle que<br>j’aurais dite.</p></div>
+  <div class="txt" style="top:1540px"><p class="d h3 cream">Celle qui n’avait<br>même pas noté.</p></div>
 </section>
 
 <!-- 4 · La preuve : les mêmes coups de cœur -->
 <section class="shot" id="s3">
-  <div class="txt" style="top:220px"><p class="d h2">Les mêmes<br><span class="forest">coups de cœur.</span></p></div>
+  <div class="txt" style="top:220px"><p class="d h2">Les mêmes notes,<br><span class="forest">à 0,1 près.</span></p></div>
   <div style="position:absolute;left:60px;right:60px;top:690px">
     <div class="head"><h3>Vous êtes d’accord sur</h3></div>
     <div class="agree">
-      <div><img src="assets/behemoth.jpg" alt=""><b>Behemoth!</b><small>Sarah 8,5 · toi 8,5</small></div>
-      <div><img src="assets/dune.jpg" alt=""><b>Dune, deuxième partie</b><small>Sarah 8 · toi 8,5</small></div>
-      <div><img src="assets/asterix.jpg" alt=""><b>Astérix et Obélix</b><small>Sarah 6 · toi 6</small></div>
+      <div><img src="assets/fleurs.jpg" alt=""><b>Changer l’eau des fleurs</b><small>Sarah 6,5 · toi 6,4</small></div>
+      <div><img src="assets/behemoth.jpg" alt=""><b>Behemoth!</b><small>Sarah 7 · toi 7,1</small></div>
+      <div><img src="assets/asterix.jpg" alt=""><b>Astérix et Obélix</b><small>Sarah 5,5 · toi 5,5</small></div>
     </div>
   </div>
 </section>
 
 <!-- 5 · Le contrepoint : le film qui divise -->
 <section class="shot" id="s4">
-  <div class="txt" style="top:220px"><p class="d h2">Avec Lucas,<br><span class="forest">par contre…</span></p></div>
+  <div class="txt" style="top:220px"><p class="d h2">Lucas, lui,<br><span class="forest">a encore dormi.</span></p></div>
   <div style="position:absolute;left:60px;right:60px;top:700px">
     <div class="head"><h3>Le film qui vous divise</h3><small>Ciné entre potes</small></div>
     <div class="card div">
-      <img src="assets/fleurs.jpg" alt="">
-      <div class="r"><b>Changer l’eau des fleurs</b>
-        <div class="vs"><div class="av me">M</div><b class="forest">8,5</b><i></i><b style="color:var(--orange)">3</b><div class="av"><img src="assets/profils/lucas.jpg" alt=""></div></div>
-        <p>5,5 points d’écart avec Lucas. Le débat est ouvert.</p></div>
+      <img src="assets/behemoth.jpg" alt="">
+      <div class="r"><b>Behemoth!</b>
+        <div class="vs"><div class="av me">M</div><b class="forest">7,1</b><i></i><b style="color:var(--orange)">3</b><div class="av"><img src="assets/profils/lucas.jpg" alt=""></div></div>
+        <p>4,1 points d’écart avec Lucas. Le débat est ouvert.</p></div>
     </div>
     <div class="btn">Lancer le débat dans Ciné entre potes</div>
   </div>
@@ -150,17 +154,17 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 
 <!-- 6 · La chute : retour à l'affiche du début, un seul avis compte -->
 <section class="shot" id="s5">
-  <div class="txt" style="top:200px"><p class="d h2">Maintenant,<br>quand Sarah dit<br>d’y aller,</p><p class="d h2 forest">j’y vais.</p></div>
-  <div class="post" style="left:250px;top:880px;width:580px;height:870px;background-image:url(assets/dune.jpg);transform:rotate(-2deg);filter:saturate(.9)"></div>
-  <div class="chip" style="left:70px;top:950px;transform:rotate(-4deg);opacity:.28"><div class="av"><img src="assets/profils/hugo.jpg" alt=""></div><div><small>Hugo</small><b>9</b></div></div>
-  <div class="chip" style="left:640px;top:1070px;transform:rotate(3deg);opacity:.28"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><div><small>Inès</small><b>6,5</b></div></div>
+  <div class="txt" style="top:170px"><p class="d h2">Le seul avis<br>qui compte&nbsp;:</p><p class="d h2 forest">« Trop long ».</p><p class="t" style="font-size:46px;color:var(--ink);margin-top:30px">Mercredi, je vois le 3.<br>Je vous dis si elle avait raison.</p></div>
+  <div class="post" style="left:250px;top:900px;width:580px;height:870px;background-image:url(assets/dune.jpg);transform:rotate(-2deg);filter:saturate(.9)"></div>
+  <div class="chip" style="left:70px;top:950px;transform:rotate(-4deg);opacity:.28"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><div><small>Inès</small><b>9</b></div></div>
+  <div class="chip" style="left:660px;top:1070px;transform:rotate(3deg);opacity:.28"><div class="av"><img src="assets/profils/hugo.jpg" alt=""></div><div><small>Hugo</small><b>7</b></div></div>
   <div class="chip" style="left:110px;top:1420px;transform:rotate(2deg);opacity:.28"><div class="av"><img src="assets/profils/lucas.jpg" alt=""></div><div><small>Lucas</small><b>4</b></div></div>
-  <div class="chip" style="left:420px;top:1500px;transform:scale(1.25) rotate(-3deg);transform-origin:0 0"><div class="av ring"><img src="assets/profils/sarah.jpg" alt=""></div><div><small>Sarah <span class="tag">86 %</span></small><b>8,5</b></div></div>
+  <div class="chip" style="left:330px;top:1500px;transform:scale(1.25) rotate(-3deg);transform-origin:0 0"><div class="av ring"><img src="assets/profils/sarah.jpg" alt=""></div><div><small>Sarah <span class="tag">86 %</span></small><b style="font-size:52px">« Trop long »</b></div></div>
 </section>
 
 <!-- 7 · La question au spectateur -->
 <section class="shot" id="s6">
-  <div class="txt" style="top:420px"><p class="d h2">Et toi,<br>ton jumeau ciné,</p><p class="d h2 forest">c’est qui&nbsp;?</p><p class="t" style="margin-top:34px">Dans Stats › Amis.</p></div>
+  <div class="txt" style="top:420px"><p class="d h2">Et toi,<br>ton jumeau ciné,</p><p class="d h2 forest">c’est qui&nbsp;?</p><p class="t" style="margin-top:34px">Dans Stats › Amis.</p><p class="t" style="margin-top:14px;color:var(--forest)">Mercredi : mon avis sur Dune 3.</p></div>
   <div style="position:absolute;left:84px;top:1180px;display:flex;align-items:center;gap:36px"><img class="icon" src="assets/icon.png" alt=""><span class="sig">The Bitter<i>.</i></span></div>
 </section>
 
