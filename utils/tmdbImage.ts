@@ -6,7 +6,8 @@
  * une vignette de 64px n'ayant pas besoin d'un poster de 780px de large.
  */
 
-export type TmdbImageSize = 'w92' | 'w154' | 'w185' | 'w342' | 'w500' | 'w780' | 'original';
+/** `w1280` n'existe que pour les images larges (backdrops). */
+export type TmdbImageSize = 'w92' | 'w154' | 'w185' | 'w342' | 'w500' | 'w780' | 'w1280' | 'original';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 

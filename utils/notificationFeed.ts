@@ -29,7 +29,7 @@ export const prefCategoryOf = (kind: string): NotifPrefCategory => {
   if (kind === 'now_streaming') return 'streaming';
   if (kind === 'booking_check') return 'seances';
   if (['tv_episode', 'tv_season', 'tv_season_soon'].includes(kind)) return 'series';
-  if (kind === 'wrapped') return 'stats';
+  if (kind === 'wrapped' || kind === 'fil_daily') return 'stats';
   return 'spaces';
 };
 
@@ -38,7 +38,7 @@ export const filterOfKind = (kind: string): NotifFilter => {
   if (['release_today', 'now_streaming', 'common_wish'].includes(kind)) return 'films';
   if (kind === 'booking_check') return 'seances';
   if (['tv_episode', 'tv_season', 'tv_season_soon'].includes(kind)) return 'series';
-  if (kind === 'wrapped') return 'stats';
+  if (kind === 'wrapped' || kind === 'fil_daily') return 'stats';
   return 'spaces';
 };
 
