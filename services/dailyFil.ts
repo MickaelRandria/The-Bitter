@@ -25,6 +25,12 @@ export interface DayAnswer {
   keepChoice?: 'keep' | 'change';
   keepFrom?: number;
   keepTo?: number;
+  /** La carte 1 jouée ce jour-là. */
+  game?: 'bet' | 'higher' | 'duel';
+  /** « Plus ou moins » : bonnes réponses sur 5. */
+  higherScore?: number;
+  /** « Le duel du jour » : 0 ou 1 (le film gardé), -1 si aucun des deux n'est vu. */
+  duelPick?: number;
 }
 
 export interface DayResults {
@@ -92,6 +98,9 @@ export async function saveAnswer(day: string, patch: DayAnswer): Promise<void> {
   if (patch.keepChoice) row.keep_choice = patch.keepChoice;
   if (patch.keepFrom != null) row.keep_from = patch.keepFrom;
   if (patch.keepTo != null) row.keep_to = patch.keepTo;
+  if (patch.game) row.game = patch.game;
+  if (patch.higherScore != null) row.higher_score = patch.higherScore;
+  if (patch.duelPick != null) row.duel_pick = patch.duelPick;
   const { error } = await supabase.from('daily_fil_answers').upsert(row, { onConflict: 'day,profile_id' });
   if (error) console.warn('[Fil du jour] réponse gardée sur l’appareil :', error.message);
 }
@@ -189,6 +198,13 @@ export const fetchBet = (day: string) => rpc<BetCandidate>('fil_bet', { p_day: d
 export const fetchKeep = (day: string) => rpc<KeepCandidate>('fil_keep', { p_day: day });
 export const fetchFriendDefenses = async (day: string): Promise<FriendDefense[]> =>
   (await rpc<FriendDefense[]>('fil_friend_defenses', { p_day: day })) ?? [];
+
+/** Ce qu'ont fait les membres aux jeux solo du jour (sans aucun nom). */
+export interface SoloResults {
+  higher: { players: number; avg: number | null };
+  duel: { players: number; a: number; b: number; none: number };
+}
+export const fetchSoloResults = (day: string) => rpc<SoloResults>('fil_solo_results', { p_day: day });
 
 /** « Je maintiens » : la phrase part chez les potes, qui la liront dans leur Fil. */
 export async function sendDefense(input: { day: string; tmdbId: number; title: string; posterUrl: string | null; rating: number; body: string }): Promise<boolean> {

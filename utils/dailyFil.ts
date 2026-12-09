@@ -15,6 +15,8 @@ export interface PoolFilm {
   y: number;
   p: string;
   g: number[];
+  /** Note moyenne TMDB figée dans la réserve, pour « Plus ou moins ». */
+  r?: number;
 }
 
 /** Le Fil n° 1 : le jour de sa sortie. */
@@ -184,4 +186,68 @@ export function shiftCriteria<T extends WeightedCriterion>(criteria: T[], target
     );
   }
   return { criteria: out, weighted: weightedOf(out) };
+}
+
+/* ——— La carte 1 : un jeu solo, ou le pari sur un pote ——— */
+
+/**
+ * Les jeux qui marchent sans pote et sans collection : ils partent de la
+ * réserve commune, donc tout le monde joue le même ce jour-là.
+ */
+export type SoloGame = 'higher' | 'duel';
+export type FirstCard = 'bet' | SoloGame;
+
+/** Un jour « Plus ou moins », le lendemain « Le duel du jour ». */
+export const soloGameFor = (n: number): SoloGame => (n % 2 === 0 ? 'higher' : 'duel');
+
+/**
+ * Un jour sur trois, le pari sur la note d'un pote prend la place du jeu solo,
+ * pour qui a un pote qui vient de noter. Les autres jours, et pour tous ceux qui
+ * n'ont pas de pote, la carte 1 est le jeu solo du jour.
+ */
+export const firstCardFor = (n: number, friendBet: boolean): FirstCard =>
+  friendBet && n % 3 === 0 ? 'bet' : soloGameFor(n);
+
+export const HIGHER_ROUNDS = 5;
+
+/** Le film le mieux noté par le public dans une manche : 0 ou 1. */
+export const higherBest = (pair: [PoolFilm, PoolFilm]): 0 | 1 => ((pair[0].r ?? 0) >= (pair[1].r ?? 0) ? 0 : 1);
+
+/**
+ * « Plus ou moins » : cinq manches de deux films, jamais deux fois le même film.
+ * Les deux notes sont proches (moins d'un point) sans être égales : il faut
+ * réfléchir, et il y a toujours une bonne réponse.
+ */
+export function higherRounds(pool: PoolFilm[], n: number, exclude: number[] = []): [PoolFilm, PoolFilm][] {
+  const list = order(pool.filter((f) => f.r != null && !exclude.includes(f.id)), 31000 + n);
+  const rnd = seeded(31000 + n);
+  const used = new Set<number>();
+  const pairs: [PoolFilm, PoolFilm][] = [];
+  for (const [lo, hi] of [[0.1, 0.8], [0.1, 10]] as const) {
+    for (const a of list) {
+      if (pairs.length >= HIGHER_ROUNDS) break;
+      if (used.has(a.id)) continue;
+      const b = list.find((f) => f.id !== a.id && !used.has(f.id) && Math.abs(f.r! - a.r!) >= lo - 1e-9 && Math.abs(f.r! - a.r!) <= hi + 1e-9);
+      if (!b) continue;
+      used.add(a.id);
+      used.add(b.id);
+      pairs.push(rnd() < 0.5 ? [a, b] : [b, a]);
+    }
+  }
+  return pairs;
+}
+
+export interface Duel {
+  a: PoolFilm;
+  b: PoolFilm;
+  /** Le genre TMDB commun aux deux films, s'il y en a un. */
+  genre: number | null;
+}
+
+/** « Le duel du jour » : deux films connus du même genre, à départager. */
+export function duelFor(pool: PoolFilm[], n: number, exclude: number[] = []): Duel {
+  const list = order(pool.filter((f) => !exclude.includes(f.id)), 47000 + n);
+  const a = list[0];
+  const b = list.find((f) => f.id !== a.id && f.g[0] === a.g[0]) ?? list[1];
+  return { a, b, genre: b.g[0] === a.g[0] ? a.g[0] : null };
 }
