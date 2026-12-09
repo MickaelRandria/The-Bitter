@@ -54,19 +54,40 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 .ev b{font-size:62px;font-weight:900;letter-spacing:-.04em;line-height:1}
 .ev span{font-size:34px;font-weight:700;opacity:.9;margin-top:12px}
 .trail{position:absolute;border-radius:22px;background:var(--paper)}
-/* plan 3 : la salle */
-#s2{background:radial-gradient(90% 55% at 50% 8%,#2A3A31 0%,#111C16 45%,#060B08 100%)}
-.screen{position:absolute;left:150px;right:150px;top:250px;height:46px;border-radius:50%/100%;background:linear-gradient(#F3F1EA,#C9D6CC);box-shadow:0 0 120px 40px rgba(220,235,225,.28)}
-.cone{position:absolute;left:0;right:0;top:270px;height:900px;background:radial-gradient(60% 70% at 50% 0%,rgba(210,230,218,.16),rgba(210,230,218,0) 70%)}
-#seats{position:absolute;inset:0}
-.seat{position:absolute;border-radius:28% 28% 18% 18%;background:#24302A;box-shadow:inset 0 -6px 0 rgba(0,0,0,.35)}
-.seat.lit{background:#E9E4D8;box-shadow:0 0 50px 8px rgba(233,228,216,.35),inset 0 -6px 0 rgba(0,0,0,.12)}
-.seat.me{background:var(--mint);box-shadow:0 0 60px 12px rgba(167,215,184,.5),inset 0 -6px 0 rgba(0,0,0,.12)}
-.rowl{position:absolute;font-weight:800;color:rgba(233,228,216,.35);transform:translate(-50%,-50%)}
-.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:10px}
-.pin img,.pin .me{width:96px;height:96px;border-radius:50%;object-fit:cover;border:6px solid #E9E4D8;box-shadow:0 14px 30px rgba(0,0,0,.45)}
-.pin .me{display:grid;place-items:center;background:var(--mint);border-color:var(--mint);font-size:44px;font-weight:900;color:var(--night)}
-.pin span{font-size:28px;font-weight:800;color:#E9E4D8;background:rgba(10,18,13,.7);padding:6px 16px;border-radius:999px}
+/* plan 3 : la séance, telle que l'app la montre dans l'espace (components/MyPlaceTicket.tsx, échelle 2,6) */
+#s2{background:#2A1609;color:#fff}
+#s2 .blur{position:absolute;left:-200px;right:-200px;top:-260px;height:1500px;background:url(assets/dune3.jpg) center 82%/260% auto;opacity:.8;filter:blur(80px) saturate(1.8) hue-rotate(-22deg) brightness(.9)}
+#s2 .fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(42,22,9,0) 0%,rgba(42,22,9,.5) 16%,#2A1609 33%)}
+#s2 .bar{position:absolute;left:110px;right:110px;top:170px;display:flex;justify-content:space-between;align-items:center}
+#s2 .bar p{font-size:26px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+#s2 .bar em{font-style:normal;font-size:29px;font-weight:700;color:var(--lime)}
+.pt{position:absolute;left:84px;right:84px;top:250px;border-radius:57px;background:var(--cream);color:var(--ink);box-shadow:0 80px 130px -70px rgba(0,0,0,.85)}
+.pt .top{display:flex;gap:36px;padding:31px}
+.pt .top img{width:218px;height:312px;border-radius:36px;object-fit:cover;object-position:center 78%;flex-shrink:0}
+.pt .top div{display:flex;flex-direction:column;justify-content:space-between;padding:10px 0}
+.pt .k{font-size:26px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--forest)}
+.pt .ti{font-size:62px;font-weight:900;letter-spacing:-.05em;line-height:.98;margin-top:16px}
+.pt .ci{font-size:31px;font-weight:600;color:#57534E}
+.pt .pf{position:relative;height:52px}
+.pt .pf::before,.pt .pf::after{content:"";position:absolute;top:0;width:52px;height:52px;border-radius:50%;background:#2A1609}
+.pt .pf::before{left:-26px}.pt .pf::after{right:-26px}
+.pt .pf i{position:absolute;left:52px;right:52px;top:23px;border-top:5px dashed #E7E5E4}
+.pt dl{display:grid;grid-template-columns:repeat(3,1fr);gap:31px;padding:3px 42px 42px}
+.pt dt{font-size:23px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#78716C}
+.pt dd{margin:8px 0 0;font-size:47px;font-weight:900;letter-spacing:-.04em}
+.pt .open{margin:0 31px 31px;height:125px;border-radius:42px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font-size:34px;font-weight:900}
+.who{position:absolute;left:110px;right:84px;top:1130px}
+.who>p{font-size:26px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.who .row{display:flex;align-items:center;gap:36px;margin-top:34px}
+.who .ppl{display:flex;gap:31px;flex:1}
+.who .pp{width:125px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.who .av{width:114px;height:114px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:36px;font-weight:900}
+.who .av img{width:100%;height:100%;object-fit:cover}
+.who .av.me{box-shadow:0 0 0 8px #2A1609,0 0 0 13px var(--lime)}
+.who .av.no{border:4px dashed rgba(255,255,255,.5);color:rgba(255,255,255,.85)}
+.who .pp span{font-size:29px;font-weight:700;color:rgba(255,255,255,.85)}
+.who .pp.dim span{color:rgba(255,255,255,.55)}
+.who .inv{height:125px;padding:0 52px;border-radius:999px;background:var(--lime);color:var(--ink);font-size:34px;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;white-space:nowrap}
 /* plan 4 : l'écran verrouillé */
 #s3 .bg{position:absolute;inset:-60px;background:url(assets/dune3.jpg) center 25%/cover;filter:blur(36px) brightness(.26) saturate(1.3)}
 .clock{position:absolute;left:0;right:0;top:250px;text-align:center;color:#fff}
@@ -123,11 +144,28 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
   <div class="ev"><div class="bg"></div><span style="margin:0 0 10px;font-size:30px;opacity:.8">Mer. 16 décembre · 20 h 15</span><b>Dune : Troisième partie</b><span>Salle 4 · place F7 · VOSTF</span></div>
 </section>
 
-<!-- 3 · La salle -->
+<!-- 3 · La séance (l'écran de l'app, dans l'espace « Ciné du mercredi ») -->
 <section class="shot" id="s2">
-  <div class="cone"></div><div class="screen"></div>
-  <div id="seats"></div>
-  <div class="txt" style="top:1300px"><p class="d h2 cream">Tes potes voient<br><span class="mint">ta place.</span></p><p class="t" style="color:rgba(233,228,216,.7);margin-top:22px">Rang F, côte à côte.</p></div>
+  <div class="blur"></div><div class="fade"></div>
+  <div class="bar"><p>La séance</p><em>Dans ton calendrier</em></div>
+  <div class="pt">
+    <div class="top"><img src="assets/dune3.jpg" alt=""><div><div><p class="k">Ta place</p><p class="ti">Dune : Troisième partie</p></div><p class="ci">Ton cinéma · salle 4</p></div></div>
+    <div class="pf"><i></i></div>
+    <dl><div><dt>Jour</dt><dd>Mer. 16</dd></div><div><dt>Heure</dt><dd>20:15</dd></div><div><dt>Version</dt><dd>VOSTF</dd></div></dl>
+    <div class="open"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></svg>Mon billet</div>
+  </div>
+  <div class="who">
+    <p>Qui vient</p>
+    <div class="row">
+      <div class="ppl">
+        <div class="pp"><div class="av me"><img src="assets/profils/hugo.jpg" alt=""></div><span>Toi</span></div>
+        <div class="pp"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><span>Inès</span></div>
+        <div class="pp dim"><div class="av no">L</div><span>Lucas</span></div>
+      </div>
+      <div class="inv">Inviter Lucas</div>
+    </div>
+  </div>
+  <div class="txt" style="top:1450px"><p class="d h2 cream">Tu vois qui vient.</p><p class="d h2" style="color:#F4C7A8;margin-top:6px">Il manque Lucas ?</p><p class="t" style="color:rgba(255,255,255,.7);margin-top:26px">Invite-le sur ta séance, en un geste.</p></div>
 </section>
 
 <!-- 4 · Le rappel -->
@@ -182,16 +220,6 @@ $('tk4').innerHTML=ticket(300);
 // la semaine
 const days=[['lun.',14],['mar.',15],['mer.',16],['jeu.',17],['ven.',18],['sam.',19],['dim.',20]];
 $('week').innerHTML=days.map(([a,b])=>`<div class="${b===16?'hit':''}"><small>${a}</small><b>${b}</b></div>`).join('');
-// la salle, vue du fond : rangs A (devant) à J (près de nous)
-const rows='ABCDEFG'.split(''),N=12;let h='';
-rows.forEach((L,i)=>{const k=rows.length-1-i,s=1/(1+k*.22),y=430+(1200-430)*Math.pow(s,1.25),w=104*s,gap=150*s;
-  const xs=[];for(let j=0;j<N;j++){const aisle=j>=2?(j>=10?2:1):0;xs.push(540+(j-(N-1)/2)*gap+(aisle-1)*34*s);}
-  xs.forEach((x,j)=>{const p=j+1;const cls=L==='F'&&p===7?'seat me':L==='F'&&(p===6||p===8)?'seat lit':'seat';
-    h+=`<div class="${cls}" style="left:${x-w/2}px;top:${y-w*.45}px;width:${w}px;height:${w*.9}px"></div>`;
-    if(L==='F'&&p>=6&&p<=8){const lab=p===7?'<div class="me">Toi</div><span>F7</span>':`<img src="assets/profils/${p===6?'ines':'lucas'}.jpg" alt=""><span>${p===6?'Inès':'Lucas'}</span>`;
-      h+=`<div class="pin" style="left:${x}px;top:${y-w*.6}px">${lab}</div>`;}});
-  h+=`<div class="rowl" style="left:${xs[0]-60*s}px;top:${y}px;font-size:${34*s}px">${L}</div>`;});
-$('seats').innerHTML=h;
 // la molette à chaud : un arc de 0 à 10, le curseur sur 8
 {const cx=392,cy=360,R=300,a=v=>Math.PI*(1-v/10),pt=(v,r)=>[cx+r*Math.cos(a(v)),cy-r*Math.sin(a(v))];let o='';
  const arc=(v0,v1,col,w)=>{const[x0,y0]=pt(v0,R),[x1,y1]=pt(v1,R);return `<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;};
