@@ -137,6 +137,10 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 .route i{background:#CFC8BA;position:relative;overflow:hidden}
 .route i b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--forest)}
 .tk.glow{box-shadow:0 0 0 0 rgba(167,215,184,0)}
+/* cinq membres dans « Qui vient » : avatars resserrés pour garder le bouton sur la même ligne */
+.who .ppl{gap:16px}.who .pp{width:100px;gap:12px}.who .av{width:90px;height:90px;font-size:34px}
+.who .av.me{background:var(--lime);color:var(--ink);box-shadow:0 0 0 6px #2A1609,0 0 0 10px var(--lime)}
+.who .pp span{font-size:26px}.who .row{gap:30px}.who .inv{padding:0 40px;font-size:32px}
 </style>
 </head>
 <body>
@@ -162,7 +166,7 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 <section class="sc" id="s1">
   <div class="txt" style="top:300px"><p class="d h2" data-a="focus 2.75 .55">Il se range<br><span class="forest">tout seul.</span></p></div>
   <div class="week" id="week"></div>
-  <div class="ev" id="ev" data-a="soft 3.3 .6"><div class="bg"></div><span style="margin:0 0 10px;font-size:30px;opacity:.8">Mer. 16 décembre · 20 h 15</span><b>Dune : Troisième partie</b><span>Salle 4 · place F7 · VOSTF</span></div>
+  <div class="ev" id="ev" data-a="soft 3.3 .6"><div class="bg"></div><span style="margin:0 0 10px;font-size:30px;opacity:.8">Mer. 16 décembre · 13 h 00</span><b>Dune : Troisième partie</b><span>Salle 4 · place F7 · VOSTF</span></div>
 </section>
 
 <!-- le billet qui vole de la capture au mercredi 16 -->
@@ -171,41 +175,43 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 <!-- 3 · La séance, l'écran de l'app (5,45 – 11) -->
 <section class="sc" id="s2">
   <div class="blur"></div><div class="fade"></div>
-  <div class="ev" id="evc" style="background:none;box-shadow:none"><span style="margin:0 0 10px;font-size:30px;opacity:.8">Mer. 16 décembre · 20 h 15</span><b>Dune : Troisième partie</b><span>Salle 4 · place F7 · VOSTF</span></div>
+  <div class="ev" id="evc" style="background:none;box-shadow:none"><span style="margin:0 0 10px;font-size:30px;opacity:.8">Mer. 16 décembre · 13 h 00</span><b>Dune : Troisième partie</b><span>Salle 4 · place F7 · VOSTF</span></div>
   <div class="bar" data-a="fade 5.95 .5"><p>La séance</p><em>Dans ton calendrier</em></div>
   <div class="pt" data-a="soft 6.0 .7">
     <div class="top"><img src="assets/dune3.jpg" alt=""><div><div><p class="k">Ta place</p><p class="ti">Dune : Troisième partie</p></div><p class="ci">Ton cinéma · salle 4</p></div></div>
     <div class="pf"><i></i></div>
-    <dl><div><dt>Jour</dt><dd>Mer. 16</dd></div><div><dt>Heure</dt><dd>20:15</dd></div><div><dt>Version</dt><dd>VOSTF</dd></div></dl>
+    <dl><div><dt>Jour</dt><dd>Mer. 16</dd></div><div><dt>Heure</dt><dd>13:00</dd></div><div><dt>Version</dt><dd>VOSTF</dd></div></dl>
     <div class="open"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></svg>Mon billet</div>
   </div>
   <div class="who">
     <p data-a="fade 6.55 .4">Qui vient</p>
     <div class="row">
       <div class="ppl">
-        <div class="pp" data-a="pop 6.65 .45"><div class="av me"><img src="assets/profils/hugo.jpg" alt=""></div><span>Toi</span></div>
-        <div class="pp" data-a="pop 6.8 .45"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><span>Inès</span></div>
-        <div class="pp dim" id="lu" data-a="pop 6.95 .45"><div class="av no" id="luAv">L<div class="ph" id="luPh"><img src="assets/profils/lucas.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div></div><span id="luN">Lucas</span></div>
+        <div class="pp" data-a="pop 6.65 .45"><div class="av me">M</div><span>Toi</span></div>
+        <div class="pp" data-a="pop 6.77 .45"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><span>Inès</span></div>
+        <div class="pp dim" data-a="pop 6.89 .45"><div class="av no">H</div><span id="huN">Hugo</span></div>
+        <div class="pp dim" data-a="pop 7.01 .45"><div class="av no">L</div><span id="luN">Lucas</span></div>
+        <div class="pp dim" id="sa" data-a="pop 7.13 .45"><div class="av no" id="saAv">S<div class="ph" id="saPh"><img src="assets/profils/sarah.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div></div><span id="saN">Sarah</span></div>
       </div>
-      <div id="invW" data-a="pop 7.15 .45"><div class="inv" id="inv">Inviter Lucas</div></div>
+      <div id="invW" data-a="pop 7.3 .45"><div class="inv" id="inv">Inviter l’espace</div></div>
     </div>
-    <div class="note"><span id="n1">Invitation envoyée à Lucas</span><span id="n2">Vous y allez ensemble</span></div>
+    <div class="note"><span id="n1">Invitation envoyée à Hugo, Lucas, Sarah</span><span id="n2">Invitation envoyée à Hugo, Lucas</span></div>
   </div>
   <div class="touch" id="tc2"></div>
   <div class="txt" style="top:1490px">
     <p class="d h2 cream" data-a="focus 7.2 .55">Tu vois qui vient.</p>
-    <p class="d h2 swap" style="color:#F4C7A8;margin-top:6px" data-a="focus 7.65 .55"><span id="q1">Il manque Lucas ?</span><span id="q2">Lucas vient.</span></p>
+    <p class="d h2 swap" style="color:#F4C7A8;margin-top:6px" data-a="focus 7.65 .55"><span id="q1">Et les autres ?</span><span id="q2">Sarah dit oui.</span></p>
   </div>
 </section>
 
 <!-- 4 · Le rappel (11 – 14) -->
 <section class="sc" id="s3">
   <div class="bg"></div>
-  <div class="clock" data-a="fade 11.05 .5"><small>mercredi 16 décembre</small><b>19:40</b></div>
+  <div class="clock" data-a="fade 11.05 .5"><small>mercredi 16 décembre</small><b>12:25</b></div>
   <div class="notif" id="nt">
     <div class="hd"><img src="assets/icon.png" alt="">The Bitter<em>maintenant</em></div>
     <b>Dune, dans 35 min</b>
-    <p>Pars à 19 h 52 : 18 min en tram.</p>
+    <p>Pars à 12 h 37 : 18 min en tram.</p>
     <div class="route"><span class="st"></span>Chez toi<i><b id="rt"></b></i>Salle 4</div>
   </div>
   <div class="txt" style="top:1250px"><p class="d h3 cream" data-a="focus 12.0 .55">Il te dit<br>quand partir.</p></div>
@@ -228,7 +234,7 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
   <div class="hot" id="hot">
     <div class="hd"><img src="assets/dune3.jpg" alt=""><div><b>Dune : Troisième partie</b><span>Tu sors de la salle. Alors ?</span></div></div>
     <div class="dial"><svg id="dial" viewBox="0 0 784 380"></svg><div class="v" id="dv">0</div></div>
-    <span class="keep" id="keep" data-a="pop 19.05 .45">Garder 8/10</span>
+    <span class="keep" id="keep" data-a="pop 19.05 .45">Garder <b id="kv">8</b>/10</span>
   </div>
   <div class="touch" id="tc5" style="background:rgba(26,26,26,.18);box-shadow:0 0 0 3px rgba(26,26,26,.12)"></div>
 </section>
@@ -245,12 +251,15 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 {
 const $=id=>document.getElementById(id);
 const DUR=23;
+// Ma note à chaud de Dune 3 : à remplacer par la vraie, après la séance du mercredi 16 (fil rouge, avis du mercredi 3).
+const NOTE=8;
+const fr1=(v,exact)=>exact?(Math.round(v*2)/2).toString().replace('.',','):String(Math.round(v));
 // QR de démonstration : motifs de repérage et modules tirés d'un hasard fixe (le même que le storyboard)
 function qr(size){let s=7,n=25,c=size/n,o='';const r=()=>(s=s*16807%2147483647)/2147483647;
   const finder=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" rx="${c*1.6}" fill="#1A1A1A"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" rx="${c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" rx="${c*.6}" fill="#1A1A1A"/>`;
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(r()<.5)o+=`<rect x="${x*c+.5}" y="${y*c+.5}" width="${c-1}" height="${c-1}" rx="${c*.25}" fill="#1A1A1A"/>`;}
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${finder(0,0)}${finder(18,0)}${finder(0,18)}${o}</svg>`;}
-const ticket=(q)=>`<div class="ph"></div><div class="in"><b>Dune : Troisième partie</b><span>Mer. 16 décembre · 20 h 15</span><div class="kv"><div>Salle<i>4</i></div><div>Rang<i>F</i></div><div>Place<i>7</i></div></div></div><div class="perf"></div><div class="stub"><small>E-billet<b>1 place</b>VOSTF</small><div class="qr">${qr(q)}</div></div><div class="sheen"></div>`;
+const ticket=(q)=>`<div class="ph"></div><div class="in"><b>Dune : Troisième partie</b><span>Mer. 16 décembre · 13 h 00</span><div class="kv"><div>Salle<i>4</i></div><div>Rang<i>F</i></div><div>Place<i>7</i></div></div></div><div class="perf"></div><div class="stub"><small>E-billet<b>1 place</b>VOSTF</small><div class="qr">${qr(q)}</div></div><div class="sheen"></div>`;
 $('tk0').innerHTML=ticket(170);$('tkf').innerHTML=ticket(170);$('tk4').innerHTML=ticket(300);
 const days=[['lun.',14],['mar.',15],['mer.',16],['jeu.',17],['ven.',18],['sam.',19],['dim.',20]];
 $('week').innerHTML=days.map(([a,b],i)=>`<div id="d${b}" data-a="pop ${2.62+i*.045} .4"><small>${a}</small><b>${b}</b></div>`).join('');
@@ -313,9 +322,9 @@ Motion({duration:DUR,custom:(t,{k,E,clamp})=>{
   const L=(cx+(84-cx)*sc1)*(1-o),Rr=(1080-(cx+(996-cx)*sc1))*(1-o),T=(cy+(1080-cy)*sc1)*(1-o),B=(1920-(cy+(1380-cy)*sc1))*(1-o);
   $('evc').style.opacity=1-k(t,5.5,.3);$('evc').style.transform=`translateY(${-120*o}px)`;
   $('s2').style.clipPath=`inset(${T}px ${Rr}px ${B}px ${L}px round ${44*(1-o)}px)`;
-  // le geste : toucher « Inviter Lucas », puis Lucas accepte
+  // le geste : toucher « Inviter l'espace », puis Sarah (mon jumeau ciné) accepte la première
   const tap=8.35;
-  const tc=$('tc2');tc.style.left='836px';tc.style.top='1255px';
+  const tc=$('tc2');tc.style.left='820px';tc.style.top='1250px';
   tc.style.opacity=t<tap-.15?0:t<tap+.35?Math.min(1,(t-tap+.15)/.12)*(1-k(t,tap+.15,.2)):0;
   tc.style.transform=`scale(${.7+.5*k(t,tap-.15,.45)})`;
   const press=t<tap?0:t<tap+.12?(t-tap)/.12:1-k(t,tap+.12,.15);
@@ -323,10 +332,12 @@ Motion({duration:DUR,custom:(t,{k,E,clamp})=>{
   $('inv').style.transform=`scale(${(1-.06*press)*(1-.3*gone)})`;$('inv').style.opacity=1-gone;
   $('n1').style.opacity=k(t,tap+.4,.35)*(1-k(t,9.4,.25));$('n1').style.transform=`translateY(${(1-k(t,tap+.4,.35))*14}px)`;
   const acc=k(t,9.45,.45,'back');
-  $('luPh').style.opacity=t<9.45?0:Math.min(1,(t-9.45)/.12);$('luPh').style.transform=`scale(${.4+.6*acc})`;
-  $('luAv').style.borderColor=t<9.45?'':'transparent';
-  $('lu').classList.toggle('dim',t<9.45);
-  $('luN').textContent=t<tap+.3?'Lucas':t<9.45?'Lucas ?':'Lucas';
+  $('saPh').style.opacity=t<9.45?0:Math.min(1,(t-9.45)/.12);$('saPh').style.transform=`scale(${.4+.6*acc})`;
+  $('saAv').style.borderColor=t<9.45?'':'transparent';
+  $('sa').classList.toggle('dim',t<9.45);
+  const asked=t>=tap+.3;
+  $('huN').textContent=asked?'Hugo ?':'Hugo';$('luN').textContent=asked?'Lucas ?':'Lucas';
+  $('saN').textContent=!asked||t>=9.45?'Sarah':'Sarah ?';
   $('n2').style.opacity=k(t,9.6,.35);$('n2').style.transform=`translateY(${(1-k(t,9.6,.35))*14}px)`;
   const sw=k(t,9.55,.45);
   $('q1').style.opacity=1-sw;$('q1').style.filter=sw>0&&sw<1?`blur(${sw*12}px)`:'';$('q1').style.transform=`translateY(${-30*sw}px)`;
@@ -357,7 +368,7 @@ Motion({duration:DUR,custom:(t,{k,E,clamp})=>{
   const H=x=>(1-E.out(clamp((x-17.35)/.7)))*520,hy=H(t),hyp=H(t-dt);
   $('hot').style.transform=`translateY(${hy}px)`;$('hot').style.opacity=clamp((t-17.35)/.2);
   mb($('hot'),4,0,hy-hyp);
-  const dv=8*k(t,18.0,1.0,'io');dial(dv);$('dv').textContent=Math.round(dv);
+  const dv=NOTE*k(t,18.0,1.0,'io');dial(dv);$('dv').textContent=fr1(dv,t>=19);$('kv').textContent=fr1(NOTE,true);
   const tp=19.6,pr=t<tp?0:t<tp+.12?(t-tp)/.12:1-k(t,tp+.12,.15);
   if(t>=19.5)$('keep').style.transform=`scale(${1-.06*pr})`;
   const t5=$('tc5');t5.style.left='540px';t5.style.top='1345px';

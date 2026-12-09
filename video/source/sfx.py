@@ -81,6 +81,10 @@ CUES = {
     # les lumières qui se rallument), frôlement sur les coupes simples.
     'b2': ('fonction-4-billet-refait', [(.35, 'souffle'), (2.65, 'souffle'), (5.72, 'souffle'), (11.02, 'frole'),
             (14.3, 'frole'), (17.12, 'souffle'), (20.22, 'frole')]),
+    # Jumeau refait (Fonction 3), même grammaire douce que le billet : souffle sur l'affiche qui monte, le noir qui
+    # s'ouvre sur Sarah et le retour à l'affiche ; frôlement sur les coupes simples.
+    'j2': ('fonction-3-jumeau-refait', [(.5, 'souffle'), (3.82, 'frole'), (7.12, 'souffle'), (11.42, 'frole'),
+            (14.62, 'frole'), (18.0, 'souffle'), (21.92, 'frole')]),
     'f5': ('fonction-5-jumeau-cine', [(13.4, 'clic'), (14.2, 'swoosh'), (14.6, 'notif')]),
     # Mon avis : une touche très basse par mot tapé, puis « Publié » (notif)
     # Verdict 2 (Behemoth!) : même grammaire que le Verdict 1, plus le souffle court aux changements de plan.

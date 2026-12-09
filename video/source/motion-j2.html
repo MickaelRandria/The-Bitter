@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fonction 3 · Ton jumeau ciné, refait (animation)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Animation de la Fonction 3 refaite (le jumeau ciné), tirée du storyboard validé le 9 décembre (storyboard-jumeau.html).
+   Sans musique pour l'instant : sfx.py j2 pose seulement des souffles doux aux changements de plan.
+   Fonction 3 refaite le 9 décembre : « à qui faire confiance pour un film ? »
+   Raccord avec la série (fil rouge dans la planche) : les notes de Dune 2 sont celles de la Fonction 1
+   (Inès 9, Hugo 7, Lucas 4, Sarah n'a pas noté : « Trop long ») ; mes notes sont les vraies des avis du mercredi
+   (Changer l'eau des fleurs 6,4, Behemoth! 7,1). La fin annonce l'avis du mercredi 3 (Dune 3, le 16).
+   Les écrans reprennent l'onglet Amis des Stats (components/analytics/FriendsTab.tsx), à l'échelle 2,6.
+   Prénoms, pourcentages et notes d'exemple. Images fixes : storyboard-jumeau.html#0 … #6, en 1080 × 1920. */
+:root{--sand:#F2EFE9;--cream:#FDFCF8;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--mint:#A7D7B8;--lime:#D9FF00;--orange:#C2630F;--stone:#78716C}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.d{font-weight:900;letter-spacing:-.05em;line-height:.98}
+.h1{font-size:120px}.h2{font-size:100px}.h3{font-size:76px;letter-spacing:-.045em;line-height:1.02}
+.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.txt{position:absolute;left:84px;right:150px;z-index:3}
+.cream{color:var(--cream)}.forest{color:var(--forest)}.lime{color:var(--lime)}
+/* avatars : le mien en citron, comme dans l'app */
+.av{border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:900;color:#fff;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.me{background:var(--lime);color:var(--ink)}
+/* plan 1 : les quatre avis sur l'affiche */
+.post{position:absolute;border-radius:40px;background-size:cover;background-position:center;box-shadow:0 50px 90px -30px rgba(26,26,26,.45)}
+.chip{position:absolute;display:flex;align-items:center;gap:20px;padding:14px 34px 14px 14px;border-radius:999px;background:var(--cream);box-shadow:0 24px 50px -18px rgba(26,26,26,.35)}
+.chip .av{width:92px;height:92px}
+.chip b{font-size:62px;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.chip small{display:block;font-size:26px;font-weight:800;color:var(--mute);margin-bottom:-6px}
+.chip.wait{background:#E9E4DA}.chip.wait b{color:#A29B90;font-size:40px;letter-spacing:-.03em}
+.rap{display:inline-block;font-size:28px;font-weight:800;color:var(--forest);background:#E3E8DE;padding:10px 22px;border-radius:999px;margin-bottom:26px}
+/* plan 2 : « Tes affinités » */
+.head{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px}
+.head h3{font-size:50px;font-weight:900;letter-spacing:-.04em}
+.head small{font-size:29px;font-weight:800;color:#A8A29E}
+.card{border-radius:62px;background:#fff;border:3px solid #E7E1D6}
+.aff{list-style:none;padding:6px 42px;margin:28px 0 0}
+.aff li{display:flex;align-items:center;gap:31px;padding:31px 0;border-top:3px solid var(--sand)}
+.aff li:first-child{border-top:0}
+.aff .av{width:94px;height:94px}
+.aff .nm{flex:1;min-width:0}
+.aff .nm b{display:block;font-size:36px;font-weight:900}
+.aff .nm small{display:block;font-size:28px;font-weight:700;color:var(--stone);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aff .nm small span{color:var(--forest)}
+.aff .bar{width:208px;height:21px;border-radius:21px;background:var(--sand);overflow:hidden}
+.aff .bar i{display:block;height:100%;border-radius:21px;background:var(--ink)}
+.aff .bar i.hi{background:var(--forest)}
+.aff .pc{width:116px;text-align:right;font-size:36px;font-weight:900;font-variant-numeric:tabular-nums}
+/* plan 3 : la carte « Ton jumeau ciné », en plein cadre */
+#s2{background:var(--ink);color:#fff}
+.twin{position:absolute;left:84px;right:84px;top:300px}
+.twin .lab{font-size:30px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.twin .pair{display:flex;margin-top:60px}
+.twin .pair .av{width:230px;height:230px;font-size:96px;box-shadow:0 0 0 12px var(--ink)}
+.twin .pair .av+.av{margin-left:-56px}
+.twin .nm{font-size:150px;font-weight:900;letter-spacing:-.06em;line-height:1;margin-top:56px}
+.twin .cm{font-size:38px;font-weight:700;color:rgba(255,255,255,.65);margin-top:18px}
+.twin .pct{font-size:330px;font-weight:900;letter-spacing:-.075em;line-height:.85;color:var(--lime);margin-top:70px;font-variant-numeric:tabular-nums}
+.twin .pct span{font-size:150px;letter-spacing:-.03em;margin-left:14px}
+.twin .ln{font-size:36px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.8);margin-top:46px;max-width:860px}
+/* plan 4 : « Vous êtes d'accord sur » */
+.agree{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:34px}
+.agree>div{min-width:0}
+.agree img{width:100%;height:438px;object-fit:cover;border-radius:42px;box-shadow:0 30px 50px -24px rgba(26,26,26,.4)}
+.agree b{display:block;font-size:31px;font-weight:900;margin-top:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agree small{display:block;font-size:28px;font-weight:700;color:var(--stone);margin-top:2px}
+/* plan 5 : « Le film qui vous divise » */
+.div{display:flex;align-items:center;gap:36px;padding:36px;margin-top:28px}
+.div>img{width:192px;height:288px;object-fit:cover;border-radius:31px;transform:rotate(-3deg);box-shadow:0 20px 46px rgba(26,26,26,.2);flex:none}
+.div .r{flex:1;min-width:0}
+.div .r>b{display:block;font-size:44px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.div .vs{display:flex;align-items:center;gap:18px;margin-top:30px}
+.div .vs .av{width:68px;height:68px;font-size:28px}
+.div .vs b{font-size:50px;font-weight:900;letter-spacing:-.03em}
+.div .vs i{flex:1;height:5px;background:var(--sand)}
+.div p{font-size:31px;font-weight:700;color:var(--stone);margin-top:22px;line-height:1.3}
+.btn{height:114px;border-radius:36px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:900;margin-top:28px}
+/* plan 6 : le retour sur l'affiche, un seul avis compte */
+.ring{box-shadow:0 0 0 8px var(--cream),0 0 0 16px var(--lime)}
+.tag{display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:var(--lime);font-size:30px;font-weight:900;padding:12px 26px;border-radius:999px;margin-left:8px}
+/* fin */
+.icon{width:190px;height:190px;border-radius:46px;box-shadow:0 30px 60px rgba(26,26,26,.25)}
+.sig{font-size:80px;font-weight:900;letter-spacing:-.05em}
+.sig i{color:var(--lime);font-style:normal;-webkit-text-stroke:2px var(--ink)}
+
+.sc{position:absolute;inset:0;overflow:hidden;visibility:hidden;background:var(--sand)}
+#s2{background:var(--ink)}
+.chip,.post{will-change:transform}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="mb0" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="0 0"/></filter>
+<filter id="mb1" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0 0"/></filter>
+<filter id="mb2" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0 0"/></filter>
+<filter id="mb3" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0 0"/></filter>
+</defs></svg>
+
+<!-- 1 · Dune 2, quatre avis (rappel de la Fonction 1) : 0 – 3,8 -->
+<section class="sc" id="s0">
+  <div class="txt" style="top:170px"><span class="rap" data-a="fade .1 .4">Dans la Fonction 1</span><p class="d h2" data-a="focus .2 .55">Dune 2,<br>quatre potes,</p><p class="d h2 forest" data-a="focus .55 .55">quatre avis.</p></div>
+  <div class="post" id="p0" style="left:250px;top:690px;width:580px;height:870px;background-image:url(assets/dune.jpg)"></div>
+
+  <div class="chip" id="ac0" style="left:70px;top:760px"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><div><small>Inès</small><b>9</b></div></div>
+  <div class="chip" id="ac1" style="left:660px;top:880px"><div class="av"><img src="assets/profils/hugo.jpg" alt=""></div><div><small>Hugo</small><b>7</b></div></div>
+  <div class="chip" id="ac2" style="left:110px;top:1230px"><div class="av"><img src="assets/profils/lucas.jpg" alt=""></div><div><small>Lucas · « J’ai dormi »</small><b>4</b></div></div>
+  <div class="chip wait" id="ac3" style="left:560px;top:1380px"><div class="av" style="filter:grayscale(1);opacity:.7"><img src="assets/profils/sarah.jpg" alt=""></div><div><small>Sarah</small><b>« Trop long »</b></div></div>
+  <div class="txt" style="top:1620px"><p class="t" style="font-size:46px;color:var(--ink);line-height:1.2" data-a="up 2.35 .45">Moi, je l’avais raté.<br>Pour le 3, j’écoute qui&nbsp;?</p></div>
+</section>
+
+<!-- 2 · Les notes tranchent : 3,8 – 7,15 -->
+<section class="sc" id="s1">
+  <div class="txt" style="top:220px"><p class="d h2" data-a="focus 3.9 .55">J’ai laissé<br>mes notes<br><span class="forest">trancher.</span></p></div>
+  <div style="position:absolute;left:60px;right:60px;top:760px" data-a="soft 4.1 .6">
+    <div class="head"><h3>Tes affinités</h3><small>films notés en commun</small></div>
+    <ul class="card aff" id="aff"></ul>
+  </div>
+</section>
+
+<!-- 3 · Le jumeau, en plein cadre : 7 – 11,4 -->
+<section class="sc" id="s2">
+  <div class="twin">
+    <p class="lab" data-a="fade 7.4 .45">Ton jumeau ciné</p>
+    <div class="pair"><div class="av me" id="pm">M</div><div class="av" id="ps"><img src="assets/profils/sarah.jpg" alt=""></div></div>
+    <p class="nm" data-a="focus 8.0 .55">Sarah</p>
+    <p class="cm" data-a="fade 8.25 .45">41 films notés tous les deux</p>
+    <p class="pct" data-a="pop 8.4 .5"><b id="pc" style="font-weight:900">0</b><span>%</span></p>
+    <p class="ln" data-a="fade 9.45 .5">0,6 point d’écart en moyenne. Sarah est un peu plus sévère (−0,4).</p>
+  </div>
+  <div class="txt" style="top:1540px"><p class="d h3 cream" data-a="focus 9.85 .55">Celle qui n’avait<br>même pas noté.</p></div>
+</section>
+
+<!-- 4 · La preuve : 11,4 – 14,6 -->
+<section class="sc" id="s3">
+  <div class="txt" style="top:220px"><p class="d h2" data-a="focus 11.5 .55">Les mêmes notes,</p><p class="d h2 forest" data-a="focus 11.8 .55">à 0,1 près.</p></div>
+  <div style="position:absolute;left:60px;right:60px;top:690px">
+    <div class="head" data-a="fade 11.7 .4"><h3>Vous êtes d’accord sur</h3></div>
+    <div class="agree">
+      <div id="g0"><img src="assets/fleurs.jpg" alt=""><b>Changer l’eau des fleurs</b><small>Sarah 6,5 · toi 6,4</small></div>
+      <div id="g1"><img src="assets/behemoth.jpg" alt=""><b>Behemoth!</b><small>Sarah 7 · toi 7,1</small></div>
+      <div id="g2"><img src="assets/asterix.jpg" alt=""><b>Astérix et Obélix</b><small>Sarah 5,5 · toi 5,5</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Le contrepoint : 14,6 – 17,9 -->
+<section class="sc" id="s4">
+  <div class="txt" style="top:220px"><p class="d h2" data-a="focus 14.7 .55">Lucas, lui,</p><p class="d h2 forest" data-a="focus 15.0 .55">a encore dormi.</p></div>
+  <div style="position:absolute;left:60px;right:60px;top:700px">
+    <div class="head" data-a="fade 14.9 .4"><h3>Le film qui vous divise</h3><small>Ciné entre potes</small></div>
+    <div class="card div" data-a="soft 15.05 .6">
+      <img src="assets/behemoth.jpg" alt="">
+      <div class="r"><b>Behemoth!</b>
+        <div class="vs"><div class="av me">M</div><b class="forest" id="vm">7,1</b><i></i><b style="color:var(--orange)" id="vl">3</b><div class="av"><img src="assets/profils/lucas.jpg" alt=""></div></div>
+        <p data-a="fade 16.2 .45">4,1 points d’écart avec Lucas. Le débat est ouvert.</p></div>
+    </div>
+    <div class="btn" data-a="pop 16.5 .45">Lancer le débat dans Ciné entre potes</div>
+  </div>
+</section>
+
+<!-- 6 · La chute : retour à l'affiche de Dune 2, 17,9 – 21,9 -->
+<section class="sc" id="s5">
+  <div class="txt" style="top:170px"><p class="d h2" data-a="focus 18.05 .55">Le seul avis<br>qui compte&nbsp;:</p><p class="d h2 forest" data-a="focus 19.35 .55">« Trop long ».</p><p class="t" style="font-size:46px;color:var(--ink);margin-top:30px" data-a="up 20.0 .45">Mercredi, je vois le 3.<br>Je vous dis si elle avait raison.</p></div>
+  <div class="post" id="p5" style="left:250px;top:900px;width:580px;height:870px;background-image:url(assets/dune.jpg)"></div>
+
+  <div class="chip" id="bc0" style="left:70px;top:950px"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><div><small>Inès</small><b>9</b></div></div>
+  <div class="chip" id="bc1" style="left:660px;top:1070px"><div class="av"><img src="assets/profils/hugo.jpg" alt=""></div><div><small>Hugo</small><b>7</b></div></div>
+  <div class="chip" id="bc2" style="left:110px;top:1420px"><div class="av"><img src="assets/profils/lucas.jpg" alt=""></div><div><small>Lucas · « J’ai dormi »</small><b>4</b></div></div>
+  <div class="chip" id="bc3" style="left:330px;top:1500px;transform-origin:0 0"><div class="av" id="bsa"><img src="assets/profils/sarah.jpg" alt=""></div><div><small>Sarah <span class="tag" id="btag">86 %</span></small><b style="font-size:52px">« Trop long »</b></div></div>
+</section>
+
+<!-- 7 · La question, et le rendez-vous de mercredi : 21,9 – 24,6 -->
+<section class="sc" id="s6">
+  <div class="txt" style="top:420px"><p class="d h2" data-a="focus 22.0 .55">Et toi,<br>ton jumeau ciné,</p><p class="d h2 forest" data-a="focus 22.4 .55">c’est qui&nbsp;?</p><p class="t" style="margin-top:34px" data-a="fade 22.8 .45">Dans Stats › Amis.</p><p class="t" style="margin-top:14px;color:var(--forest)" data-a="fade 23.0 .45">Mercredi : mon avis sur Dune 3.</p></div>
+  <div style="position:absolute;left:84px;top:1180px;display:flex;align-items:center;gap:36px"><img class="icon" src="assets/icon.png" alt="" data-a="pop 23.15 .5"><span class="sig" data-a="up 23.3 .45">The Bitter<i>.</i></span></div>
+</section>
+
+<div id="end" style="position:absolute;inset:0;background:var(--sand);opacity:0;z-index:9"></div>
+<script src="motion-engine.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DUR=24.6;
+/* Fil rouge : Dune 2 vient de la Fonction 1 ; mes notes viennent des avis du mercredi 1 et 2 ; le reste est d'exemple. */
+const F=[['Sarah','sarah',41,86],['Hugo','hugo',33,71],['Inès','ines',28,64],['Lucas','lucas',19,38]];
+$('aff').innerHTML=F.map(([n,p,c,s],i)=>`<li data-a="left ${4.35+i*.12} .45"><div class="av"><img src="assets/profils/${p}.jpg" alt=""></div><div class="nm"><b>${n}</b><small>${c} films en commun</small></div><div class="bar"><i id="ab${i}" style="width:0"></i></div><b class="pc" id="ap${i}">0 %</b></li>`).join('');
+const blurs=[0,1,2,3].map(i=>document.querySelector(`#mb${i} feGaussianBlur`));
+function mb(el,i,vy){const sy=Math.min(40,Math.abs(vy)*.45);if(sy<.3){el.style.filter='';return;}blurs[i].setAttribute('stdDeviation',`0 ${sy.toFixed(2)}`);el.style.filter=`url(#mb${i})`;}
+const SC=[['s0',0,3.8],['s1',3.8,7.15],['s2',7.0,11.4],['s3',11.4,14.6],['s4',14.6,17.9],['s5',17.9,21.9],['s6',21.9,DUR]];
+const ROT=[-4,3,2,-3],dt=1/60;
+const fr=v=>v.toFixed(1).replace('.',',').replace(',0','');
+
+Motion({duration:DUR,custom:(t,{k,E,clamp})=>{
+  for(const[id,a,b] of SC){$(id).style.visibility=t>=a&&t<b?'visible':'hidden';
+    if(id!=='s2')$(id).style.transform=`scale(${1+.02*clamp((t-a)/(b-a))})`;}
+
+  /* 1 · l'affiche tombe, puis un avis par frappe */
+  const P=x=>(1-E.out(clamp((x-.3)/.75)))*1100,py=P(t),pyp=P(t-dt);
+  $('p0').style.transform=`translateY(${py}px) rotate(${-2-(1-k(t,.3,.75))*6}deg)`;$('p0').style.opacity=clamp((t-.3)/.15);
+  mb($('p0'),0,py-pyp);
+  ['ac0','ac1','ac2','ac3'].forEach((id,i)=>{const s=1.05+i*.3,q=clamp((t-s)/.42);
+    $(id).style.transform=`scale(${.55+.45*E.back(q)}) rotate(${ROT[i]}deg)`;$(id).style.opacity=Math.min(1,q*2.5);});
+
+  /* 2 · la course des barres ; Sarah finit en tête et passe au vert */
+  F.forEach(([n,p,c,s],i)=>{const q=k(t,4.75,1.0+s/100,'io');$('ab'+i).style.width=s*q+'%';$('ap'+i).textContent=Math.round(s*q)+' %';});
+  const hi=k(t,6.6,.3);
+  F.forEach((f,i)=>{$('ab'+i).style.background=i===0?`rgb(${26+36*hi},${26+56*hi},${26+30*hi})`:`rgba(26,26,26,${1-.55*hi})`;$('ap'+i).style.opacity=i===0?1:1-.5*hi;});
+
+  /* 3 · le noir de la carte s'ouvre depuis l'avatar de Sarah ; les deux avatars se rejoignent ; 86 % monte */
+  const op=k(t,7.0,.55,'io');
+  $('s2').style.clipPath=`circle(${op*160}% at 152px 935px)`;
+  const m=k(t,7.55,.6,'back');
+  $('pm').style.transform=`translateX(${(1-m)*-160}px)`;$('ps').style.transform=`translateX(${(1-m)*160}px)`;
+  $('pm').style.opacity=$('ps').style.opacity=clamp((t-7.5)/.2);
+  $('pc').textContent=Math.round(86*k(t,8.45,1.0,'io'));
+
+  /* 4 · trois affiches, une par frappe */
+  ['g0','g1','g2'].forEach((id,i)=>{const s=12.0+i*.3,G=x=>(1-E.out(clamp((x-s)/.55)))*-260,gy=G(t),gp=G(t-dt);
+    $(id).style.transform=`translateY(${gy}px)`;$(id).style.opacity=clamp((t-s)/.15);mb($(id),i+1,gy-gp);});
+
+  /* 5 · les deux notes montent */
+  const v=k(t,15.45,.8,'io');$('vm').textContent=fr(7.1*v);$('vl').textContent=fr(3*v);
+
+  /* 6 · retour à l'affiche ; les autres avis pâlissent, celui de Sarah grandit, cerclé de citron */
+  const back=k(t,17.9,.55,'out');
+  $('p5').style.transform=`translateY(${(1-back)*120}px) rotate(-2deg) scale(${.94+.06*back})`;$('p5').style.opacity=back;
+  const fade=k(t,18.6,.5);
+  ['bc0','bc1','bc2'].forEach((id,i)=>{$(id).style.transform=`rotate(${ROT[i]}deg)`;$(id).style.opacity=back*(1-.72*fade);});
+  const gr=k(t,18.75,.55,'back');
+  $('bc3').style.opacity=back;$('bc3').style.transform=`scale(${1+.25*gr}) rotate(-3deg)`;
+  const ring=k(t,18.9,.35);
+  $('bsa').style.boxShadow=`0 0 0 ${8*ring}px var(--cream),0 0 0 ${16*ring}px var(--lime)`;
+  const tg=k(t,19.15,.4,'back');$('btag').style.transform=`scale(${tg})`;$('btag').style.display='inline-flex';
+
+  $('end').style.opacity=k(t,DUR-.35,.35);
+}});
+}
+</script>
+</body>
+</html>

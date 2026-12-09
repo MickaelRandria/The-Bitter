@@ -14,7 +14,7 @@ const SEED=[
  {id:'v3',serie:'verdict',num:'3',titre:'Dune : Troisième partie',date:'2026-12-16',heure:'21:00',seance:'2026-12-16',statut:'idee',cover:'v3-affiche',note:'Sortie le mercredi 16 : séance le matin ou à midi, montage l’après-midi, publication vers 21 h.'},
  {id:'v4',serie:'verdict',num:'4',titre:'Film à choisir',date:'2026-12-23',heure:'19:00',statut:'idee',note:'Une sortie de la semaine.'},
  {id:'v5',serie:'verdict',num:'5',titre:'Film à choisir',date:'2026-12-30',heure:'19:00',statut:'idee',note:'Une sortie de la semaine.'},
- {id:'f4',serie:'fonction',num:'3',titre:'Ton jumeau ciné',date:'2026-12-13',heure:'19:00',statut:'montage',fiche:'fonction-4',cover:'f5-cover'},
+ {id:'f4',serie:'fonction',num:'3',titre:'Ton jumeau ciné',date:'2026-12-13',heure:'19:00',statut:'montee',fiche:'fonction-4',cover:'f5-cover'},
  {id:'f5',serie:'fonction',num:'5',titre:'On se fait un ciné ?',date:'2026-12-20',heure:'19:00',statut:'idee',note:'Trois créneaux pris dans les vraies séances, l’autre choisit d’un geste.'},
  {id:'f8',serie:'fonction',num:'6',titre:'Le rappel de séance',date:'2026-12-25',heure:'19:00',statut:'idee',note:'Avant la séance, l’app rappelle l’heure et le trajet en transports.'},
  {id:'f9',serie:'fonction',num:'7',titre:'La note à chaud',date:'2027-01-01',heure:'19:00',statut:'idee',note:'En sortant de la salle, une note rapide à affiner plus tard.'},
