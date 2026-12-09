@@ -38,13 +38,13 @@ Le ton :
 
 | Critère | Note | Phrase |
 |---|---|---|
-| Écriture | 7 | « Un puzzle de souvenirs, malin, mais un peu long. » |
+| Écriture | 7 | « Un puzzle de souvenirs, malin et prenant. » |
 | Jeu | 8 | « Pedro Pascal porte tout, archet compris. » |
 | Visuel | 5,5 | « Propre, sans plus. » |
 | Son | 8 | « Neuf compositeurs, et ça s’entend. » |
 | **Moyenne** | **7,125, affichée 7,1/10** | |
 
-Avis : « Un récit qui s’étire, / mais Pascal et la musique / emportent tout. »
+Avis : « Des plans un peu sages, / mais Pascal et la musique / sont exceptionnels. » (revu le 9 décembre : la seule réserve porte sur le visuel, sa seule note basse)
 
 Moi vs Internet : 7,1 contre 6,2 (AlloCiné spectateurs) et 6,4 (presse française), mais **exactement la note de la presse américaine** (Metacritic 71/100). Phrase : « Pile comme les Américains. »
 
@@ -79,7 +79,7 @@ Bruitages de `sfx.py` (`CUES['v2']`) : souffle court aux changements de plan, so
 1. Format : « Je note Behemoth! sur 10 » et « L’avis du mercredi » (la série, un avis chaque mercredi, jour des sorties).
 2. Rupture : la France boude (6,2 et 6,4), sa note tombe pile sur celle de la presse américaine (7,1).
 3. Question : « Ça donne quoi ? » posée à 2 s, résolue au Son (14 s) ; « qui a raison ? » résolue à 27 s.
-4. Enchaînement : neuf compositeurs, donc ça donne quoi ? donc j’ai tendu l’oreille, mais le récit s’étire, donc 7,1, mais la France met moins, donc qui a raison ?
+4. Enchaînement : neuf compositeurs, donc ça donne quoi ? donc j’ai tendu l’oreille, mais les plans restent sages, donc 7,1, mais la France met moins, donc qui a raison ?
 5. Chutes : les neuf compositeurs de l’accroche reviennent au critère Son.
 6. Partage : « Il a mis 7,1, comme la presse américaine. T’en as pensé quoi ? »
 
