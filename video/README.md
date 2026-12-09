@@ -2,7 +2,7 @@
 
 Une vidéo tous les deux jours, en deux séries qui alternent :
 
-- **Le verdict** : un film qui sort cette semaine, noté critère par critère (Écriture, Jeu, Visuel, Son) après la séance, puis comparé à « Ce qu'en dit Internet ». La couleur de l'épisode vient de l'affiche.
+- **L’avis du mercredi** (fichiers `verdict-*`) : chaque mercredi, jour des sorties, un film de la semaine, noté critère par critère (Écriture, Jeu, Visuel, Son) après la séance, puis comparé à « Ce qu'en dit Internet ». La couleur de l'épisode vient de l'affiche.
 - **Fonctions** : une galère de spectateur, puis une seule fonctionnalité de l'app, montrée jusqu'au bout. La couleur est le vert de l'icône.
 
 Le style est celui du Wrapped : une forme sur papier qui se transforme au rythme de la musique, un doigt qui touche, aucune capture d'écran, aucun emoji.

@@ -174,24 +174,25 @@ sub("<title>Planches TikTok The Bitter</title>",
     "<title>Planches TikTok The Bitter</title>\n<meta name=\"claude:search\" content=\"Planche de montage et suivi des vidéos TikTok de The Bitter, une app de notes de films. On y lit chaque vidéo en animatique, plan par plan, avec son texte à publier. L’onglet Suivi montre la file de publication en direct : covers en grand, vidéos montées d’avance, statuts et dates modifiables dans une feuille.\">")
 sub("{id:'suivi',tab:'<b>Suivi</b> · toutes les vidéos',board:true}", "{id:'suivi',tab:'<b>Suivi</b> · la file',board:true}")
 sub("'À publier le <b>mardi 8 décembre</b>, vers 19 h'", "'Publiée le <b>mardi 8 décembre</b>, vers 19 h'")
-sub("'À publier le <b>lundi 14 décembre</b>'", "'À publier le <b>mardi 15 décembre</b>'")
+sub("'À publier le <b>lundi 14 décembre</b>'", "'À publier le <b>vendredi 18 décembre</b>'")
 sub("'À publier le <b>samedi 12 décembre</b>'", "'À publier le <b>dimanche 13 décembre</b>'")
 sub("Dune : Deuxième partie prépare le Verdict 2, sur la Troisième partie qui sort le 16", "Dune : Deuxième partie prépare le Verdict 3, sur la Troisième partie qui sort le 16")
 sub("const UPCOMING=['<b>Le verdict 2</b> · Dune : Troisième partie, à venir'];",
     "const UPCOMING=['<b>Le verdict 2</b> · Behemoth!','<b>Le verdict 3</b> · Dune : Troisième partie'];")
 a = h.index('const CAL=`'); b = h.index('</table></div>`;') + len('</table></div>`;')
-h = h[:a] + '''const CAL=`<div class="box"><h2>Le rythme des deux séries</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">L’état en direct est dans l’onglet Suivi.</p><table class="cal">
+h = h[:a] + '''const CAL=`<div class="box"><h2>Le rythme des deux séries</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">Un avis chaque mercredi, jour des sorties, et une Fonction le vendredi et le dimanche. L’état en direct est dans l’onglet Suivi.</p><table class="cal">
 <tr><td>dim. 6 déc.</td><td class="v">Le verdict 1 · Changer l’eau des fleurs, publié</td></tr>
 <tr><td>mar. 8</td><td>Fonction 1 · Noter en groupe, publiée</td></tr>
-<tr><td>mer. 9</td><td class="v">Le verdict 2 · Behemoth!</td></tr>
+<tr><td>mer. 9</td><td class="v">L’avis du mercredi 2 · Behemoth!</td></tr>
 <tr><td>ven. 11</td><td>Fonction 2 · Ton abo ciné</td></tr>
 <tr><td>dim. 13</td><td>Fonction 3 · Le billet</td></tr>
-<tr><td>mar. 15</td><td>Fonction 4 · Ton jumeau ciné</td></tr>
-<tr><td>mer. 16</td><td>Séance de Dune : Troisième partie</td></tr>
-<tr><td>jeu. 17</td><td class="v">Le verdict 3 · Dune : Troisième partie</td></tr>
-<tr><td>sam. 19</td><td>Fonction 5 · On se fait un ciné ? (proposé)</td></tr>
-<tr><td>lun. 21</td><td>Fonction 6 · Quoi regarder ce soir (proposé)</td></tr>
+<tr><td>mer. 16</td><td class="v">L’avis du mercredi 3 · Dune : Troisième partie (séance le jour de la sortie, vers 21 h)</td></tr>
+<tr><td>ven. 18</td><td>Fonction 4 · Ton jumeau ciné</td></tr>
+<tr><td>dim. 20</td><td>Fonction 5 · On se fait un ciné ? (proposé)</td></tr>
+<tr><td>mer. 23</td><td class="v">L’avis du mercredi 4 · film à choisir dans les sorties</td></tr>
+<tr><td>ven. 25</td><td>Fonction 6 · Quoi regarder ce soir (proposé)</td></tr>
 <tr><td>lun. 28</td><td class="v">Ton année ciné, façon Wrapped (proposé)</td></tr>
+<tr><td>mer. 30</td><td class="v">L’avis du mercredi 5 · film à choisir dans les sorties</td></tr>
 </table></div>`;''' + h[b:]
 
 # 3 nonies. Le verdict 2 · Behemoth! (fabriqué le 8 décembre) : fiche entre la Fonction 2 et le billet.
@@ -224,6 +225,20 @@ a = h.index("{id:'fonction-3',tab:'<b>Fonction 3</b> · Le billet'")
 h = h[:a] + v2 + h[a:]
 sub("const UPCOMING=['<b>Le verdict 2</b> · Behemoth!','<b>Le verdict 3</b> · Dune : Troisième partie'];",
     "const UPCOMING=['<b>Le verdict 3</b> · Dune : Troisième partie'];")
+
+# 3 decies. La série s'appelle « L'avis du mercredi » (choix du 9 décembre) : un avis chaque mercredi, jour des sorties.
+# Seul le nom affiché change ; les identifiants (verdict-2, v2…) et la pastille « Le verdict… » de la vidéo restent.
+h = re.sub(r"\b[Ll]e verdict (\d)", lambda m: "L’avis du mercredi " + m.group(1), h)
+h = re.sub(r"\bVerdict (\d)", lambda m: "L’avis du mercredi " + m.group(1), h)
+h = h.replace("title:'Le verdict : Changer", "title:'L’avis du mercredi 1 : Changer")
+for a, b in [("au Verdict de la semaine", "à l’avis du mercredi"), ("le Verdict montre", "l’avis du mercredi montre"),
+             ("la couleur du film pour le Verdict", "la couleur du film pour l’avis du mercredi")]:
+    assert a in h, a
+    h = h.replace(a, b)
+for a, b in [("[['Texte','« Moi vs Internet », puis « Neuf compositeurs »", "[['Texte','« L’avis du mercredi », puis « Neuf compositeurs »"),
+             ("sur 10 » et « Moi vs Internet ».", "sur 10 » et « L’avis du mercredi »."),
+             ("'À publier le <b>mercredi 9 décembre</b>'", "'À publier le <b>mercredi 9 décembre</b>, vers 19 h'")]:
+    sub(a, b)
 
 # 4. Images en data: (540 px, pour l'animatique et le mobile) ; les liens gardent le fichier 1080 en taille réelle
 imgs = {}

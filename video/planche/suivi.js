@@ -3,7 +3,7 @@
 //  - une vidéo montée ou validée dont l'heure de publication est passée devient « Publiée » ;
 //  - les 3 prochaines vidéos de la file sont toujours au moins « En montage » : 2 montées d'avance, 1 en cours.
 //    Dès qu'une vidéo est publiée, la suivante de la file passe donc en montage.
-// Sans base (déconnecté, ou base injoignable), la page montre l'état du 8 décembre au soir, en lecture seule.
+// Sans base (déconnecté, ou base injoignable), la page montre l'état du 9 décembre, en lecture seule.
 const SV=(()=>{
 const SEED=[
  {id:'v1',serie:'verdict',num:'1',titre:'Changer l’eau des fleurs',date:'2026-12-06',heure:'19:00',statut:'publiee',fiche:'verdict-1',cover:'v1-cover'},
@@ -11,16 +11,18 @@ const SEED=[
  {id:'f2',serie:'fonction',num:'2',titre:'Ton abo ciné',date:'2026-12-11',heure:'19:00',statut:'montee',fiche:'fonction-2',cover:'ab-cover',note:'Version 4, musique de Gambi calée sur le beat.'},
  {id:'v2',serie:'verdict',num:'2',titre:'Behemoth!',date:'2026-12-09',heure:'19:00',statut:'montee',fiche:'verdict-2',cover:'v2-cover',note:'Tony Gilroy, avec Pedro Pascal. En salle depuis le 2 décembre.'},
  {id:'f3',serie:'fonction',num:'3',titre:'Le billet',date:'2026-12-13',heure:'19:00',statut:'montee',fiche:'fonction-3',cover:'f2-cover'},
- {id:'v3',serie:'verdict',num:'3',titre:'Dune : Troisième partie',date:'2026-12-17',heure:'19:00',seance:'2026-12-16',statut:'idee',cover:'v3-affiche',note:'Sortie le mercredi 16.'},
- {id:'f4',serie:'fonction',num:'4',titre:'Ton jumeau ciné',date:'2026-12-15',heure:'19:00',statut:'montee',fiche:'fonction-4',cover:'f5-cover'},
- {id:'f5',serie:'fonction',num:'5',titre:'On se fait un ciné ?',date:'2026-12-19',heure:'19:00',statut:'idee',note:'Trois créneaux pris dans les vraies séances, l’autre choisit d’un geste.'},
- {id:'f6',serie:'fonction',num:'6',titre:'Quoi regarder ce soir',date:'2026-12-21',heure:'19:00',statut:'idee',note:'Décrire son envie en une phrase.'},
+ {id:'v3',serie:'verdict',num:'3',titre:'Dune : Troisième partie',date:'2026-12-16',heure:'21:00',seance:'2026-12-16',statut:'idee',cover:'v3-affiche',note:'Sortie le mercredi 16 : séance le matin ou à midi, montage l’après-midi, publication vers 21 h.'},
+ {id:'v4',serie:'verdict',num:'4',titre:'Film à choisir',date:'2026-12-23',heure:'19:00',statut:'idee',note:'Une sortie de la semaine.'},
+ {id:'v5',serie:'verdict',num:'5',titre:'Film à choisir',date:'2026-12-30',heure:'19:00',statut:'idee',note:'Une sortie de la semaine.'},
+ {id:'f4',serie:'fonction',num:'4',titre:'Ton jumeau ciné',date:'2026-12-18',heure:'19:00',statut:'montee',fiche:'fonction-4',cover:'f5-cover'},
+ {id:'f5',serie:'fonction',num:'5',titre:'On se fait un ciné ?',date:'2026-12-20',heure:'19:00',statut:'idee',note:'Trois créneaux pris dans les vraies séances, l’autre choisit d’un geste.'},
+ {id:'f6',serie:'fonction',num:'6',titre:'Quoi regarder ce soir',date:'2026-12-25',heure:'19:00',statut:'idee',note:'Décrire son envie en une phrase.'},
  {id:'wr',serie:'special',num:'',titre:'Ton année ciné, façon Wrapped',date:'2026-12-28',heure:'19:00',statut:'idee'},
  {id:'f7',serie:'fonction',num:'',titre:'Gratuit et légal',date:'',heure:'19:00',statut:'idee',note:'Attention : l’onglet est masqué dans l’app depuis le 12 octobre.'},
  {id:'x1',serie:'fonction',num:'',titre:'Les avis, sans spoiler',date:'',statut:'ecartee',note:'Pas un besoin assez fort ; le Verdict montre déjà « Ce qu’en dit Internet ».'},
  {id:'x2',serie:'fonction',num:'',titre:'Qui a mis cette note ?',date:'',statut:'ecartee',note:'Écran de jeu sombre, trop de texte.'}];
 const ST={idee:'Idée',montage:'En montage',montee:'Montée, à valider',validee:'Validée, programmée',publiee:'Publiée',ecartee:'Écartée'};
-const SER={verdict:'Le verdict',fonction:'Fonction',special:'Spécial'};
+const SER={verdict:'L’avis du mercredi',fonction:'Fonction',special:'Spécial'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const img=k=>k&&typeof IMG!=='undefined'&&IMG[k]?IMG[k]:'';
 let rows=null,mode='wait',db=null,ro=false,root=null,tick=null,tried=new Set(),sheet=null;

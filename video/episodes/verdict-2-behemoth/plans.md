@@ -1,4 +1,4 @@
-# Le verdict 2 : Behemoth!, neuf compositeurs pour un film
+# L’avis du mercredi 2 : Behemoth!, neuf compositeurs pour un film
 
 1080 × 1920 · En salle depuis le mercredi 2 décembre · À publier le mercredi 9 décembre · Couleur : le bleu canard de l’affiche
 
@@ -56,7 +56,7 @@ Animation : `source/motion-v2.html` (notes et chiffres dans l’objet V). Cover 
 
 | Image | Début | Fin | Plan | Notes |
 |---|---|---|---|---|
-| 01.png | 0:00,0 | 0:03,4 | L’accroche | « Moi vs Internet », « Neuf compositeurs », neuf pastilles de noms, « sur un seul film. », « Ça donne quoi ? » (sur un temps, 2,0 s). |
+| 01.png | 0:00,0 | 0:03,4 | L’accroche | « L’avis du mercredi », « Neuf compositeurs », neuf pastilles de noms, « sur un seul film. », « Ça donne quoi ? » (sur un temps, 2,0 s). |
 | 02.png | 0:03,4 | 0:05,12 | Le film | Le cercle s’ouvre sur un temps ; l’affiche monte sur son flou, « Tony Gilroy, avec Pedro Pascal ». |
 | 03.png | 0:05,12 | 0:06,7 | J’ai tendu l’oreille | La basse se retire (1:14,60 du morceau) ; l’affiche part en haut à gauche. |
 | 04.png | 0:06,7 | 0:10,4 | Écriture · 7 | La carte arrive sur le temps fort, frappe à 7,04. Curseur bleu canard. |
@@ -76,7 +76,7 @@ Bruitages de `sfx.py` (`CUES['v2']`) : souffle court aux changements de plan, so
 
 ## Contrôle
 
-1. Format : « Je note Behemoth! sur 10 » et « Moi vs Internet ».
+1. Format : « Je note Behemoth! sur 10 » et « L’avis du mercredi » (la série, un avis chaque mercredi, jour des sorties).
 2. Rupture : la France boude (6,2 et 6,4), sa note tombe pile sur celle de la presse américaine (7,1).
 3. Question : « Ça donne quoi ? » posée à 2 s, résolue au Son (14 s) ; « qui a raison ? » résolue à 27 s.
 4. Enchaînement : neuf compositeurs, donc ça donne quoi ? donc j’ai tendu l’oreille, mais le récit s’étire, donc 7,1, mais la France met moins, donc qui a raison ?

@@ -1,12 +1,12 @@
 ---
 name: tiktok-the-bitter
-description: Écrire, revoir ou animer une vidéo TikTok de The Bitter (séries « Le verdict » et « Fonctions », dossier video/). À utiliser avant d'écrire le découpage d'une nouvelle vidéo, quand on retouche une vidéo existante, ou quand on juge si une vidéo est prête à publier.
+description: Écrire, revoir ou animer une vidéo TikTok de The Bitter (séries « L’avis du mercredi » (fichiers verdict-*) et « Fonctions », dossier video/). À utiliser avant d'écrire le découpage d'une nouvelle vidéo, quand on retouche une vidéo existante, ou quand on juge si une vidéo est prête à publier.
 ---
 
 # Vidéos TikTok de The Bitter
 
 Une vidéo tous les deux jours, en deux séries qui alternent :
-- **Le verdict** : un film de la semaine, noté critère par critère (Écriture, Jeu, Visuel, Son) avec la vraie note du propriétaire après sa séance, puis comparé à « Ce qu'en dit Internet ».
+- **L’avis du mercredi** (anciennement « Le verdict », nom choisi le 9 décembre) : chaque mercredi, jour des sorties, un film de la semaine, noté critère par critère (Écriture, Jeu, Visuel, Son) avec la vraie note du propriétaire après sa séance, puis comparé à « Ce qu'en dit Internet ».
 - **Fonctions** : une galère de spectateur, puis une seule fonctionnalité de l'app.
 
 Le fonctionnement technique (moteur, rendu MP4, planche, Notion) est dans `video/README.md`.
@@ -26,7 +26,7 @@ Le fonctionnement technique (moteur, rendu MP4, planche, Notion) est dans `video
 Dans la grille du profil, on doit reconnaître la série d'un coup d'œil.
 
 - **Fonctions** (modèle : `video/source/cover-f1.html` et `cover-fonction.css`) : fond sable, les objets de l'app (visages, pastilles), puis **le nom de la fonctionnalité en très grand** (« Noter en groupe »), et l'accroche en plus petit (« Qui a mis 4 ? »). Jamais d'affiche de film en héros. La série se signe par **le numéro de l'épisode comme un point de liste, en vert, au début du titre** (« 1. Noter en groupe »), et « The Bitter. » en bas. Jamais le mot « Fonction » ; écartés aussi : le chiffre en exposant (ça se lit comme une puissance), le gros chiffre seul en tête, l'amorce de film.
-- **Le verdict** (modèle : `video/source/cover-v1.html`) : l'affiche du film en grand sur son propre flou, « Ma note ? », accent de la couleur de l'affiche. Son repère de série reste à trouver au Verdict 2, sur le même principe que le bandeau des Fonctions.
+- **L’avis du mercredi** (modèle : `video/source/cover-v2.html`) : l'affiche du film en grand sur son propre flou, « Ma note ? », accent de la couleur de l'affiche. Repère de série : la pastille « L’avis du mercredi » au-dessus de l’affiche, et le numéro en point de liste (« 2. Ma note ? »). La vidéo s’ouvre sur la même pastille ; la pastille « Le verdict… » avant la note reste.
 - Écarté : la pilule avec l'icône (« trop cheap »), le sur-titre en capitales espacées entre deux filets (« fait trop IA »), le bandeau en tête au dégradé de l'icône (pas de bannière The Bitter en header), le mot « Fonction » écrit sur la cover.
 - Tout le texte tient dans le cadre 3:4 du centre (y de 240 à 1680).
 
@@ -46,7 +46,7 @@ La référence, ce sont les films produit Apple : le son se remarque à peine. L
 
 Il apporte ce que la vidéo ne montre pas, il ne la résume pas : l'histoire en une phrase sans spoiler, le casting, la durée, la date de sortie, d'où vient le film (roman, suite). Que des faits vérifiés, aucun avis inventé. Il finit par une question qui appelle un commentaire.
 
-## Les notes (série Le verdict)
+## Les notes (série L’avis du mercredi)
 
 Une note dit la même chose que la phrase du critère, sinon elle sonne faux :
 - ce qu'on trouve « pas ouf » (trop sage, trop appuyé, raté) : sous 6 ;
