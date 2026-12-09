@@ -1,6 +1,6 @@
 # Fonction 5 : ton jumeau ciné
 
-1080 × 1920, 21,8 s · À publier le vendredi 18 décembre (à la place de « Qui a mis cette note ? », écartée) · Couleur : le vert de l’icône
+1080 × 1920, 21,8 s · À publier le dimanche 13 décembre (à la place de « Qui a mis cette note ? », écartée) · Couleur : le vert de l’icône
 
 > Bande, pourcentages et notes d’exemple dans l’objet A de `source/motion-f5.html`. Pas de vert citron.
 

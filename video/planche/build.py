@@ -174,7 +174,7 @@ sub("<title>Planches TikTok The Bitter</title>",
     "<title>Planches TikTok The Bitter</title>\n<meta name=\"claude:search\" content=\"Planche de montage et suivi des vidéos TikTok de The Bitter, une app de notes de films. On y lit chaque vidéo en animatique, plan par plan, avec son texte à publier. L’onglet Suivi montre la file de publication en direct : covers en grand, vidéos montées d’avance, statuts et dates modifiables dans une feuille.\">")
 sub("{id:'suivi',tab:'<b>Suivi</b> · toutes les vidéos',board:true}", "{id:'suivi',tab:'<b>Suivi</b> · la file',board:true}")
 sub("'À publier le <b>mardi 8 décembre</b>, vers 19 h'", "'Publiée le <b>mardi 8 décembre</b>, vers 19 h'")
-sub("'À publier le <b>lundi 14 décembre</b>'", "'À publier le <b>vendredi 18 décembre</b>'")
+sub("'À publier le <b>lundi 14 décembre</b>'", "'À publier le <b>dimanche 13 décembre</b>'")
 sub("'À publier le <b>samedi 12 décembre</b>'", "'À publier le <b>dimanche 13 décembre</b>'")
 sub("Dune : Deuxième partie prépare le Verdict 2, sur la Troisième partie qui sort le 16", "Dune : Deuxième partie prépare le Verdict 3, sur la Troisième partie qui sort le 16")
 sub("const UPCOMING=['<b>Le verdict 2</b> · Dune : Troisième partie, à venir'];",
@@ -185,9 +185,9 @@ h = h[:a] + '''const CAL=`<div class="box"><h2>Le rythme des deux séries</h2><p
 <tr><td>mar. 8</td><td>Fonction 1 · Noter en groupe, publiée</td></tr>
 <tr><td>mer. 9</td><td class="v">L’avis du mercredi 2 · Behemoth!</td></tr>
 <tr><td>ven. 11</td><td>Fonction 2 · Ton abo ciné</td></tr>
-<tr><td>dim. 13</td><td>Fonction 3 · Le billet</td></tr>
+<tr><td>dim. 13</td><td>Fonction 3 · Ton jumeau ciné</td></tr>
 <tr><td>mer. 16</td><td class="v">L’avis du mercredi 3 · Dune : Troisième partie (séance le jour de la sortie, vers 21 h)</td></tr>
-<tr><td>ven. 18</td><td>Fonction 4 · Ton jumeau ciné</td></tr>
+<tr><td>ven. 18</td><td>Fonction 4 · Le billet, refait : une capture, toute ta soirée est prête</td></tr>
 <tr><td>dim. 20</td><td>Fonction 5 · On se fait un ciné ? (proposé)</td></tr>
 <tr><td>mer. 23</td><td class="v">L’avis du mercredi 4 · film à choisir dans les sorties</td></tr>
 <tr><td>ven. 25</td><td>Fonction 6 · Le rappel de séance, avec le trajet</td></tr>
@@ -244,6 +244,36 @@ for a, b in [("[['Texte','« Moi vs Internet », puis « Neuf compositeurs »", 
              ("sur 10 » et « Moi vs Internet ».", "sur 10 » et « L’avis du mercredi »."),
              ("'À publier le <b>mercredi 9 décembre</b>'", "'À publier le <b>mercredi 9 décembre</b>, vers 19 h'")]:
     sub(a, b)
+
+# 3 undecies. Le billet refait (9 décembre) : storyboard « Une capture. Toute ta soirée est prête. », publié le ven. 18.
+# Il échange sa date avec le jumeau, qui sort le dim. 13 et devient la Fonction 3 ; le billet devient la Fonction 4.
+a = h.index("{id:'fonction-3',tab:'<b>Fonction 3</b> · Le billet'")
+b = h.index("{id:'", a + 10)
+b2 = r"""{id:'fonction-3',tab:'<b>Fonction 4</b> · Le billet, refait',pre:'b2',
+ title:'Fonction 4 : une capture, toute ta soirée est prête',
+ lead:'La première version vendait « retrouver son billet vite », ce que l’app du cinéma fait déjà. <b>Celle-ci montre ce que le billet déclenche</b>, ce qu’aucun concurrent ne fait : la séance au calendrier, ta place visible par tes amis, le rappel avec le trajet, le QR à la borne, puis la note à chaud en sortant. Un seul objet, le billet de Dune, traverse toute la vidéo.',
+ facts:['<b>1080 × 1920</b>, environ 22 s, 60 i/s','À publier le <b>vendredi 18 décembre</b>, deux jours après la sortie de Dune','Couleur : <b>le vert de l’icône</b>, du jour à la salle noire, puis les lumières qui se rallument'],
+ warn:'<b>Storyboard à valider</b> : images fixes, une par plan, avant toute animation. Billet de démonstration, sans logo de cinéma ; le QR ne contient rien. Inès et Lucas sont des profils de démonstration.',
+ cap:'Dune : Troisième partie sort le 16. Sur The Bitter, une capture de ton billet UGC ou mk2 suffit : la séance se range dans ton calendrier, tes amis voient ta place, l’app te dit quand partir, ton QR est prêt à la borne, et en sortant tu notes à chaud. Tag celui avec qui tu vas voir Dune. Lien en bio.',
+ tags:'#dune #cinema #ugc #mk2 #thebitter',
+ shots:[
+ [0,2,'La capture','avant la batterie, un clic d’obturateur',[['Objet','Flash blanc sur les bords de l’écran : le billet de Dune sort de la capture en 3D, plein cadre, papier, perforation, un reflet qui glisse.'],['Texte','« J’ai juste fait une capture. »']]],
+ [2,5.5,'Le calendrier','la batterie entre',[['Mouvement','Le billet se plie, rétrécit et tombe dans la semaine, avec un flou de mouvement ; le mercredi 16 s’allume en vert.'],['Objet','La séance se pose : 20 h 15, salle 4, place F7.'],['Texte','« Il se range tout seul. »']]],
+ [5.5,10.5,'Les places','le temps fort',[['Bascule','Les lumières s’éteignent : on plonge dans le plan de salle en perspective, l’écran au fond.'],['Objet','Ta place F7 s’allume, puis Inès en F6 et Lucas en F8, qui ont importé leur billet, une frappe chacun.'],['Texte','« Tes potes voient ta place. » C’est ce que personne d’autre ne fait.']]],
+ [10.5,13.5,'Le rappel','un temps',[['Objet','L’écran verrouillé, 19:40 ; la notification descend : « Dune, dans 35 min. Pars à 19 h 52 : 18 min en tram. » La ligne du trajet se remplit.'],['Texte','« Il te dit quand partir. »']]],
+ [13.5,16.5,'La borne','la frappe',[['Mouvement','Le billet revient, se tourne vers la borne ; le laser vert passe sur le QR.'],['Texte','« Bip. » puis « Et tu passes. »']]],
+ [16.5,19.5,'La sortie','les lumières se rallument',[['Bascule','Le noir s’ouvre sur le papier : la carte « à chaud » monte, la molette tourne et se pose sur 8.'],['Texte','« Et en sortant, ta note à chaud. »']]],
+ [19.5,22,'La fin','le dernier temps, puis fondu',[['Texte','« Une capture. Toute ta soirée est prête. »'],['Forme','L’icône et « The Bitter. », pour que la vidéo boucle.']]]],
+ foot:CAL+`<div class="box"><h2>À trancher</h2><ul><li><b>La musique</b> : un morceau avec une vraie montée et une coupure nette avant le plan des places (le noir de la salle), puis un retour sur « Bip. ». Comme pour les autres Fonctions, c’est toi qui choisis.</li><li><b>Les amis</b> : Inès et Lucas (photos de démonstration), ou de vrais amis qui acceptent d’apparaître ?</li><li><b>Le rythme</b> : 22 s, une idée par plan ; si c’est trop long, le plan du calendrier peut fondre dans celui des places.</li></ul></div><div class="box"><h2>Contrôle</h2><ul><li><b>Format</b> : « POV : t’as juste fait une capture de ton billet ».</li><li><b>Rupture</b> : on croit à une astuce de rangement, et c’est toute la soirée qui s’organise.</li><li><b>Question</b> : « qu’est-ce qu’elle fait, cette capture ? », posée à 0 s, résolue à 20 s.</li><li><b>Chutes</b> : le billet du début revient à la borne, la capture du début revient dans la phrase de fin.</li><li><b>Partage</b> : « On va voir Dune, importe ton billet, qu’on voie nos places. »</li></ul></div>`},
+"""
+h = h[:a] + b2 + h[b:]
+sub("tab:'<b>Fonction 4</b> · Ton jumeau ciné'", "tab:'<b>Fonction 3</b> · Ton jumeau ciné'")
+sub("title:'Fonction 4 : ton jumeau ciné", "title:'Fonction 3 : ton jumeau ciné")
+# l'onglet du jumeau passe avant celui du billet, dans l'ordre de publication
+a = h.index("{id:'fonction-4',"); b = h.index("`},\n", h.index("foot:", a)) + 4
+jum = h[a:b]; h = h[:a] + h[b:]
+c = h.index("{id:'fonction-3',tab:'<b>Fonction 4</b> · Le billet, refait'")
+h = h[:c] + jum + h[c:]
 
 # 4. Images en data: (540 px, pour l'animatique et le mobile) ; les liens gardent le fichier 1080 en taille réelle
 imgs = {}

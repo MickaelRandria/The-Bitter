@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Storyboard · Fonction 4 · Le billet (v2)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Planche de la Fonction 4 refaite le 9 décembre : « Une capture. Toute ta soirée est prête. »
+   Un seul objet traverse la vidéo : le billet de Dune. Billet de démonstration, sans logo de cinéma ; le QR ne contient rien.
+   Images fixes, une par plan : storyboard-billet.html#0 … #6, rendues en 1080 × 1920. */
+:root{--sand:#F2EFE9;--cream:#FDFCF8;--paper:#FBF8F1;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--mint:#A7D7B8;--night:#0B1510;--lime:#D9FF00}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.shot{position:absolute;inset:0;display:none;overflow:hidden}
+.shot.on{display:block}
+.d{font-weight:900;letter-spacing:-.05em;line-height:.98}
+.h1{font-size:120px}.h2{font-size:100px}.h3{font-size:76px;letter-spacing:-.045em;line-height:1.02}
+.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.txt{position:absolute;left:84px;right:150px;z-index:3}
+.cream{color:var(--cream)}.forest{color:var(--forest)}.mint{color:var(--mint)}
+/* le billet */
+.stage{position:absolute;perspective:2400px}
+.tk{position:relative;width:640px;border-radius:44px;background:var(--paper);transform-style:preserve-3d;box-shadow:0 2px 0 rgba(255,255,255,.9) inset,0 -2px 0 rgba(0,0,0,.05) inset}
+.tk::after{content:"";position:absolute;inset:0;border-radius:44px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 44%,rgba(255,255,255,0) 58%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4  0 0 0 0 .35  0 0 0 0 .28  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.tk .ph{height:520px;border-radius:44px 44px 0 0;background:url(assets/dune3.jpg) center 22%/cover;position:relative}
+.tk .ph::after{content:"";position:absolute;inset:0;border-radius:44px 44px 0 0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.35))}
+.tk .in{padding:38px 46px 30px}
+.tk .in b{display:block;font-size:50px;font-weight:900;letter-spacing:-.04em;line-height:1.02}
+.tk .in span{display:block;font-size:30px;font-weight:600;color:var(--mute);margin-top:12px}
+.tk .kv{display:flex;gap:46px;margin-top:26px;font-size:24px;font-weight:700;color:var(--mute)}
+.tk .kv i{display:block;font-style:normal;font-size:46px;color:var(--ink);font-weight:900;letter-spacing:-.03em}
+.tk .perf{position:relative;height:0;border-top:5px dotted #D9D1C2;margin:0 40px}
+.tk .perf::before,.tk .perf::after{content:"";position:absolute;top:-32px;width:60px;height:60px;border-radius:50%;background:var(--hole,var(--sand))}
+.tk .perf::before{left:-72px}.tk .perf::after{right:-72px}
+.tk .stub{display:flex;align-items:center;justify-content:space-between;padding:34px 46px 40px}
+.tk .stub small{font-size:26px;font-weight:700;color:var(--mute);line-height:1.3}
+.tk .stub small b{display:block;font-size:36px;color:var(--ink);font-weight:900}
+.qr{background:#fff;border-radius:18px;padding:14px;box-shadow:0 0 0 2px #ECE6DA}
+.shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(26,26,26,.32),rgba(26,26,26,0));filter:blur(14px)}
+/* plan 1 : la capture */
+#s0 .flash{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 62%,rgba(255,255,255,0) 48%,rgba(255,255,255,.85) 96%)}
+#s0 .frame{position:absolute;left:46px;right:46px;top:150px;bottom:150px;border-radius:90px;border:6px solid rgba(255,255,255,.95)}
+/* plan 2 : le calendrier */
+.week{position:absolute;left:84px;right:84px;top:820px;display:grid;grid-template-columns:repeat(7,1fr);gap:14px}
+.week div{height:200px;border-radius:34px;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;box-shadow:0 10px 30px rgba(26,26,26,.05)}
+.week div small{font-size:26px;color:var(--mute);font-weight:700}
+.week div b{font-size:56px;letter-spacing:-.04em}
+.week .hit{background:var(--forest);color:var(--cream);transform:scale(1.1);box-shadow:0 24px 50px rgba(62,82,56,.35)}
+.week .hit small{color:var(--mint)}
+.ev{position:absolute;left:84px;right:84px;top:1080px;height:300px;border-radius:44px;overflow:hidden;color:#fff;padding:44px 50px;display:flex;flex-direction:column;justify-content:flex-end}
+.ev .bg{position:absolute;inset:-40px;background:url(assets/dune3.jpg) center 30%/cover;filter:blur(20px) brightness(.32) saturate(1.3)}
+.ev>*:not(.bg){position:relative}
+.ev b{font-size:62px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.ev span{font-size:34px;font-weight:700;opacity:.9;margin-top:12px}
+.trail{position:absolute;border-radius:22px;background:var(--paper)}
+/* plan 3 : la salle */
+#s2{background:radial-gradient(90% 55% at 50% 8%,#2A3A31 0%,#111C16 45%,#060B08 100%)}
+.screen{position:absolute;left:150px;right:150px;top:250px;height:46px;border-radius:50%/100%;background:linear-gradient(#F3F1EA,#C9D6CC);box-shadow:0 0 120px 40px rgba(220,235,225,.28)}
+.cone{position:absolute;left:0;right:0;top:270px;height:900px;background:radial-gradient(60% 70% at 50% 0%,rgba(210,230,218,.16),rgba(210,230,218,0) 70%)}
+#seats{position:absolute;inset:0}
+.seat{position:absolute;border-radius:28% 28% 18% 18%;background:#24302A;box-shadow:inset 0 -6px 0 rgba(0,0,0,.35)}
+.seat.lit{background:#E9E4D8;box-shadow:0 0 50px 8px rgba(233,228,216,.35),inset 0 -6px 0 rgba(0,0,0,.12)}
+.seat.me{background:var(--mint);box-shadow:0 0 60px 12px rgba(167,215,184,.5),inset 0 -6px 0 rgba(0,0,0,.12)}
+.rowl{position:absolute;font-weight:800;color:rgba(233,228,216,.35);transform:translate(-50%,-50%)}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.pin img,.pin .me{width:96px;height:96px;border-radius:50%;object-fit:cover;border:6px solid #E9E4D8;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.pin .me{display:grid;place-items:center;background:var(--mint);border-color:var(--mint);font-size:44px;font-weight:900;color:var(--night)}
+.pin span{font-size:28px;font-weight:800;color:#E9E4D8;background:rgba(10,18,13,.7);padding:6px 16px;border-radius:999px}
+/* plan 4 : l'écran verrouillé */
+#s3 .bg{position:absolute;inset:-60px;background:url(assets/dune3.jpg) center 25%/cover;filter:blur(36px) brightness(.26) saturate(1.3)}
+.clock{position:absolute;left:0;right:0;top:250px;text-align:center;color:#fff}
+.clock small{display:block;font-size:40px;font-weight:600;opacity:.85}
+.clock b{display:block;font-size:250px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.notif{position:absolute;left:60px;right:60px;top:760px;border-radius:52px;padding:40px 44px;background:rgba(253,252,248,.86);backdrop-filter:blur(30px);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.notif .hd{display:flex;align-items:center;gap:20px;font-size:30px;font-weight:700;color:var(--mute)}
+.notif .hd img{width:64px;height:64px;border-radius:16px}
+.notif .hd em{margin-left:auto;font-style:normal}
+.notif b{display:block;font-size:50px;font-weight:900;letter-spacing:-.035em;margin-top:22px}
+.notif p{font-size:38px;font-weight:600;margin-top:8px;color:#333}
+.route{display:flex;align-items:center;gap:18px;margin-top:26px;font-size:30px;font-weight:800}
+.route i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--forest) 0 60%,#CFC8BA 60%)}
+.route .st{width:26px;height:26px;border-radius:50%;border:7px solid var(--forest);background:#fff}
+/* plan 5 : la borne */
+#s4{background:radial-gradient(80% 60% at 50% 40%,#1E2E25,#060B08)}
+.laser{position:absolute;height:10px;border-radius:5px;background:var(--mint);box-shadow:0 0 40px 14px rgba(167,215,184,.55)}
+/* plan 6 : à chaud */
+#s5{background:radial-gradient(120% 80% at 50% 0%,#FFFDF7,#F2EFE9 60%,#E9E3D6)}
+.hot{position:absolute;left:84px;right:84px;top:640px;border-radius:56px;background:var(--cream);padding:48px;box-shadow:0 40px 90px rgba(26,26,26,.14)}
+.hot .hd{display:flex;gap:28px;align-items:center}
+.hot .hd img{width:120px;height:170px;object-fit:cover;border-radius:18px}
+.hot .hd b{display:block;font-size:46px;font-weight:900;letter-spacing:-.035em;line-height:1.05}
+.hot .hd span{display:block;font-size:30px;font-weight:700;color:var(--mute);margin-top:8px}
+.dial{position:relative;height:380px;margin-top:30px}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial .v{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:170px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.keep{display:block;margin:20px auto 0;width:max-content;background:var(--ink);color:var(--cream);font-size:40px;font-weight:900;letter-spacing:-.02em;padding:28px 56px;border-radius:999px}
+/* plan 7 : la fin */
+.icon{width:190px;height:190px;border-radius:46px;box-shadow:0 30px 60px rgba(26,26,26,.25)}
+.sig{font-size:80px;font-weight:900;letter-spacing:-.05em}
+.sig i{color:var(--lime);font-style:normal;-webkit-text-stroke:2px var(--ink)}
+</style>
+</head>
+<body>
+
+<!-- 1 · La capture -->
+<section class="shot" id="s0">
+  <div class="txt" style="top:230px"><p class="d h2">J’ai juste fait<br>une capture.</p></div>
+  <div class="shadow" style="left:250px;top:1560px;width:640px;height:120px"></div>
+  <div class="stage" style="left:220px;top:560px">
+    <div class="tk" id="tk0" style="transform:rotateX(16deg) rotateY(-22deg) rotateZ(5deg)"></div>
+  </div>
+  <div class="flash"></div><div class="frame"></div>
+</section>
+
+<!-- 2 · Le calendrier -->
+<section class="shot" id="s1">
+  <div class="txt" style="top:300px"><p class="d h2">Il se range<br><span class="forest">tout seul.</span></p></div>
+  <div class="trail" style="left:390px;top:560px;width:96px;height:140px;opacity:.25;filter:blur(6px);transform:rotate(-16deg)"></div>
+  <div class="trail" style="left:400px;top:620px;width:96px;height:140px;opacity:.5;filter:blur(3px);transform:rotate(-10deg)"></div>
+  <div class="trail" style="left:408px;top:680px;width:96px;height:140px;background:url(assets/dune3.jpg) center 20%/cover;box-shadow:0 20px 40px rgba(26,26,26,.25);transform:rotate(-5deg)"></div>
+  <div class="week" id="week"></div>
+  <div class="ev"><div class="bg"></div><span style="margin:0 0 10px;font-size:30px;opacity:.8">Mer. 16 décembre · 20 h 15</span><b>Dune : Troisième partie</b><span>Salle 4 · place F7 · VOSTF</span></div>
+</section>
+
+<!-- 3 · La salle -->
+<section class="shot" id="s2">
+  <div class="cone"></div><div class="screen"></div>
+  <div id="seats"></div>
+  <div class="txt" style="top:1300px"><p class="d h2 cream">Tes potes voient<br><span class="mint">ta place.</span></p><p class="t" style="color:rgba(233,228,216,.7);margin-top:22px">Rang F, côte à côte.</p></div>
+</section>
+
+<!-- 4 · Le rappel -->
+<section class="shot" id="s3">
+  <div class="bg"></div>
+  <div class="clock"><small>mercredi 16 décembre</small><b>19:40</b></div>
+  <div class="notif">
+    <div class="hd"><img src="assets/icon.png" alt="">The Bitter<em>maintenant</em></div>
+    <b>Dune, dans 35 min</b>
+    <p>Pars à 19 h 52 : 18 min en tram.</p>
+    <div class="route"><span class="st"></span>Chez toi<i></i>Salle 4</div>
+  </div>
+  <div class="txt" style="top:1250px"><p class="d h3 cream">Il te dit<br>quand partir.</p></div>
+</section>
+
+<!-- 5 · La borne -->
+<section class="shot" id="s4">
+  <div class="stage" style="left:220px;top:130px;transform:scale(.8);transform-origin:50% 0">
+    <div class="tk" id="tk4" style="--hole:#14211A;transform:rotateX(8deg) rotateY(14deg) rotateZ(-3deg)"></div>
+  </div>
+  <div class="laser" style="left:190px;right:230px;top:1060px;transform:rotate(-3deg)"></div>
+  <div class="txt" style="top:1250px"><p class="d h1 cream">Bip.</p><p class="t mint" style="margin-top:18px">Et tu passes.</p></div>
+</section>
+
+<!-- 6 · À chaud -->
+<section class="shot" id="s5">
+  <div class="txt" style="top:280px"><p class="d h2">Et en sortant,<br><span class="forest">ta note à chaud.</span></p></div>
+  <div class="hot">
+    <div class="hd"><img src="assets/dune3.jpg" alt=""><div><b>Dune : Troisième partie</b><span>Tu sors de la salle. Alors ?</span></div></div>
+    <div class="dial"><svg id="dial" viewBox="0 0 784 380"></svg><div class="v">8</div></div>
+    <span class="keep">Garder 8/10</span>
+  </div>
+</section>
+
+<!-- 7 · La fin -->
+<section class="shot" id="s6">
+  <div class="txt" style="top:470px"><p class="d h2">Une capture.</p><p class="d h2 forest" style="margin-top:14px">Toute ta soirée<br>est prête.</p></div>
+  <div style="position:absolute;left:84px;top:1180px;display:flex;align-items:center;gap:36px"><img class="icon" src="assets/icon.png" alt=""><span class="sig">The Bitter<i>.</i></span></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// QR de démonstration : motifs de repérage et modules tirés d'un hasard fixe
+function qr(size){let s=7,n=25,c=size/n,o='';const r=()=>(s=s*16807%2147483647)/2147483647;
+  const finder=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" rx="${c*1.6}" fill="#1A1A1A"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" rx="${c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" rx="${c*.6}" fill="#1A1A1A"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(r()<.5)o+=`<rect x="${x*c+.5}" y="${y*c+.5}" width="${c-1}" height="${c-1}" rx="${c*.25}" fill="#1A1A1A"/>`;}
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${finder(0,0)}${finder(18,0)}${finder(0,18)}${o}</svg>`;}
+const ticket=(q)=>`<div class="ph"></div><div class="in"><b>Dune : Troisième partie</b><span>Mer. 16 décembre · 20 h 15</span><div class="kv"><div>Salle<i>4</i></div><div>Rang<i>F</i></div><div>Place<i>7</i></div></div></div><div class="perf"></div><div class="stub"><small>E-billet<b>1 place</b>VOSTF</small><div class="qr">${qr(q)}</div></div>`;
+$('tk0').innerHTML=ticket(170);
+$('tk4').innerHTML=ticket(300);
+// la semaine
+const days=[['lun.',14],['mar.',15],['mer.',16],['jeu.',17],['ven.',18],['sam.',19],['dim.',20]];
+$('week').innerHTML=days.map(([a,b])=>`<div class="${b===16?'hit':''}"><small>${a}</small><b>${b}</b></div>`).join('');
+// la salle, vue du fond : rangs A (devant) à J (près de nous)
+const rows='ABCDEFG'.split(''),N=12;let h='';
+rows.forEach((L,i)=>{const k=rows.length-1-i,s=1/(1+k*.22),y=430+(1200-430)*Math.pow(s,1.25),w=104*s,gap=150*s;
+  const xs=[];for(let j=0;j<N;j++){const aisle=j>=2?(j>=10?2:1):0;xs.push(540+(j-(N-1)/2)*gap+(aisle-1)*34*s);}
+  xs.forEach((x,j)=>{const p=j+1;const cls=L==='F'&&p===7?'seat me':L==='F'&&(p===6||p===8)?'seat lit':'seat';
+    h+=`<div class="${cls}" style="left:${x-w/2}px;top:${y-w*.45}px;width:${w}px;height:${w*.9}px"></div>`;
+    if(L==='F'&&p>=6&&p<=8){const lab=p===7?'<div class="me">Toi</div><span>F7</span>':`<img src="assets/profils/${p===6?'ines':'lucas'}.jpg" alt=""><span>${p===6?'Inès':'Lucas'}</span>`;
+      h+=`<div class="pin" style="left:${x}px;top:${y-w*.6}px">${lab}</div>`;}});
+  h+=`<div class="rowl" style="left:${xs[0]-60*s}px;top:${y}px;font-size:${34*s}px">${L}</div>`;});
+$('seats').innerHTML=h;
+// la molette à chaud : un arc de 0 à 10, le curseur sur 8
+{const cx=392,cy=360,R=300,a=v=>Math.PI*(1-v/10),pt=(v,r)=>[cx+r*Math.cos(a(v)),cy-r*Math.sin(a(v))];let o='';
+ const arc=(v0,v1,col,w)=>{const[x0,y0]=pt(v0,R),[x1,y1]=pt(v1,R);return `<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;};
+ o+=arc(0,10,'#ECE6DA',34)+arc(0,8,'#3E5238',34);
+ for(let v=0;v<=10;v++){const[x0,y0]=pt(v,R-48),[x1,y1]=pt(v,R-66);o+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#C9C1B2" stroke-width="5" stroke-linecap="round"/>`;}
+ const[tx,ty]=pt(8,R);o+=`<circle cx="${tx}" cy="${ty}" r="34" fill="#fff" stroke="#3E5238" stroke-width="10"/>`;
+ $('dial').innerHTML=o;}
+const show=()=>{const n=+(location.hash.slice(1)||0);document.querySelectorAll('.shot').forEach((s,i)=>s.classList.toggle('on',i===n));};
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
