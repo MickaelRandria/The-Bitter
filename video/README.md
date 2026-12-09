@@ -44,7 +44,7 @@ La liste a été revue le 7 décembre : une Fonction doit répondre à un vrai b
 | 1 | Noter en groupe | `motion-f1.html`, `cover-f1.html`, `episodes/fonction-1-verdict-de-groupe/` |
 | 2 | Ton abonnement ciné est-il rentabilisé ? | `motion-abonnement.html`, `cover-abonnement.html`, `episodes/fonction-2-abonnement-cine/` |
 | 3 | Ton jumeau ciné (publiée le 13 décembre, échangée avec le billet le 9) | `motion-f5.html`, `cover-f5.html`, `episodes/fonction-5-jumeau-cine/` |
-| 4 | Le billet, refait : « Une capture. Toute ta soirée est prête. » (storyboard du 9 décembre) | `storyboard-billet.html` (planche), `motion-f2.html` (v1), `cover-f2.html`, `episodes/fonction-2-billet/` (v2 dans `v2/`) |
+| 4 | Le billet, refait : « Une capture. Toute ta soirée est prête. » (storyboard du 9 décembre) | `motion-b2.html` (animée le 9 décembre, `sfx.py b2`, sortie `out/fonction-4-billet-refait/`), `storyboard-billet.html` (planche), `motion-f2.html` (v1), `cover-f2.html`, `episodes/fonction-2-billet/` (v2 dans `v2/`) |
 | écartée | Les avis, sans spoiler | `motion-f3.html`, `episodes/fonction-3-ce-qu-en-dit-internet/` |
 
 Les covers des Fonctions partagent `source/cover-fonction.css`.

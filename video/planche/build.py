@@ -251,9 +251,11 @@ a = h.index("{id:'fonction-3',tab:'<b>Fonction 3</b> · Le billet'")
 b = h.index("{id:'", a + 10)
 b2 = r"""{id:'fonction-3',tab:'<b>Fonction 4</b> · Le billet, refait',pre:'b2',
  title:'Fonction 4 : une capture, toute ta soirée est prête',
+ video:'video/fonction-4-billet.mp4',blob:'B2V',
+ videoNote:'<b>Animée le 9 décembre, sans musique pour l’instant.</b> 23 s, 60 i/s. Seuls des souffles doux marquent les transitions (le billet qui monte, qui vole au 16, la carte qui s’ouvre en plein cadre, les lumières qui se rallument), 5 à 6 dB sous les autres vidéos. Le geste de « Qui vient » : le doigt touche « Inviter Lucas », « Invitation envoyée à Lucas », puis Lucas accepte et « Il manque Lucas ? » devient « Lucas vient. ».',
  lead:'La première version vendait « retrouver son billet vite », ce que l’app du cinéma fait déjà. <b>Celle-ci montre ce que le billet déclenche</b>, ce qu’aucun concurrent ne fait : la séance au calendrier, qui vient avec toi, le rappel avec le trajet, le QR à la borne, puis la note à chaud en sortant. Un seul objet, le billet de Dune, traverse toute la vidéo.',
- facts:['<b>1080 × 1920</b>, environ 22 s, 60 i/s','À publier le <b>vendredi 18 décembre</b>, deux jours après la sortie de Dune','Couleur : <b>le vert de l’icône</b>, puis l’ambre de l’affiche de Dune au moment de la séance'],
- warn:'<b>Storyboard à valider</b> : images fixes, une par plan, avant toute animation. Billet de démonstration, sans logo de cinéma ; le QR ne contient rien. Inès et Lucas sont des profils de démonstration. Plan 3 refait le 9 décembre : c’est l’écran réel « La séance » de l’app, plus un plan de salle (l’app ne connaît pas la place de tes amis).',
+ facts:['<b>1080 × 1920</b>, 23 s, 60 i/s','À publier le <b>vendredi 18 décembre</b>, deux jours après la sortie de Dune','Couleur : <b>le vert de l’icône</b>, puis l’ambre de l’affiche de Dune au moment de la séance'],
+ warn:'<b>Storyboard validé, animation v1 à valider</b> (sans musique). Billet de démonstration, sans logo de cinéma ; le QR ne contient rien. Inès et Lucas sont des profils de démonstration. Plan 3 refait le 9 décembre : c’est l’écran réel « La séance » de l’app, plus un plan de salle (l’app ne connaît pas la place de tes amis).',
  cap:'Dune : Troisième partie sort le 16. Sur The Bitter, une capture de ton billet UGC ou mk2 suffit : la séance se range dans ton calendrier, tu vois qui vient et tu invites les autres, l’app te dit quand partir, ton QR est prêt à la borne, et en sortant tu notes à chaud. Tag celui avec qui tu vas voir Dune. Lien en bio.',
  tags:'#dune #cinema #ugc #mk2 #thebitter',
  shots:[
@@ -285,6 +287,7 @@ for p in sorted((D / 'img').glob('*.jpg')):
 vid = base64.b64encode((D / 'f1-leger.mp4').read_bytes()).decode()
 vab = base64.b64encode((D / 'ab-leger.mp4').read_bytes()).decode()
 vv2 = base64.b64encode((D / 'v2-leger.mp4').read_bytes()).decode()
+vb2 = base64.b64encode((D / 'b2-leger.mp4').read_bytes()).decode()
 
 sub("const src=(e,i)=>`img/${e.pre}-${i+1}.jpg`;",
     "const IMG=JSON.parse(document.getElementById('imgs').textContent);\n"
@@ -306,7 +309,8 @@ sub('<img src="img/v1-cover.jpg" style=', '<img src="img/v1-cover.jpg" data-img=
 data = ('<script type="application/json" id="imgs">' + json.dumps(imgs) + '</script>\n'
         '<script type="text/plain" id="f1v">' + vid + '</script>\n'
         '<script type="text/plain" id="abv">' + vab + '</script>\n'
-        '<script type="text/plain" id="v2v">' + vv2 + '</script>\n')
+        '<script type="text/plain" id="v2v">' + vv2 + '</script>\n'
+        '<script type="text/plain" id="b2v">' + vb2 + '</script>\n')
 sub('<script>\n{', data + '<script>\n{')
 (D / 'index.html').write_text(h, encoding='utf-8')
 print(len(h.encode()) / 1e6, 'Mo,', len(imgs), 'images')

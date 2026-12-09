@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fonction 4 · Le billet, refait (animation)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Animation de la Fonction 4 refaite : « Une capture. Toute ta soirée est prête. »
+   Tirée du storyboard validé le 9 décembre (storyboard-billet.html), mêmes styles.
+   Un seul objet traverse la vidéo : le billet de Dune. Billet de démonstration, sans logo de cinéma ; le QR ne contient rien.
+   Sans musique pour l'instant : sfx.py b2 pose seulement des souffles doux aux changements de plan. */
+:root{--sand:#F2EFE9;--cream:#FDFCF8;--paper:#FBF8F1;--ink:#1A1A1A;--mute:#6B665E;--forest:#3E5238;--mint:#A7D7B8;--night:#0B1510;--lime:#D9FF00}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--sand)}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.d{font-weight:900;letter-spacing:-.05em;line-height:.98}
+.h1{font-size:120px}.h2{font-size:100px}.h3{font-size:76px;letter-spacing:-.045em;line-height:1.02}
+.t{font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--mute)}
+.txt{position:absolute;left:84px;right:150px;z-index:3}
+.cream{color:var(--cream)}.forest{color:var(--forest)}.mint{color:var(--mint)}
+/* le billet */
+.stage{position:absolute;perspective:2400px}
+.tk{position:relative;width:640px;border-radius:44px;background:var(--paper);transform-style:preserve-3d;box-shadow:0 2px 0 rgba(255,255,255,.9) inset,0 -2px 0 rgba(0,0,0,.05) inset}
+.tk::after{content:"";position:absolute;inset:0;border-radius:44px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 44%,rgba(255,255,255,0) 58%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4  0 0 0 0 .35  0 0 0 0 .28  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.tk .ph{height:520px;border-radius:44px 44px 0 0;background:url(assets/dune3.jpg) center 22%/cover;position:relative}
+.tk .ph::after{content:"";position:absolute;inset:0;border-radius:44px 44px 0 0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.35))}
+.tk .in{padding:38px 46px 30px}
+.tk .in b{display:block;font-size:50px;font-weight:900;letter-spacing:-.04em;line-height:1.02}
+.tk .in span{display:block;font-size:30px;font-weight:600;color:var(--mute);margin-top:12px}
+.tk .kv{display:flex;gap:46px;margin-top:26px;font-size:24px;font-weight:700;color:var(--mute)}
+.tk .kv i{display:block;font-style:normal;font-size:46px;color:var(--ink);font-weight:900;letter-spacing:-.03em}
+.tk .perf{position:relative;height:0;border-top:5px dotted #D9D1C2;margin:0 40px}
+.tk .perf::before,.tk .perf::after{content:"";position:absolute;top:-32px;width:60px;height:60px;border-radius:50%;background:var(--hole,var(--sand))}
+.tk .perf::before{left:-72px}.tk .perf::after{right:-72px}
+.tk .stub{display:flex;align-items:center;justify-content:space-between;padding:34px 46px 40px}
+.tk .stub small{font-size:26px;font-weight:700;color:var(--mute);line-height:1.3}
+.tk .stub small b{display:block;font-size:36px;color:var(--ink);font-weight:900}
+.qr{background:#fff;border-radius:18px;padding:14px;box-shadow:0 0 0 2px #ECE6DA}
+.shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(26,26,26,.32),rgba(26,26,26,0));filter:blur(14px)}
+/* plan 1 : la capture */
+#s0 .flash{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 62%,rgba(255,255,255,0) 48%,rgba(255,255,255,.85) 96%)}
+#s0 .frame{position:absolute;left:46px;right:46px;top:150px;bottom:150px;border-radius:90px;border:6px solid rgba(255,255,255,.95)}
+/* plan 2 : le calendrier */
+.week{position:absolute;left:84px;right:84px;top:820px;display:grid;grid-template-columns:repeat(7,1fr);gap:14px}
+.week div{height:200px;border-radius:34px;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;box-shadow:0 10px 30px rgba(26,26,26,.05)}
+.week div small{font-size:26px;color:var(--mute);font-weight:700}
+.week div b{font-size:56px;letter-spacing:-.04em}
+.week .hit{background:var(--forest);color:var(--cream);transform:scale(1.1);box-shadow:0 24px 50px rgba(62,82,56,.35)}
+.week .hit small{color:var(--mint)}
+.ev{position:absolute;left:84px;right:84px;top:1080px;height:300px;border-radius:44px;overflow:hidden;color:#fff;padding:44px 50px;display:flex;flex-direction:column;justify-content:flex-end}
+.ev .bg{position:absolute;inset:-40px;background:url(assets/dune3.jpg) center 30%/cover;filter:blur(20px) brightness(.32) saturate(1.3)}
+.ev>*:not(.bg){position:relative}
+.ev b{font-size:62px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.ev span{font-size:34px;font-weight:700;opacity:.9;margin-top:12px}
+.trail{position:absolute;border-radius:22px;background:var(--paper)}
+/* plan 3 : la séance, telle que l'app la montre dans l'espace (components/MyPlaceTicket.tsx, échelle 2,6) */
+#s2{background:#2A1609;color:#fff}
+#s2 .blur{position:absolute;left:-200px;right:-200px;top:-260px;height:1500px;background:url(assets/dune3.jpg) center 82%/260% auto;opacity:.8;filter:blur(80px) saturate(1.8) hue-rotate(-22deg) brightness(.9)}
+#s2 .fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(42,22,9,0) 0%,rgba(42,22,9,.5) 16%,#2A1609 33%)}
+#s2 .bar{position:absolute;left:110px;right:110px;top:170px;display:flex;justify-content:space-between;align-items:center}
+#s2 .bar p{font-size:26px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+#s2 .bar em{font-style:normal;font-size:29px;font-weight:700;color:var(--lime)}
+.pt{position:absolute;left:84px;right:84px;top:250px;border-radius:57px;background:var(--cream);color:var(--ink);box-shadow:0 80px 130px -70px rgba(0,0,0,.85)}
+.pt .top{display:flex;gap:36px;padding:31px}
+.pt .top img{width:218px;height:312px;border-radius:36px;object-fit:cover;object-position:center 78%;flex-shrink:0}
+.pt .top div{display:flex;flex-direction:column;justify-content:space-between;padding:10px 0}
+.pt .k{font-size:26px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--forest)}
+.pt .ti{font-size:62px;font-weight:900;letter-spacing:-.05em;line-height:.98;margin-top:16px}
+.pt .ci{font-size:31px;font-weight:600;color:#57534E}
+.pt .pf{position:relative;height:52px}
+.pt .pf::before,.pt .pf::after{content:"";position:absolute;top:0;width:52px;height:52px;border-radius:50%;background:#2A1609}
+.pt .pf::before{left:-26px}.pt .pf::after{right:-26px}
+.pt .pf i{position:absolute;left:52px;right:52px;top:23px;border-top:5px dashed #E7E5E4}
+.pt dl{display:grid;grid-template-columns:repeat(3,1fr);gap:31px;padding:3px 42px 42px}
+.pt dt{font-size:23px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#78716C}
+.pt dd{margin:8px 0 0;font-size:47px;font-weight:900;letter-spacing:-.04em}
+.pt .open{margin:0 31px 31px;height:125px;border-radius:42px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font-size:34px;font-weight:900}
+.who{position:absolute;left:110px;right:84px;top:1130px}
+.who>p{font-size:26px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.who .row{display:flex;align-items:center;gap:36px;margin-top:34px}
+.who .ppl{display:flex;gap:31px;flex:1}
+.who .pp{width:125px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.who .av{width:114px;height:114px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:36px;font-weight:900}
+.who .av img{width:100%;height:100%;object-fit:cover}
+.who .av.me{box-shadow:0 0 0 8px #2A1609,0 0 0 13px var(--lime)}
+.who .av.no{border:4px dashed rgba(255,255,255,.5);color:rgba(255,255,255,.85)}
+.who .pp span{font-size:29px;font-weight:700;color:rgba(255,255,255,.85)}
+.who .pp.dim span{color:rgba(255,255,255,.55)}
+.who .inv{height:125px;padding:0 52px;border-radius:999px;background:var(--lime);color:var(--ink);font-size:34px;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;white-space:nowrap}
+/* plan 4 : l'écran verrouillé */
+#s3 .bg{position:absolute;inset:-60px;background:url(assets/dune3.jpg) center 25%/cover;filter:blur(36px) brightness(.26) saturate(1.3)}
+.clock{position:absolute;left:0;right:0;top:250px;text-align:center;color:#fff}
+.clock small{display:block;font-size:40px;font-weight:600;opacity:.85}
+.clock b{display:block;font-size:250px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.notif{position:absolute;left:60px;right:60px;top:760px;border-radius:52px;padding:40px 44px;background:rgba(253,252,248,.86);backdrop-filter:blur(30px);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.notif .hd{display:flex;align-items:center;gap:20px;font-size:30px;font-weight:700;color:var(--mute)}
+.notif .hd img{width:64px;height:64px;border-radius:16px}
+.notif .hd em{margin-left:auto;font-style:normal}
+.notif b{display:block;font-size:50px;font-weight:900;letter-spacing:-.035em;margin-top:22px}
+.notif p{font-size:38px;font-weight:600;margin-top:8px;color:#333}
+.route{display:flex;align-items:center;gap:18px;margin-top:26px;font-size:30px;font-weight:800}
+.route i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--forest) 0 60%,#CFC8BA 60%)}
+.route .st{width:26px;height:26px;border-radius:50%;border:7px solid var(--forest);background:#fff}
+/* plan 5 : la borne */
+#s4{background:radial-gradient(80% 60% at 50% 40%,#1E2E25,#060B08)}
+.laser{position:absolute;height:10px;border-radius:5px;background:var(--mint);box-shadow:0 0 40px 14px rgba(167,215,184,.55)}
+/* plan 6 : à chaud */
+#s5{background:radial-gradient(120% 80% at 50% 0%,#FFFDF7,#F2EFE9 60%,#E9E3D6)}
+.hot{position:absolute;left:84px;right:84px;top:640px;border-radius:56px;background:var(--cream);padding:48px;box-shadow:0 40px 90px rgba(26,26,26,.14)}
+.hot .hd{display:flex;gap:28px;align-items:center}
+.hot .hd img{width:120px;height:170px;object-fit:cover;border-radius:18px}
+.hot .hd b{display:block;font-size:46px;font-weight:900;letter-spacing:-.035em;line-height:1.05}
+.hot .hd span{display:block;font-size:30px;font-weight:700;color:var(--mute);margin-top:8px}
+.dial{position:relative;height:380px;margin-top:30px}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial .v{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:170px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.keep{display:block;margin:20px auto 0;width:max-content;background:var(--ink);color:var(--cream);font-size:40px;font-weight:900;letter-spacing:-.02em;padding:28px 56px;border-radius:999px}
+/* plan 7 : la fin */
+.icon{width:190px;height:190px;border-radius:46px;box-shadow:0 30px 60px rgba(26,26,26,.25)}
+.sig{font-size:80px;font-weight:900;letter-spacing:-.05em}
+.sig i{color:var(--lime);font-style:normal;-webkit-text-stroke:2px var(--ink)}
+
+.sc{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+#s0,#s1,#s6{background:var(--sand)}
+#s3{background:#000}
+.ev{background:#2A1609}
+.ev .bg{display:none}
+#s3 .bg{filter:blur(36px) saturate(1.8) hue-rotate(-22deg) brightness(.3)!important}
+.sheen{position:absolute;inset:0;border-radius:44px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 60%) no-repeat;background-size:300% 100%;mix-blend-mode:soft-light;z-index:2}
+.touch{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(255,255,255,.35);opacity:0;pointer-events:none;z-index:5}
+.who .note{font-size:31px;font-weight:600;color:rgba(255,255,255,.75);margin-top:30px;height:40px;position:relative}
+.who .note span{position:absolute;left:0;top:0;white-space:nowrap}
+.swap{position:relative;display:block;height:98px}
+.swap span{position:absolute;left:0;top:0;white-space:nowrap}
+.av .ph{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.av{position:relative}
+.route i{background:#CFC8BA;position:relative;overflow:hidden}
+.route i b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--forest)}
+.tk.glow{box-shadow:0 0 0 0 rgba(167,215,184,0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="mb0" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="0 0"/></filter>
+<filter id="mb1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="0 0"/></filter>
+<filter id="mb2" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0 0"/></filter>
+<filter id="mb3" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="0 0"/></filter>
+<filter id="mb4" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="0 0"/></filter>
+</defs></svg>
+
+<!-- 1 · La capture (0 – 2,85) -->
+<section class="sc" id="s0">
+  <div class="txt" style="top:230px" id="t0"><p class="d h2" data-a="focus .4 .55">J’ai juste fait<br>une capture.</p></div>
+  <div class="shadow" id="sh0" style="left:250px;top:1560px;width:640px;height:120px"></div>
+  <div class="stage" id="st0" style="left:220px;top:560px;width:640px;height:1080px">
+    <div class="tk" id="tk0"></div>
+  </div>
+  <div class="flash" id="fl0"></div><div class="frame" id="fr0"></div>
+</section>
+
+<!-- 2 · Le calendrier (2,6 – 5,95) -->
+<section class="sc" id="s1">
+  <div class="txt" style="top:300px"><p class="d h2" data-a="focus 2.75 .55">Il se range<br><span class="forest">tout seul.</span></p></div>
+  <div class="week" id="week"></div>
+  <div class="ev" id="ev" data-a="soft 3.3 .6"><div class="bg"></div><span style="margin:0 0 10px;font-size:30px;opacity:.8">Mer. 16 décembre · 20 h 15</span><b>Dune : Troisième partie</b><span>Salle 4 · place F7 · VOSTF</span></div>
+</section>
+
+<!-- le billet qui vole de la capture au mercredi 16 -->
+<div id="fly" style="position:absolute;left:0;top:0;width:640px;height:1080px;transform-origin:0 0;visibility:hidden;z-index:4;perspective:2400px"><div class="tk" id="tkf"></div></div>
+
+<!-- 3 · La séance, l'écran de l'app (5,45 – 11) -->
+<section class="sc" id="s2">
+  <div class="blur"></div><div class="fade"></div>
+  <div class="ev" id="evc" style="background:none;box-shadow:none"><span style="margin:0 0 10px;font-size:30px;opacity:.8">Mer. 16 décembre · 20 h 15</span><b>Dune : Troisième partie</b><span>Salle 4 · place F7 · VOSTF</span></div>
+  <div class="bar" data-a="fade 5.95 .5"><p>La séance</p><em>Dans ton calendrier</em></div>
+  <div class="pt" data-a="soft 6.0 .7">
+    <div class="top"><img src="assets/dune3.jpg" alt=""><div><div><p class="k">Ta place</p><p class="ti">Dune : Troisième partie</p></div><p class="ci">Ton cinéma · salle 4</p></div></div>
+    <div class="pf"><i></i></div>
+    <dl><div><dt>Jour</dt><dd>Mer. 16</dd></div><div><dt>Heure</dt><dd>20:15</dd></div><div><dt>Version</dt><dd>VOSTF</dd></div></dl>
+    <div class="open"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></svg>Mon billet</div>
+  </div>
+  <div class="who">
+    <p data-a="fade 6.55 .4">Qui vient</p>
+    <div class="row">
+      <div class="ppl">
+        <div class="pp" data-a="pop 6.65 .45"><div class="av me"><img src="assets/profils/hugo.jpg" alt=""></div><span>Toi</span></div>
+        <div class="pp" data-a="pop 6.8 .45"><div class="av"><img src="assets/profils/ines.jpg" alt=""></div><span>Inès</span></div>
+        <div class="pp dim" id="lu" data-a="pop 6.95 .45"><div class="av no" id="luAv">L<div class="ph" id="luPh"><img src="assets/profils/lucas.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div></div><span id="luN">Lucas</span></div>
+      </div>
+      <div id="invW" data-a="pop 7.15 .45"><div class="inv" id="inv">Inviter Lucas</div></div>
+    </div>
+    <div class="note"><span id="n1">Invitation envoyée à Lucas</span><span id="n2">Vous y allez ensemble</span></div>
+  </div>
+  <div class="touch" id="tc2"></div>
+  <div class="txt" style="top:1490px">
+    <p class="d h2 cream" data-a="focus 7.2 .55">Tu vois qui vient.</p>
+    <p class="d h2 swap" style="color:#F4C7A8;margin-top:6px" data-a="focus 7.65 .55"><span id="q1">Il manque Lucas ?</span><span id="q2">Lucas vient.</span></p>
+  </div>
+</section>
+
+<!-- 4 · Le rappel (11 – 14) -->
+<section class="sc" id="s3">
+  <div class="bg"></div>
+  <div class="clock" data-a="fade 11.05 .5"><small>mercredi 16 décembre</small><b>19:40</b></div>
+  <div class="notif" id="nt">
+    <div class="hd"><img src="assets/icon.png" alt="">The Bitter<em>maintenant</em></div>
+    <b>Dune, dans 35 min</b>
+    <p>Pars à 19 h 52 : 18 min en tram.</p>
+    <div class="route"><span class="st"></span>Chez toi<i><b id="rt"></b></i>Salle 4</div>
+  </div>
+  <div class="txt" style="top:1250px"><p class="d h3 cream" data-a="focus 12.0 .55">Il te dit<br>quand partir.</p></div>
+</section>
+
+<!-- 5 · La borne (14 – 17,2) -->
+<section class="sc" id="s4">
+  <div id="st4w" style="position:absolute;inset:0">
+    <div class="stage" id="st4" style="left:220px;top:130px;width:640px;height:1240px;transform-origin:50% 0">
+      <div class="tk" id="tk4" style="--hole:#14211A"></div>
+    </div>
+  </div>
+  <div class="laser" id="lz" style="left:190px;right:230px;top:1060px"></div>
+  <div class="txt" style="top:1250px"><p class="d h1 cream" id="bip" data-a="pop 15.55 .4">Bip.</p><p class="t mint" style="margin-top:18px" data-a="up 15.9 .45">Et tu passes.</p></div>
+</section>
+
+<!-- 6 · À chaud (16,9 – 20,2) : les lumières se rallument -->
+<section class="sc" id="s5">
+  <div class="txt" style="top:280px"><p class="d h2" data-a="focus 17.25 .55">Et en sortant,</p><p class="d h2 forest" data-a="focus 17.55 .55">ta note à chaud.</p></div>
+  <div class="hot" id="hot">
+    <div class="hd"><img src="assets/dune3.jpg" alt=""><div><b>Dune : Troisième partie</b><span>Tu sors de la salle. Alors ?</span></div></div>
+    <div class="dial"><svg id="dial" viewBox="0 0 784 380"></svg><div class="v" id="dv">0</div></div>
+    <span class="keep" id="keep" data-a="pop 19.05 .45">Garder 8/10</span>
+  </div>
+  <div class="touch" id="tc5" style="background:rgba(26,26,26,.18);box-shadow:0 0 0 3px rgba(26,26,26,.12)"></div>
+</section>
+
+<!-- 7 · La fin (20,2 – 23) -->
+<section class="sc" id="s6">
+  <div class="txt" style="top:470px"><p class="d h2" data-a="focus 20.3 .55">Une capture.</p><p class="d h2 forest" style="margin-top:14px" data-a="focus 20.75 .6">Toute ta soirée<br>est prête.</p></div>
+  <div style="position:absolute;left:84px;top:1180px;display:flex;align-items:center;gap:36px"><img class="icon" src="assets/icon.png" alt="" data-a="pop 21.35 .5"><span class="sig" data-a="up 21.5 .45">The Bitter<i>.</i></span></div>
+</section>
+
+<div id="end" style="position:absolute;inset:0;background:var(--sand);opacity:0;z-index:9"></div>
+<script src="motion-engine.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DUR=23;
+// QR de démonstration : motifs de repérage et modules tirés d'un hasard fixe (le même que le storyboard)
+function qr(size){let s=7,n=25,c=size/n,o='';const r=()=>(s=s*16807%2147483647)/2147483647;
+  const finder=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" rx="${c*1.6}" fill="#1A1A1A"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" rx="${c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" rx="${c*.6}" fill="#1A1A1A"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(r()<.5)o+=`<rect x="${x*c+.5}" y="${y*c+.5}" width="${c-1}" height="${c-1}" rx="${c*.25}" fill="#1A1A1A"/>`;}
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${finder(0,0)}${finder(18,0)}${finder(0,18)}${o}</svg>`;}
+const ticket=(q)=>`<div class="ph"></div><div class="in"><b>Dune : Troisième partie</b><span>Mer. 16 décembre · 20 h 15</span><div class="kv"><div>Salle<i>4</i></div><div>Rang<i>F</i></div><div>Place<i>7</i></div></div></div><div class="perf"></div><div class="stub"><small>E-billet<b>1 place</b>VOSTF</small><div class="qr">${qr(q)}</div></div><div class="sheen"></div>`;
+$('tk0').innerHTML=ticket(170);$('tkf').innerHTML=ticket(170);$('tk4').innerHTML=ticket(300);
+const days=[['lun.',14],['mar.',15],['mer.',16],['jeu.',17],['ven.',18],['sam.',19],['dim.',20]];
+$('week').innerHTML=days.map(([a,b],i)=>`<div id="d${b}" data-a="pop ${2.62+i*.045} .4"><small>${a}</small><b>${b}</b></div>`).join('');
+// la molette à chaud, dessinée à la valeur v
+function dial(v){const cx=392,cy=360,R=300,a=x=>Math.PI*(1-x/10),pt=(x,r)=>[cx+r*Math.cos(a(x)),cy-r*Math.sin(a(x))];let o='';
+ const arc=(v0,v1,col,w)=>{if(v1-v0<.001)return '';const[x0,y0]=pt(v0,R),[x1,y1]=pt(v1,R);return `<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;};
+ o+=arc(0,10,'#ECE6DA',34)+arc(0,v,'#3E5238',34);
+ for(let x=0;x<=10;x++){const[x0,y0]=pt(x,R-48),[x1,y1]=pt(x,R-66);o+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${x<=v+.01?'#3E5238':'#C9C1B2'}" stroke-width="5" stroke-linecap="round"/>`;}
+ const[tx,ty]=pt(v,R);o+=`<circle cx="${tx}" cy="${ty}" r="34" fill="#fff" stroke="#3E5238" stroke-width="10"/>`;
+ $('dial').innerHTML=o;}
+
+// flou de mouvement : un flou dans l'axe du déplacement, proportionnel à la vitesse (px par image)
+const blurs=[0,1,2,3,4].map(i=>document.querySelector(`#mb${i} feGaussianBlur`));
+function mb(el,i,vx,vy){const sx=Math.min(40,Math.abs(vx)*.45),sy=Math.min(40,Math.abs(vy)*.45);
+  if(sx<.3&&sy<.3){el.style.filter='';return;}
+  blurs[i].setAttribute('stdDeviation',`${sx.toFixed(2)} ${sy.toFixed(2)}`);el.style.filter=`url(#mb${i})`;}
+
+// plans : [id, début, fin]
+const SC=[['s0',0,2.85],['s1',2.6,5.95],['s2',5.45,11.0],['s3',11.0,14.0],['s4',14.0,17.35],['s5',16.9,20.2],['s6',20.2,DUR]];
+const dt=1/60;
+
+Motion({duration:DUR,custom:(t,{k,E,clamp})=>{
+  for(const[id,a,b] of SC){$(id).style.visibility=t>=a&&t<b?'visible':'hidden';}
+  // poussée lente de caméra, sur chaque plan
+  for(const[id,a,b] of SC){if(id==='s2'||id==='s5')continue;$(id).style.transform=`scale(${1+.02*clamp((t-a)/(b-a))})`;}
+
+  /* 1 · la capture : éclair d'obturateur, puis le billet monte en 3D et se pose */
+  $('fl0').style.opacity=1-k(t,.05,.4);
+  $('fr0').style.opacity=1-k(t,.1,.45);$('fr0').style.transform=`scale(${1+.04*k(t,0,.45)})`;
+  const pose0=x=>{const p=E.out(clamp((x-.08)/1.0));return{y:(1-p)*1100,rx:16+(1-p)*38,ry:-22-(1-p)*40,rz:5+(1-p)*14};};
+  const P=pose0(t),Pp=pose0(t-dt);
+  $('tk0').style.transform=`translateY(${P.y}px) rotateX(${P.rx}deg) rotateY(${P.ry}deg) rotateZ(${P.rz}deg)`;
+  mb($('st0'),0,0,P.y-Pp.y);
+  $('sh0').style.opacity=k(t,.5,.6);
+  document.querySelectorAll('#tk0 .sheen,#tkf .sheen').forEach(s=>s.style.backgroundPosition=`${100-100*k(t,1.05,.9,'io')}% 0`);
+  // départ du billet vers le mercredi 16
+  const fly=k(t,2.4,.5,'io');
+  $('st0').style.visibility=t<2.4?'visible':'hidden';$('sh0').style.visibility=t<2.4?'visible':'hidden';
+  $('t0').style.opacity=1-k(t,2.3,.25);
+  const F=x=>{const p=E.io(clamp((x-2.4)/.5));return{x:220+(352-220)*p,y:560+(830-560)*p,s:1-(1-.17)*p,rx:16*(1-p),ry:-22*(1-p),rz:5*(1-p)-4*p};};
+  const f=F(t),fp=F(t-dt);
+  $('fly').style.visibility=t>=2.4&&t<2.9?'visible':'hidden';
+  $('fly').style.transform=`translate(${f.x}px,${f.y}px) scale(${f.s})`;
+  $('tkf').style.transform=`rotateX(${f.rx}deg) rotateY(${f.ry}deg) rotateZ(${f.rz}deg)`;
+  $('fly').style.opacity=1-k(t,2.82,.08);
+  mb($('fly'),1,(f.x-fp.x)*.6,(f.y-fp.y)*.6);
+
+  /* 2 · le calendrier : le 16 reçoit le billet et passe au vert */
+  const hit=k(t,2.86,.3,'back'),d16=$('d16');
+  const g=k(t,2.86,.18);
+  d16.style.background=`rgb(${Math.round(253+(62-253)*g)},${Math.round(252+(82-252)*g)},${Math.round(248+(56-248)*g)})`;
+  d16.style.color=g>.5?'var(--cream)':'';d16.querySelector('small').style.color=g>.5?'var(--mint)':'';
+  if(t>=2.86)d16.style.transform=`scale(${1+.1*hit})`;
+  d16.style.boxShadow=`0 ${24*g}px ${50*g}px rgba(62,82,56,${.35*g})`;
+
+  /* 3 · la séance : la carte de l'événement s'ouvre en plein cadre */
+  const o=k(t,5.45,.55,'io'),sc1=1+.02*clamp((5.45-2.6)/(5.95-2.6));
+  const R={l:84,r:84,t:1080,b:540};const cx=540,cy=960;
+  const ins=(v,c,side)=>v*(1-o);
+  const L=(cx+(84-cx)*sc1)*(1-o),Rr=(1080-(cx+(996-cx)*sc1))*(1-o),T=(cy+(1080-cy)*sc1)*(1-o),B=(1920-(cy+(1380-cy)*sc1))*(1-o);
+  $('evc').style.opacity=1-k(t,5.5,.3);$('evc').style.transform=`translateY(${-120*o}px)`;
+  $('s2').style.clipPath=`inset(${T}px ${Rr}px ${B}px ${L}px round ${44*(1-o)}px)`;
+  // le geste : toucher « Inviter Lucas », puis Lucas accepte
+  const tap=8.35;
+  const tc=$('tc2');tc.style.left='836px';tc.style.top='1255px';
+  tc.style.opacity=t<tap-.15?0:t<tap+.35?Math.min(1,(t-tap+.15)/.12)*(1-k(t,tap+.15,.2)):0;
+  tc.style.transform=`scale(${.7+.5*k(t,tap-.15,.45)})`;
+  const press=t<tap?0:t<tap+.12?(t-tap)/.12:1-k(t,tap+.12,.15);
+  const gone=k(t,tap+.25,.3);
+  $('inv').style.transform=`scale(${(1-.06*press)*(1-.3*gone)})`;$('inv').style.opacity=1-gone;
+  $('n1').style.opacity=k(t,tap+.4,.35)*(1-k(t,9.4,.25));$('n1').style.transform=`translateY(${(1-k(t,tap+.4,.35))*14}px)`;
+  const acc=k(t,9.45,.45,'back');
+  $('luPh').style.opacity=t<9.45?0:Math.min(1,(t-9.45)/.12);$('luPh').style.transform=`scale(${.4+.6*acc})`;
+  $('luAv').style.borderColor=t<9.45?'':'transparent';
+  $('lu').classList.toggle('dim',t<9.45);
+  $('luN').textContent=t<tap+.3?'Lucas':t<9.45?'Lucas ?':'Lucas';
+  $('n2').style.opacity=k(t,9.6,.35);$('n2').style.transform=`translateY(${(1-k(t,9.6,.35))*14}px)`;
+  const sw=k(t,9.55,.45);
+  $('q1').style.opacity=1-sw;$('q1').style.filter=sw>0&&sw<1?`blur(${sw*12}px)`:'';$('q1').style.transform=`translateY(${-30*sw}px)`;
+  $('q2').style.opacity=sw;$('q2').style.filter=sw>0&&sw<1?`blur(${(1-sw)*12}px)`:'';$('q2').style.transform=`translateY(${30*(1-sw)}px)`;
+
+  /* 4 · le rappel : l'écran s'allume, la notification descend, le trajet se remplit */
+  $('s3').style.opacity=k(t,11.0,.25);
+  const N=x=>(1-E.back(clamp((x-11.45)/.55)))*-420,ny=N(t),nyp=N(t-dt);
+  $('nt').style.transform=`translateY(${ny}px)`;$('nt').style.opacity=clamp((t-11.45)/.15);
+  mb($('nt'),2,0,ny-nyp);
+  $('rt').style.width=60*k(t,12.15,.9,'io')+'%';
+
+  /* 5 · la borne : le billet arrive en tournant, le laser passe sur le QR */
+  const Q=x=>{const p=E.out(clamp((x-14.0)/.8));return{x:(1-p)*700,ry:14+(1-p)*55,rz:-3+(1-p)*-10};};
+  const q=Q(t),qp=Q(t-dt);
+  $('tk4').style.transform=`translateX(${q.x}px) rotateX(8deg) rotateY(${q.ry}deg) rotateZ(${q.rz}deg)`;
+  $('st4').style.transform='scale(.8)';
+  mb($('st4w'),3,q.x-qp.x,0);
+  const lz=k(t,15.05,.45,'io');
+  $('lz').style.top=(890+250*lz)+'px';$('lz').style.opacity=t<15.0?0:t<15.55?1:1-k(t,15.55,.2);
+  $('lz').style.transform='rotate(-3deg)';
+  const ok=k(t,15.5,.25)*(1-k(t,16.2,.6));
+  $('tk4').style.boxShadow=`0 0 ${90*ok}px ${24*ok}px rgba(167,215,184,${.55*ok})`;
+
+  /* 6 · à chaud : les lumières se rallument depuis le centre */
+  const lr=k(t,16.9,.5,'io');
+  $('s5').style.clipPath=`circle(${lr*120}% at 50% 52%)`;
+  const H=x=>(1-E.out(clamp((x-17.35)/.7)))*520,hy=H(t),hyp=H(t-dt);
+  $('hot').style.transform=`translateY(${hy}px)`;$('hot').style.opacity=clamp((t-17.35)/.2);
+  mb($('hot'),4,0,hy-hyp);
+  const dv=8*k(t,18.0,1.0,'io');dial(dv);$('dv').textContent=Math.round(dv);
+  const tp=19.6,pr=t<tp?0:t<tp+.12?(t-tp)/.12:1-k(t,tp+.12,.15);
+  if(t>=19.5)$('keep').style.transform=`scale(${1-.06*pr})`;
+  const t5=$('tc5');t5.style.left='540px';t5.style.top='1345px';
+  t5.style.opacity=t<tp-.15?0:t<tp+.35?Math.min(1,(t-tp+.15)/.12)*(1-k(t,tp+.15,.2)):0;
+  t5.style.transform=`scale(${.7+.5*k(t,tp-.15,.45)})`;
+  $('keep').style.background=t>=tp+.05?'var(--forest)':'';
+
+  /* fin : fondu court vers le sable, pour la boucle */
+  $('end').style.opacity=k(t,DUR-.35,.35);
+}});
+}
+</script>
+</body>
+</html>

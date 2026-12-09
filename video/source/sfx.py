@@ -56,7 +56,9 @@ def swoosh(dur=.45):
 
 # son -> (fabrique, niveau de crête en dB, décalage : où tombe le moment fort du son)
 KIT = {'clic': (click, -20, 0.0), 'touche': (click, -31, 0.0), 'notif': (notif, -21, 0.0), 'swoosh': (swoosh, -22, .26),
-       'passe': (lambda: swoosh(.32), -26, .18)}  # passe : souffle court et plus bas, à chaque changement de plan
+       'passe': (lambda: swoosh(.32), -26, .18),  # passe : souffle court et plus bas, à chaque changement de plan
+       # versions douces, 5 à 6 dB sous les autres, pour les vidéos sans musique où seules les transitions sonnent
+       'souffle': (swoosh, -28, .26), 'frole': (lambda: swoosh(.32), -31, .18)}
 
 # (seconde, son) : seulement les gestes et les bascules, jamais un son par texte.
 CUES = {
@@ -74,6 +76,11 @@ CUES = {
             + [(.57, 'touche'), (1.04, 'touche')] + [(6.195 + i * .46875, 'touche') for i in range(5)]
             + [(10.65 + i * .234, 'touche') for i in range(5)] + [(13.226, 'notif'), (14.633, 'touche'), (16.039, 'clic'),
                (17.914, 'touche'), (18.383, 'touche'), (19.32, 'swoosh'), (24.476, 'clic'), (24.945, 'notif')]),
+    # Billet refait (Fonction 4), sans musique pour l'instant : seulement les transitions, en douceur.
+    # Souffle sur les mouvements qui portent le passage (le billet qui monte, qui vole au 16, la carte qui s'ouvre,
+    # les lumières qui se rallument), frôlement sur les coupes simples.
+    'b2': ('fonction-4-billet-refait', [(.35, 'souffle'), (2.65, 'souffle'), (5.72, 'souffle'), (11.02, 'frole'),
+            (14.3, 'frole'), (17.12, 'souffle'), (20.22, 'frole')]),
     'f5': ('fonction-5-jumeau-cine', [(13.4, 'clic'), (14.2, 'swoosh'), (14.6, 'notif')]),
     # Mon avis : une touche très basse par mot tapé, puis « Publié » (notif)
     # Verdict 2 (Behemoth!) : même grammaire que le Verdict 1, plus le souffle court aux changements de plan.
