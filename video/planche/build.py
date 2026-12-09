@@ -180,7 +180,7 @@ sub("Dune : Deuxième partie prépare le Verdict 2, sur la Troisième partie qui
 sub("const UPCOMING=['<b>Le verdict 2</b> · Dune : Troisième partie, à venir'];",
     "const UPCOMING=['<b>Le verdict 2</b> · Behemoth!','<b>Le verdict 3</b> · Dune : Troisième partie'];")
 a = h.index('const CAL=`'); b = h.index('</table></div>`;') + len('</table></div>`;')
-h = h[:a] + '''const CAL=`<div class="box"><h2>Le rythme des deux séries</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">Un avis chaque mercredi, jour des sorties, et une Fonction le vendredi et le dimanche. L’état en direct est dans l’onglet Suivi.</p><table class="cal">
+h = h[:a] + '''const CAL=`<div class="box"><h2>Le rythme des deux séries</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">Un avis chaque mercredi, jour des sorties, et une Fonction le vendredi et le dimanche. Les Fonctions suivent le benchmark du 9 décembre : d’abord celles qu’aucun concurrent ne propose. L’état en direct est dans l’onglet Suivi.</p><table class="cal">
 <tr><td>dim. 6 déc.</td><td class="v">Le verdict 1 · Changer l’eau des fleurs, publié</td></tr>
 <tr><td>mar. 8</td><td>Fonction 1 · Noter en groupe, publiée</td></tr>
 <tr><td>mer. 9</td><td class="v">L’avis du mercredi 2 · Behemoth!</td></tr>
@@ -190,9 +190,14 @@ h = h[:a] + '''const CAL=`<div class="box"><h2>Le rythme des deux séries</h2><p
 <tr><td>ven. 18</td><td>Fonction 4 · Ton jumeau ciné</td></tr>
 <tr><td>dim. 20</td><td>Fonction 5 · On se fait un ciné ? (proposé)</td></tr>
 <tr><td>mer. 23</td><td class="v">L’avis du mercredi 4 · film à choisir dans les sorties</td></tr>
-<tr><td>ven. 25</td><td>Fonction 6 · Quoi regarder ce soir (proposé)</td></tr>
-<tr><td>lun. 28</td><td class="v">Ton année ciné, façon Wrapped (proposé)</td></tr>
+<tr><td>ven. 25</td><td>Fonction 6 · Le rappel de séance, avec le trajet</td></tr>
+<tr><td>dim. 27</td><td class="v">Ton année ciné, façon Wrapped (proposé)</td></tr>
 <tr><td>mer. 30</td><td class="v">L’avis du mercredi 5 · film à choisir dans les sorties</td></tr>
+<tr><td>ven. 1er janv.</td><td>Fonction 7 · La note à chaud</td></tr>
+<tr><td>dim. 3</td><td>Fonction 8 · Les bandes originales</td></tr>
+<tr><td>mer. 6</td><td class="v">L’avis du mercredi 6 · film à choisir dans les sorties</td></tr>
+<tr><td>ven. 8</td><td>Fonction 9 · Ton profil de critique</td></tr>
+<tr><td>dim. 10</td><td>Fonction 10 · Quoi regarder ce soir</td></tr>
 </table></div>`;''' + h[b:]
 
 # 3 nonies. Le verdict 2 · Behemoth! (fabriqué le 8 décembre) : fiche entre la Fonction 2 et le billet.
