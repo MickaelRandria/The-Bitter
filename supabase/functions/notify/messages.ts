@@ -34,7 +34,8 @@ export type SocialKind =
   | 'running_late'
   | 'space_ping'
   | 'booking_check'
-  | 'wrapped';
+  | 'wrapped'
+  | 'fil_daily';
 
 /** Un créneau tel que le serveur le range dans `notifications.payload`. */
 export interface PlanSlot {
@@ -77,6 +78,8 @@ export interface PlanPayload {
   month?: string;
   /** Séance « à confirmer » dont on demande si les places ont été prises. */
   screening_id?: string;
+  /** Rappel du Fil du jour : son numéro (la phrase d'un pote est dans `text`). */
+  number?: number;
 }
 
 export interface SocialMessageInput {
@@ -354,6 +357,18 @@ export const socialMessage = (input: SocialMessageInput): SocialMessage => {
         title: 'Spotify a sorti son Wrapped.',
         body: 'On n’allait pas te laisser sans le tien : ton année ciné t’attend.',
       };
+    // Le rappel de 19 h, demandé dans le Fil. Avec la défense d'un pote quand il y en a une :
+    // l'acteur, le film (title), sa note (rating) et sa phrase (payload.text).
+    case 'fil_daily': {
+      const text = (input.payload?.text ?? '').trim();
+      if (input.actor && rating && text) {
+        return { title: `${actor} défend son ${rating} sur ${title}`, body: `« ${text} » Ton Fil du jour t’attend.` };
+      }
+      return {
+        title: 'Ton Fil du jour t’attend',
+        body: 'Un pari sur la note d’un pote, ta note la plus discutée et un film mystère. Trois minutes.',
+      };
+    }
     default:
       return { title: 'The Bitter', body: title };
   }

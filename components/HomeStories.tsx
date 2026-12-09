@@ -8,7 +8,7 @@ import { resizeTmdbImage, tmdbImage } from '../utils/tmdbImage';
 import { tintOf } from '../utils/spaceLook';
 import { DAILY_FILMS } from '../config/dailyFilms';
 import { parisDay, planFor } from '../utils/dailyFil';
-import { onCinemaFilChange, readFilLocal } from '../services/cinemaFil';
+import { isDoneLocally, onFilChange } from '../services/dailyFil';
 import { readSpacesOpen, sortSpaces, summarizeSpaces, writeSpacesOpen } from '../utils/homeSpaces';
 
 interface Props {
@@ -111,15 +111,16 @@ const HomeStories: React.FC<Props> = ({ profileId, onOpenFil, spaces, overview, 
   const { t } = useLanguage();
   const day = parisDay(Date.now());
   const plan = useMemo(() => planFor(DAILY_FILMS, day), [day]);
-  const filChipPoster = useMemo(() => tmdbImage(plan.mystery.film.p, 'w92'), [plan]);
-  const filCardPoster = useMemo(() => tmdbImage(plan.mystery.film.p, 'w342'), [plan]);
-  const [openedAt, setOpenedAt] = useState(() => readFilLocal(profileId).openedAt);
+  // Jamais l'affiche du film mystère : elle donnerait la réponse.
+  const cover = plan.questions[0].a.p;
+  const filChipPoster = useMemo(() => tmdbImage(cover, 'w92'), [cover]);
+  const filCardPoster = useMemo(() => tmdbImage(cover, 'w342'), [cover]);
+  const [filOpened, setFilOpened] = useState(() => isDoneLocally(day));
   useEffect(() => {
-    const refresh = () => setOpenedAt(readFilLocal(profileId).openedAt);
+    const refresh = () => setFilOpened(isDoneLocally(day));
     refresh();
-    return onCinemaFilChange(refresh);
-  }, [profileId]);
-  const filOpened = !!openedAt && parisDay(openedAt) === day;
+    return onFilChange(refresh);
+  }, [day]);
 
   const [open, setOpen] = useState(() => readSpacesOpen(storage()));
   const toggle = () => {

@@ -126,3 +126,62 @@ export function streakOf(doneDays: Set<string>, today: string): number {
   }
   return n;
 }
+
+/* ——— Le Fil v2 : le pari, « Tu maintiens ? », le film mystère ——— */
+
+/** Trois essais : avec quatre propositions, un quatrième rendrait la victoire certaine. */
+export const MAX_TRIES = 3;
+
+/** L'écart entre un pari et la vraie note, au dixième. */
+export const betGap = (guess: number, actual: number): number => Math.round(Math.abs(guess - actual) * 10) / 10;
+
+/** Une note posée sur une réglette de 1 à 10, en pourcentage de sa largeur. */
+export const rulerPos = (value: number): number => ((Math.min(10, Math.max(1, value)) - 1) / 9) * 100;
+
+/** Le zoom de l'image mystère : serrée au départ, elle s'élargit à chaque erreur. */
+export const mysteryZoom = (misses: number, over: boolean): number => (over ? 1 : [2.6, 1.9, 1.4][Math.min(Math.max(misses, 0), 2)]);
+
+/**
+ * La répartition des notes d'un film, pour l'histogramme : une colonne par note
+ * entière, la hauteur rapportée à la plus haute. Les colonnes vides gardent un
+ * trait, pour que l'échelle de 1 à 10 se lise toujours.
+ */
+export const histogram = (dist: number[]): number[] => {
+  const top = Math.max(1, ...dist);
+  return Array.from({ length: 10 }, (_, i) => (dist[i] ?? 0) / top);
+};
+
+export interface WeightedCriterion {
+  value: number;
+  weight: number;
+}
+
+const weightedOf = (criteria: WeightedCriterion[]): number => {
+  const total = criteria.reduce((s, c) => s + c.weight, 0);
+  if (!total) return 0;
+  return Math.round((criteria.reduce((s, c) => s + c.value * c.weight, 0) / total) * 10) / 10;
+};
+
+/**
+ * « Je change » : la nouvelle note sans perdre la forme de l'ancienne. Chaque
+ * critère bouge du même écart (borné entre 0 et 10), et ce que la borne retient
+ * est reporté sur les autres. Le détail reste donc lisible — un film fort en
+ * image et faible en scénario le reste — et la note affichée devient la cible.
+ */
+export function shiftCriteria<T extends WeightedCriterion>(criteria: T[], target: number): { criteria: T[]; weighted: number } {
+  const goal = Math.min(10, Math.max(0, target));
+  let out = criteria.map((c) => ({ ...c }));
+  for (let pass = 0; pass < 6; pass++) {
+    const gap = goal - weightedOf(out);
+    if (Math.abs(gap) < 0.05) break;
+    const free = out.filter((c) => (gap > 0 ? c.value < 10 : c.value > 0));
+    if (!free.length) break;
+    const total = out.reduce((s, c) => s + c.weight, 0);
+    const freeWeight = free.reduce((s, c) => s + c.weight, 0);
+    const step = (gap * total) / (freeWeight || 1);
+    out = out.map((c) =>
+      free.includes(c) ? { ...c, value: Math.round(Math.min(10, Math.max(0, c.value + step)) * 10) / 10 } : c
+    );
+  }
+  return { criteria: out, weighted: weightedOf(out) };
+}

@@ -142,6 +142,8 @@ Deno.serve(async (req) => {
       url:
         notification.kind === 'wrapped'
           ? '/?wrapped=2026'
+          : notification.kind === 'fil_daily'
+          ? '/?fil=1'
           : notification.kind === 'booking_check' && /^[0-9a-f-]{36}$/.test(String(notification.payload?.screening_id ?? ''))
           ? `/?booking=${notification.payload.screening_id}`
           : `/?notif=${notification.id}`,

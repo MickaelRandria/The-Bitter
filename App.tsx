@@ -92,7 +92,9 @@ import {
 } from './services/movieSync';
 import RewatchModal from './components/RewatchModal';
 import { MovieDisplayMode } from './utils/movieDisplay';
-import { getDisplayWeightedRating, hasVerdict } from './utils/rating';
+import { adaptiveToLegacyRatings, getDisplayWeightedRating, hasVerdict } from './utils/rating';
+import { shiftCriteria } from './utils/dailyFil';
+import { onOpenDailyFil } from './services/dailyFil';
 import MyRatingSheet from './components/MyRatingSheet';
 import { resizeTmdbImage } from './utils/tmdbImage';
 import { countCustomVibes, MIN_MOVIES_FOR_VIBES, totalWatchHours } from './utils/movieStats';
@@ -218,6 +220,7 @@ import { imdbLookupFor } from './utils/publicRating';
 const AccountSyncModal = lazy(() => import('./components/AccountSyncModal'));
 const EmailConsentSheet = lazy(() => import('./components/EmailConsentSheet'));
 const CinemaFil = lazy(() => import('./components/CinemaFil'));
+const DailyFil = lazy(() => import('./components/DailyFil'));
 import { soundScore } from './utils/soundScore';
 import { criterionFocus } from './utils/criterionFocus';
 import HomeStories from './components/HomeStories';
@@ -711,6 +714,9 @@ const App: React.FC = () => {
   const [portraitFromAccount, setPortraitFromAccount] = useState(false);
   useEffect(() => { setShowPortrait(false); setPortraitFromAccount(false); }, [activeProfileId, session?.user?.id]);
   const [showCinemaFil, setShowCinemaFil] = useState(false);
+  /** Le Fil du jour : le pari, « Tu maintiens ? », le film mystère, puis les actus. */
+  const [showDailyFil, setShowDailyFil] = useState(false);
+  useEffect(() => onOpenDailyFil(() => setShowDailyFil(true)), []);
   /** Calendrier ouvert depuis le bandeau ciné de Découvrir : directement sur « À venir ». */
   const [calendarTab, setCalendarTab] = useState<'upcoming' | undefined>(undefined);
   /**
@@ -2011,6 +2017,11 @@ const App: React.FC = () => {
       setViewMode('Feed');
       requestWrappedFromLink();
     }
+    // Rappel de 19 h : le Fil du jour s'ouvre directement.
+    if (url.searchParams.has('fil')) {
+      setViewMode('Feed');
+      setShowDailyFil(true);
+    }
     // Lien d'une relance de vote : la carte du film s'ouvre en tête de l'accueil.
     const vote = url.searchParams.get('vote');
     if (vote && /^[0-9a-f-]{36}$/i.test(vote)) {
@@ -2044,7 +2055,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const incoming = ['invite', 'notif', 'screening', 'join', 'vote', 'spotify', 'space', 'movie', 'story', 'wrapped'].filter((key) => params.has(key));
+    const incoming = ['invite', 'notif', 'screening', 'join', 'vote', 'spotify', 'space', 'movie', 'story', 'wrapped', 'fil'].filter((key) => params.has(key));
     const hadInvite = params.has('invite');
     if (incoming.length) {
       // L'adresse est arrivée : la destination gardée par le service worker ne sert plus.
@@ -3037,6 +3048,30 @@ const App: React.FC = () => {
   });
   const wrappedCard = wrapped.card;
   const openWrapped = (_from: 'home') => wrapped.open();
+
+  /**
+   * « Je change » du Fil du jour : la nouvelle note, enregistrée comme depuis la
+   * fiche. Le détail garde sa forme (chaque critère bouge du même écart).
+   */
+  const handleFilChangeRating = (tmdbId: number, rating: number): boolean => {
+    const movie = (profilesRef.current.find((p) => p.id === activeProfileId)?.movies ?? []).find(
+      (m) => m.tmdbId === tmdbId && (m.mediaType ?? 'movie') === 'movie' && m.seasonNumber == null && isWatchedWork(m)
+    );
+    if (!movie) return false;
+    const adaptive = movie.adaptiveRating;
+    if (adaptive?.criteria?.length) {
+      const { criteria, weighted } = shiftCriteria(adaptive.criteria, rating);
+      const next = { ...adaptive, criteria, weightedRating: weighted };
+      handleSaveMovie({ ...movie, adaptiveRating: next, ratings: adaptiveToLegacyRatings(next) }, undefined, { target: movie, quiet: true });
+    } else {
+      const r = movie.ratings;
+      const keys = ['story', 'visuals', 'acting', 'sound'] as const;
+      const { criteria } = shiftCriteria(keys.map((k) => ({ key: k, value: r?.[k] || rating, weight: 1 })), rating);
+      const ratings = Object.fromEntries(criteria.map((c) => [c.key, c.value])) as typeof movie.ratings;
+      handleSaveMovie({ ...movie, ratings, adaptiveRating: undefined }, undefined, { target: movie, quiet: true });
+    }
+    return true;
+  };
   const dismissWrappedCard = wrapped.dismissCard;
 
   /**
@@ -4797,7 +4832,7 @@ const App: React.FC = () => {
                     {activeProfile && (
                       <HomeStories
                         profileId={session?.user?.id || activeProfile.id}
-                        onOpenFil={() => setShowCinemaFil(true)}
+                        onOpenFil={() => setShowDailyFil(true)}
                         spaces={session?.user?.email ? mySpaces : []}
                         overview={spaceOverview}
                         onOpenSpace={(space) => {
@@ -5902,6 +5937,18 @@ const App: React.FC = () => {
               setShowCineAssistant(false);
             }}
           />
+        )}
+        {showDailyFil && activeProfile && (
+          <Suspense fallback={null}>
+            <DailyFil
+              onClose={() => setShowDailyFil(false)}
+              onOpenNews={() => {
+                setShowDailyFil(false);
+                setShowCinemaFil(true);
+              }}
+              onChangeRating={handleFilChangeRating}
+            />
+          </Suspense>
         )}
         {showCinemaFil && activeProfile && (
           <Suspense fallback={null}>

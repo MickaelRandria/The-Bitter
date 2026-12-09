@@ -45,6 +45,7 @@ import SwipeRow from './notifications/SwipeRow';
 import NotificationSettings from './notifications/NotificationSettings';
 import { socialMessage, formatSlot, listNames } from '../supabase/functions/notify/messages.ts';
 import { openWrapped } from './wrapped/WrappedEntry';
+import { openDailyFil } from '../services/dailyFil';
 import { acceptSlot } from '../services/plans';
 import { enablePushNotifications, hasPushSubscription, isPushSupported } from '../services/pushNotifications';
 import { avatarSrc } from '../utils/avatar';
@@ -379,6 +380,12 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     if (n.kind === 'wrapped') {
       setOpen(false);
       openWrapped();
+      return;
+    }
+    // Le rappel de 19 h : le Fil du jour lui-même.
+    if (n.kind === 'fil_daily') {
+      setOpen(false);
+      openDailyFil();
       return;
     }
     if (n.kind === 'booking_check' && screeningId) {

@@ -52,3 +52,50 @@ test('série : comptée jusqu’à hier tant que le Fil du jour n’est pas fait
   assert.equal(fil.streakOf(done, '2026-10-13'), 4);
   assert.equal(fil.streakOf(new Set(['2026-10-10']), '2026-10-13'), 0);
 });
+
+test('le pari : écart arrondi au dixième, réglette de 1 à 10', () => {
+  assert.equal(fil.betGap(7, 7), 0);
+  assert.equal(fil.betGap(6, 7.5), 1.5);
+  assert.equal(fil.betGap(9, 6.3), 2.7);
+  assert.equal(fil.rulerPos(1), 0);
+  assert.equal(fil.rulerPos(10), 100);
+  assert.equal(fil.rulerPos(0.5), 0);
+  assert.equal(fil.rulerPos(5.5), 50);
+});
+
+test('film mystère : l’image s’élargit à chaque erreur, entière à la fin', () => {
+  assert.equal(fil.mysteryZoom(0, false), 2.6);
+  assert.equal(fil.mysteryZoom(1, false), 1.9);
+  assert.equal(fil.mysteryZoom(2, false), 1.4);
+  assert.equal(fil.mysteryZoom(3, false), 1.4);
+  assert.equal(fil.mysteryZoom(0, true), 1);
+  assert.ok(fil.mysteryZoom(0, false) > fil.mysteryZoom(1, false));
+});
+
+test('histogramme : dix colonnes rapportées à la plus haute', () => {
+  const bars = fil.histogram([0, 0, 1, 2, 4, 2]);
+  assert.equal(bars.length, 10);
+  assert.equal(Math.max(...bars), 1);
+  assert.equal(bars[3], 0.5);
+  assert.equal(bars[9], 0);
+  assert.deepEqual(fil.histogram([]), Array(10).fill(0));
+});
+
+test('« Je change » : la note visée, la forme du détail gardée', () => {
+  const criteria = [
+    { key: 'a', value: 8, weight: 2 },
+    { key: 'b', value: 6, weight: 1 },
+    { key: 'c', value: 4, weight: 1 },
+  ];
+  const down = fil.shiftCriteria(criteria, 5);
+  assert.equal(down.weighted, 5);
+  // L'ordre des critères ne bouge pas.
+  assert.ok(down.criteria[0].value > down.criteria[1].value && down.criteria[1].value > down.criteria[2].value);
+  assert.equal(down.criteria[0].key, 'a');
+  // Vers le haut, la borne de 10 retient « a » et le reste est reporté.
+  const up = fil.shiftCriteria(criteria, 9.5);
+  assert.ok(up.criteria.every((c) => c.value <= 10 && c.value >= 0));
+  assert.ok(Math.abs(up.weighted - 9.5) <= 0.1);
+  // L'original n'est pas modifié.
+  assert.equal(criteria[0].value, 8);
+});
