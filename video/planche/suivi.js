@@ -8,7 +8,7 @@ const SV=(()=>{
 const SEED=[
  {id:'v1',serie:'verdict',num:'1',titre:'Changer l’eau des fleurs',date:'2026-12-06',heure:'19:00',statut:'publiee',fiche:'verdict-1',cover:'v1-cover'},
  {id:'f1',serie:'fonction',num:'1',titre:'Noter en groupe',date:'2026-12-08',heure:'19:00',statut:'publiee',fiche:'fonction-1',cover:'f1-cover'},
- {id:'f2',serie:'fonction',num:'2',titre:'Ton abo ciné',date:'2026-12-11',heure:'19:00',statut:'montee',fiche:'fonction-2',cover:'ab-cover',note:'Version 4, musique de Gambi calée sur le beat.'},
+ {id:'f2',serie:'fonction',num:'2',titre:'Ton abo ciné',date:'2026-12-11',heure:'19:00',statut:'montee',fiche:'fonction-2',cover:'ab-cover',note:'Version 5 : raccord avec le fil rouge (Behemoth! 7,1, Dune 3 le 16 à 13 h), écrans tenus plus longtemps.'},
  {id:'v2',serie:'verdict',num:'2',titre:'Behemoth!',date:'2026-12-09',heure:'19:00',statut:'montee',fiche:'verdict-2',cover:'v2-cover',note:'Tony Gilroy, avec Pedro Pascal. En salle depuis le 2 décembre.'},
  {id:'f3',serie:'fonction',num:'4',titre:'Le billet',date:'2026-12-18',heure:'19:00',statut:'montee',fiche:'fonction-3',cover:'f2-cover',note:'Refaite : « Une capture. Toute ta soirée est prête. »'},
  {id:'v3',serie:'verdict',num:'3',titre:'Dune : Troisième partie',date:'2026-12-16',heure:'21:00',seance:'2026-12-16',statut:'idee',cover:'v3-affiche',note:'Sortie le mercredi 16 : séance le matin ou à midi, montage l’après-midi, publication vers 21 h.'},

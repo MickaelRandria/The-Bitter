@@ -35,6 +35,12 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 .full .bg{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(46px) saturate(1.3) brightness(.42)}
 .full .pst{position:absolute;left:150px;top:300px;width:780px;height:1100px;border-radius:34px}
 .stamp{position:absolute;left:0;right:0;top:1460px;display:flex;justify-content:center}
+/* 2 · mon décembre : cinq affiches en grille, une par « claque », chacune avec sa date ou ma note */
+.gp{position:absolute;width:270px}
+.gp .pst{width:270px;height:390px;border-radius:24px;box-shadow:0 30px 60px rgba(26,26,26,.28)}
+.gp .lab{display:flex;justify-content:center;margin-top:22px}
+.gp .lab span{font-size:40px;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+.gp .lab span.v{background:var(--forest);color:var(--cream);border-radius:999px;padding:10px 26px;margin-top:-10px}
 .stamp span{background:var(--cream);color:var(--ink);border-radius:999px;padding:20px 44px;font-size:64px;font-weight:900;letter-spacing:-.04em;box-shadow:0 20px 50px rgba(0,0,0,.45)}
 /* une place = l'affiche + le talon du prix */
 .tk2{position:absolute;width:300px;border-radius:30px;overflow:hidden;background:#fff;color:var(--ink);box-shadow:0 1px 0 rgba(26,26,26,.04),0 30px 70px rgba(26,26,26,.22)}
@@ -87,54 +93,54 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 <div class="layer" id="endg"></div>
 
 <!-- 1 · Les deux cartes tombent, le prix, la question -->
-<section class="shot" data-t="0 2.8">
+<section class="shot" data-t="0 3.7375">
   <div class="cc u" id="cU" style="left:130px;top:470px"><img src="assets/carte-ugc.png" alt=""></div>
   <div class="cc p" id="cP" style="left:650px;top:330px"><img src="assets/carte-cinepass.png" alt=""></div>
   <div class="abs" style="top:1220px"><p class="k num" style="font-size:210px" data-a="pop 1.42 .4">23,90&nbsp;€</p></div>
-  <div class="abs" style="top:1440px"><p class="lbl" style="font-size:80px" data-a="focus 1.9 .4">par mois. Rentable&nbsp;?</p></div>
+  <div class="abs" style="top:1440px"><p class="lbl" style="font-size:80px" data-a="focus 1.95 .4">par mois. Rentable&nbsp;?</p></div>
 </section>
 
 <!-- 2 · Décembre : les affiches en coupe rapide -->
 <div id="cuts"></div>
 
 <!-- 3 · Les places s'empilent, le compteur monte -->
-<section class="shot" data-t="6.195 9.945">
-  <div class="abs" style="top:330px"><p class="mono" data-a="fade 6.2 .3">Sans abonnement</p></div>
+<section class="shot" data-t="7.1325 10.8825">
+  <div class="abs" style="top:330px"><p class="mono" data-a="fade 7.14 .3">Sans abonnement</p></div>
   <div id="stack"></div>
   <div class="abs" style="top:1330px"><p class="k num pulse" style="font-size:230px"><span id="tot">0</span>&nbsp;€</p></div>
-  <p class="src" data-a="fade 6.7 .4" id="src3"></p>
+  <p class="src" data-a="fade 7.64 .4" id="src3"></p>
 </section>
 
 <!-- 4 · La carte avale les places -->
-<section class="shot" data-t="9.945 13.695">
-  <div class="abs" style="top:330px"><p class="mono" data-a="fade 9.95 .3">Avec la carte</p></div>
+<section class="shot" data-t="10.8825 15.1013">
+  <div class="abs" style="top:330px"><p class="mono" data-a="fade 10.89 .3">Avec la carte</p></div>
   <div id="stack4"></div>
   <div class="cc u" id="cU4" style="left:220px;top:880px"><img src="assets/carte-ugc.png" alt=""></div>
   <div class="abs" style="top:1330px"><p class="k num pulse" style="font-size:230px"><span id="m4">79,50</span>&nbsp;€</p></div>
-  <div class="abs" style="top:1560px"><span class="pill g num pulse" data-a="pop 13.12 .4" id="g4"></span></div>
+  <div class="abs" style="top:1560px"><span class="pill g num pulse" data-a="pop 13.04 .4" id="g4"></span></div>
 </section>
 
 <!-- 5 · Janvier : une case allumée sur trente et un jours -->
-<section class="shot" data-t="13.695 17.445">
-  <div class="abs" style="top:330px"><p class="mono" data-a="fade 13.7 .3">Janvier</p></div>
+<section class="shot" data-t="15.1013 19.32">
+  <div class="abs" style="top:330px"><p class="mono" data-a="fade 15.11 .3">Janvier</p></div>
   <div class="abs" style="top:430px;flex-direction:column"><div class="dw"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="mon" id="mon"></div></div>
-  <div class="abs" style="top:1200px"><p class="lbl num" data-a="up 14.98 .35">1 film · <span id="t5"></span></p></div>
-  <div class="abs" style="top:1300px"><p class="lbl num" style="color:var(--mute)" data-a="up 15.45 .35">payé <span id="a5"></span></p></div>
-  <div class="abs" style="top:1450px"><span class="pill r num pulse" data-a="pop 15.93 .4" id="l5"></span></div>
+  <div class="abs" style="top:1200px"><p class="lbl num" data-a="up 16.39 .35">1 film · <span id="t5"></span></p></div>
+  <div class="abs" style="top:1300px"><p class="lbl num" style="color:var(--mute)" data-a="up 16.86 .35">payé <span id="a5"></span></p></div>
+  <div class="abs" style="top:1450px"><span class="pill r num pulse" data-a="pop 17.34 .4" id="l5"></span></div>
 </section>
 
 <!-- 6 · Le seuil : un 2 géant, deux places -->
-<section class="shot" data-t="17.445 19.32">
+<section class="shot" data-t="19.32 21.6638">
   <div id="t6"></div>
-  <div class="abs" style="top:330px"><p class="k num" style="font-size:760px;line-height:.8;color:var(--forest)" data-a="pop 17.36 .45">2</p></div>
-  <div class="abs" style="top:1330px"><p class="lbl" style="font-size:84px" data-a="focus 17.7 .4">séances par mois</p></div>
-  <div class="abs" style="top:1450px"><p class="lbl" style="font-size:84px;color:var(--forest)" data-a="focus 18.3 .4">et c’est rentable.</p></div>
+  <div class="abs" style="top:330px"><p class="k num" style="font-size:760px;line-height:.8;color:var(--forest)" data-a="pop 19.235 .45">2</p></div>
+  <div class="abs" style="top:1330px"><p class="lbl" style="font-size:84px" data-a="focus 19.6 .4">séances par mois</p></div>
+  <div class="abs" style="top:1450px"><p class="lbl" style="font-size:84px;color:var(--forest)" data-a="focus 20.2 .4">et c’est rentable.</p></div>
 </section>
 
 <!-- 7 · The Bitter compte : la carte passe de « encore 1 séance » à « rentabilisé » -->
-<section class="shot" data-t="19.32 26.82">
-  <div class="abs" style="top:330px"><p class="lbl" style="font-size:84px;color:var(--cream)" data-a="focus 19.4 .45">The Bitter compte.</p></div>
-  <div class="abs" style="top:520px"><div data-a="zoom 19.7 .55"><div class="card">
+<section class="shot" data-t="21.6638 28.695">
+  <div class="abs" style="top:330px"><p class="lbl" style="font-size:84px;color:var(--cream)" data-a="focus 21.74 .45">The Bitter compte.</p></div>
+  <div class="abs" style="top:520px"><div data-a="zoom 22.04 .55"><div class="card">
     <div class="ch"><img src="assets/carte-ugc.png" alt="" style="width:124px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2))">
       <div><b id="cn"></b><small id="cp"></small></div></div>
     <div class="st">
@@ -148,41 +154,45 @@ body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antial
 </section>
 
 <!-- 8 · La réponse, façon Wrapped, sur un mur d'affiches -->
-<section class="shot" data-t="26.82 30.57" style="color:var(--cream)"><div class="layer" data-a="fade 26.82 .5"><div class="bgp" id="bgp"></div></div>
-  <div class="abs" style="top:560px"><p class="mono" style="color:rgba(253,252,248,.75)" data-a="fade 26.85 .3">Depuis janvier</p></div>
-  <div class="abs" style="top:660px"><p class="k num pulse" style="font-size:250px" data-a="pop 26.74 .45"><span id="y8"></span>&nbsp;€</p></div>
-  <div class="abs" style="top:950px"><p class="lbl" style="font-size:96px" data-a="focus 27.68 .4">économisés.</p></div>
-  <p class="src" style="color:rgba(253,252,248,.5)" data-a="fade 27.9 .4">Exemple</p>
+<section class="shot" data-t="28.695 32.445" style="color:var(--cream)"><div class="layer" data-a="fade 28.695 .5"><div class="bgp" id="bgp"></div></div>
+  <div class="abs" style="top:560px"><p class="mono" style="color:rgba(253,252,248,.75)" data-a="fade 28.72 .3">Depuis janvier</p></div>
+  <div class="abs" style="top:660px"><p class="k num pulse" style="font-size:250px" data-a="pop 28.615 .45"><span id="y8"></span>&nbsp;€</p></div>
+  <div class="abs" style="top:950px"><p class="lbl" style="font-size:96px" data-a="focus 29.55 .4">économisés.</p></div>
+  <p class="src" style="color:rgba(253,252,248,.5)" data-a="fade 29.8 .4">Exemple</p>
 </section>
 
 <!-- 9 · La fin -->
-<section class="shot" data-t="30.57 34.77" style="color:var(--cream)">
+<section class="shot" data-t="32.445 36.645" style="color:var(--cream)">
   <div class="abs" style="top:0;bottom:0;flex-direction:column;gap:56px">
-    <div data-a="soft 30.8 1"><img class="logoI" src="assets/icon.png"></div>
-    <p class="wm" data-a="soft 31.15 .9">The Bitter<i>.</i></p>
-    <p data-a="soft 31.85 .8"><span class="bio">Lien en bio</span></p>
+    <div data-a="soft 32.675 1"><img class="logoI" src="assets/icon.png"></div>
+    <p class="wm" data-a="soft 33.025 .9">The Bitter<i>.</i></p>
+    <p data-a="soft 33.725 .8"><span class="bio">Lien en bio</span></p>
   </div>
 </section>
 
 <div id="grain"></div>
 
 <script>
-/* les coupes du plan 2 doivent exister avant que le moteur lise les plans */
-/* chaque coupe tombe sur un « claque » de Gambi (René Caovilla, 46,22 · 46,70 · 47,16 · 47,68 · 48,12 s du morceau,
-   posé à 2,8 s ici) ; la musique revient en entier à 5,6 s, sur « Sans abonnement » */
-{const F=[['2 déc.','asterix'],['9 déc.','fleurs'],['16 déc.','dune3'],['16 déc.','avengers'],['23 déc.','jumanji']],T=[2.8,3.285,3.784,4.226,4.742,6.195];
-document.getElementById('cuts').innerHTML=F.map(([d,f],i)=>{const a=T[i],b=T[i+1];return `<section class="shot full" data-t="${a.toFixed(2)} ${b.toFixed(2)}"><div class="bg" style="background-image:url(assets/${f}.jpg)"></div><div data-a="zoom ${a.toFixed(2)} .3"><div class="pst"><img src="assets/${f}.jpg" alt=""></div></div><div class="stamp" data-a="pop ${(a+.08).toFixed(2)} .3"><span>${d}</span></div></section>`}).join('')}
+/* le plan 2 doit exister avant que le moteur lise les plans */
+/* « Mon décembre » : une affiche par « claque » de Gambi (René Caovilla, 46,22 · 46,70 · 47,16 · 47,68 · 48,12 s du morceau,
+   posé à 3,74 s ici), puis la grille reste lisible jusqu'au retour de la basse, à 7,13 s, sur « Sans abonnement ».
+   Raccord avec la série : Behemoth! est déjà vu (7,1, l'avis du mercredi 2), Dune 3 est la séance du 16 (Fonction 4). */
+{const F=[['behemoth','Vu · 7,1',1],['asterix','2 déc.'],['dune3','16 déc.'],['avengers','16 déc.'],['jumanji','23 déc.']],
+  T=[3.7375,4.2225,4.7215,5.1635,5.6795],XY=[[90,440],[405,440],[720,440],[247,960],[562,960]];
+document.getElementById('cuts').innerHTML=`<section class="shot" data-t="3.7375 7.1325">
+  <div class="abs" style="top:300px"><p class="mono" data-a="fade 3.74 .3">Mon décembre</p></div>`+
+  F.map(([f,l,v],i)=>{const a=T[i];return `<div class="gp" style="left:${XY[i][0]}px;top:${XY[i][1]}px"><div data-a="pop ${a.toFixed(3)} .35"><div class="pst"><img src="assets/${f}.jpg" alt=""></div></div><div class="lab" data-a="up ${(a+.12).toFixed(3)} .3"><span${v?' class="v"':''}>${l}</span></div></div>`}).join('')+'</section>'}
 </script>
 <script src="motion-engine.js"></script>
 <script>
 {
 /* ===== Données =====
    Vrais tarifs relevés le 7 décembre 2026 : UGC Illimité 23,90 € par mois, CinéPass Pathé au même prix,
-   place plein tarif à l'UGC Ciné Cité Les Halles 15,90 €. Sorties de décembre 2026 d'après AlloCiné
+   place plein tarif à l'UGC Ciné Cité Les Halles 15,90 €. Mon décembre (raccord avec la série : Behemoth! vu et noté 7,1, Dune 3 le 16 à 13 h), dates de sortie d'après AlloCiné
    (les dates des coupes du plan 2 sont dans le petit script juste au-dessus).
    Seul year (économies depuis janvier) est un exemple, signalé à l'écran. */
 const D={sub:'UGC Illimité',monthly:23.90,ticket:15.90,where:'Place plein tarif, UGC Ciné Cité Les Halles · tarifs du 7 décembre',
-  films:[['2 déc.','Astérix, le royaume de Nubie','asterix'],['9 déc.','Changer l’eau des fleurs','fleurs'],['16 déc.','Dune, troisième partie','dune3'],['16 déc.','Avengers : Doomsday','avengers'],['23 déc.','Jumanji','jumanji']],
+  films:[['Vu · 7,1','Behemoth!','behemoth'],['2 déc.','Astérix','asterix'],['16 déc. · 13 h','Dune 3','dune3'],['16 déc.','Avengers : Doomsday','avengers'],['23 déc.','Jumanji','jumanji']],
   january:{day:13,film:3},year:143.10};
 /* ==================== */
 const $=id=>document.getElementById(id), eur=n=>n.toFixed(2).replace('.',','), E=n=>eur(n)+' €';
@@ -192,9 +202,9 @@ const N=D.films.length, TOT=+(N*D.ticket).toFixed(2), GAIN=+(TOT-D.monthly).toFi
 const SEUIL=Math.ceil(D.monthly/D.ticket), SAVE=+(SEUIL*D.ticket-D.monthly).toFixed(2);
 /* grille du morceau (128 battements par minute) : un temps toutes les 0,46875 s, le premier après la coupure à 6,195 s.
    La basse se coupe de 18,38 à 24,945 s ; elle revient pile quand la carte passe à « rentabilisé ». */
-const BEAT=.46875, B=n=>6.195+n*BEAT;
+const BEAT=.46875, B=n=>7.1325+n*BEAT;
 const TK=B(0)-.12, TKS=BEAT, TAP=B(39), ROT=[-6,4,-3,7,-2];
-const KICKS=Array.from({length:32},(_,n)=>6.195+n*2*BEAT).filter(x=>x<18.3||x>24.9);
+const KICKS=Array.from({length:34},(_,n)=>7.1325+n*2*BEAT).filter(x=>x<B(26)-.05||x>B(40)-.05);
 
 /* 3 · la pile de places */
 const tk=(f,st,a)=>`<div class="tk2" style="${st}" ${a?`data-a="${a}"`:''}><div class="pst">${P(f)}</div><b class="num">${E(D.ticket)}</b></div>`;
@@ -209,29 +219,29 @@ $('g4').textContent=E(GAIN)+' de gagnés';
 const J=D.january; $('mon').innerHTML='<i class="e"></i>'.repeat(4)+Array.from({length:31},(_,i)=>`<i id="j${i+1}"${i+1===J.day?' class="on"':''}>${i+1===J.day?P(D.films[J.film][2]):''}</i>`).join('');
 $('t5').textContent=E(D.ticket);$('a5').textContent=E(D.monthly);$('l5').textContent='− '+(Number.isInteger(LOSS)?LOSS:eur(LOSS))+' € perdus';
 /* 6 · deux places de part et d'autre du 2 */
-$('t6').innerHTML=[D.films[0],D.films[2]].map(([,,f],i)=>tk(f,`left:${i?700:80}px;top:${i?700:560}px;rotate:${i?8:-8}deg;scale:.8`,`drop ${B(25+i)-.15} .4`)).join('');
+$('t6').innerHTML=[D.films[0],D.films[2]].map(([,,f],i)=>tk(f,`left:${i?700:80}px;top:${i?700:560}px;rotate:${i?8:-8}deg;scale:.8`,`drop ${B(27+i)-.15} .4`)).join('');
 /* 7 · la carte */
 $('cn').textContent=D.sub;$('cp').textContent=E(D.monthly)+' / mois';
-$('ses').innerHTML=[D.films[0],D.films[2]].map(([d,t,f],i)=>`<div class="r" id="se${i}"><span style="color:var(--ink);font-size:36px;display:flex;align-items:center"><img class="th" src="assets/${f}.jpg">${t.split(',')[0]}</span><span style="display:flex;align-items:center">${d}<b class="ok">${CHECK}</b></span></div>`).join('');
+$('ses').innerHTML=[D.films[0],D.films[2]].map(([d,t,f],i)=>`<div class="r" id="se${i}"><span style="color:var(--ink);font-size:36px;display:flex;align-items:center"><img class="th" src="assets/${f}.jpg">${t}</span><span style="display:flex;align-items:center">${d}<b class="ok">${CHECK}</b></span></div>`).join('');
 /* 8 · le mur d'affiches */
 $('bgp').innerHTML=Array(4).fill(D.films).flat().map(x=>P(x[2])).join('');
 
-Motion({duration:34.77,
-  green:t=>{const c=x=>Math.min(1,Math.max(0,x));return[c((t-19.32)/.34),'circle']},
+Motion({duration:36.645,
+  green:t=>{const c=x=>Math.min(1,Math.max(0,x));return[c((t-B(31))/.34),'circle']},
   custom:(t,{k,clamp})=>{
     /* 1 · les cartes tombent en tournant, un reflet passe */
     const u=k(t,.12,.45,'back'), p=k(t,.6,.45,'back');  // posées sur les temps 0,57 et 1,04
     $('cU').style.transform=`translate(${(1-u)*-800}px,${(1-u)*-200}px) rotate(${-8+(1-u)*-30}deg)`;
     $('cP').style.transform=`translate(${(1-p)*700}px,${(1-p)*-120}px) rotate(${10+(1-p)*30}deg)`;
     /* 4 · la carte arrive, les places plongent dedans une par une, le compteur descend */
-    const c4=k(t,9.86,.45,'back');$('cU4').style.transform=`translateY(${(1-c4)*900}px) rotate(${-4*(1-c4)}deg)`;
+    const c4=k(t,B(8)-.085,.45,'back');$('cU4').style.transform=`translateY(${(1-c4)*900}px) rotate(${-4*(1-c4)}deg)`;
     [...$('stack4').children].forEach((el,i)=>{const s=B(10)-.25+(N-1-i)*BEAT/2, q=k(t,s,.25,'in');  // une place par demi-temps
       el.style.transform=`translate(${(390-(390+(i-2)*34))*q}px,${(1000-(440+i*22))*q}px) scale(${1-.75*q})`;el.style.opacity=t<s+.24?1:0});
     $('m4').textContent=eur(TOT+(D.monthly-TOT)*k(t,B(10)-.25,N*BEAT/2+.1,'io'));
     /* 5 · les jours apparaissent en vague, un seul porte un film */
-    for(let i=1;i<=31;i++){const on=i===D.january.day,el=$('j'+i),q=on?k(t,B(18)-.12,.35,'back'):k(t,13.72+i*.02,.25);el.style.opacity=Math.min(1,on?q*2:q);el.style.transform=`scale(${on?.4+.6*q+.25*Math.exp(-Math.max(0,t-B(18))/.15)*(t>B(18)?1:0):.7+.3*q})`}
+    for(let i=1;i<=31;i++){const on=i===D.january.day,el=$('j'+i),q=on?k(t,B(19)-.12,.35,'back'):k(t,B(17)+.025+i*.02,.25);el.style.opacity=Math.min(1,on?q*2:q);el.style.transform=`scale(${on?.4+.6*q+.25*Math.exp(-Math.max(0,t-B(18))/.15)*(t>B(19)?1:0):.7+.3*q})`}
     /* 7 · une séance au départ, le doigt en ajoute une, la carte bascule */
-    $('d0').style.width=k(t,B(30)-.1,.45,'io')*100+'%';$('d1').style.width=k(t,TAP+.25,.5,'io')*100+'%';
+    $('d0').style.width=k(t,B(33)-.1,.45,'io')*100+'%';$('d1').style.width=k(t,TAP+.25,.5,'io')*100+'%';
     const s1=$('se1'), a=k(t,TAP+.15,.45,'back');
     s1.style.opacity=clamp((t-TAP-.15)/.2);s1.style.transform=`translateX(${(1-a)*-120}px)`;
     $('addw').style.opacity=1-k(t,TAP+.3,.3);
@@ -242,11 +252,11 @@ Motion({duration:34.77,
     $('tap').style.opacity=t<TAP-.45?0:Math.min(1,(t-TAP+.45)/.15)*(1-k(t,TAP+.3,.2));$('tap').style.transform=`scale(${1-.18*tp+.18*rel})`;
     $('ring').style.opacity=t<TAP-.05?0:1-rel;$('ring').style.transform=`scale(${1+1.2*rel})`;
     /* 8 · compteur de l'année, le mur d'affiches glisse */
-    $('y8').textContent=eur(D.year*k(t,26.82,1.4));$('bgp').style.translate=`0 ${-Math.max(0,t-26.82)*40}px`;
+    $('y8').textContent=eur(D.year*k(t,B(46),1.4));$('bgp').style.translate=`0 ${-Math.max(0,t-B(46))*40}px`;
     /* les gros chiffres et les pastilles battent sur la grosse caisse */
     let last=-9;for(const x of KICKS)if(x<=t)last=x;const pz=1+.045*Math.exp(-(t-last)/.11)*(t-last<.5?1:0);
     document.querySelectorAll('.pulse').forEach(el=>el.style.scale=pz);
-    const e=k(t,30.27,1.1,'io');$('endg').style.opacity=e;$('endg').style.transform=`scale(${1.08-.08*e})`;
+    const e=k(t,B(54)-.3,1.1,'io');$('endg').style.opacity=e;$('endg').style.transform=`scale(${1.08-.08*e})`;
   }});
 }
 </script>

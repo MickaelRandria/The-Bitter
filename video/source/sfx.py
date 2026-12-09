@@ -69,22 +69,22 @@ CUES = {
     # Abonnement : un souffle court à chaque changement de plan, une touche par affiche ou par place qui tombe,
     # le grand souffle sur l'ouverture du vert, le doigt et la petite notif quand la carte passe à « rentabilisé ».
     # Abonnement : tout est posé sur la grille de René Caovilla (128 battements par minute, un temps = 0,46875 s,
-    # premier temps après la coupure à 6,195 s). Les coupes d'affiches n'ont pas de son : les « claque » du morceau suffisent.
+    # premier temps après la coupure à 7,1325 s depuis la version 5 du 9 décembre). Les coupes d'affiches n'ont pas de son : les « claque » du morceau suffisent.
     # Souffle court aux changements de plan, touche très basse sur chaque carte ou place qui tombe, notif sur les deux
     # résultats, grand souffle à l'ouverture du vert, le doigt, et la notif quand la basse revient sur « rentabilisé ».
-    'ab': ('fonction-2-abonnement-cine', [(t, 'passe') for t in (9.945, 13.695, 17.445, 26.82, 30.57)]
-            + [(.57, 'touche'), (1.04, 'touche')] + [(6.195 + i * .46875, 'touche') for i in range(5)]
-            + [(10.65 + i * .234, 'touche') for i in range(5)] + [(13.226, 'notif'), (14.633, 'touche'), (16.039, 'clic'),
-               (17.914, 'touche'), (18.383, 'touche'), (19.32, 'swoosh'), (24.476, 'clic'), (24.945, 'notif')]),
+    'ab': ('fonction-2-abonnement-cine', [(7.1325 + n * .46875, 'passe') for n in (8, 17, 26, 46, 54)]
+            + [(.57, 'touche'), (1.04, 'touche')] + [(7.1325 + i * .46875, 'touche') for i in range(5)]
+            + [(11.57 + i * .234, 'touche') for i in range(5)] + [(13.14, 'notif'), (16.0, 'touche'), (17.45, 'clic'),
+               (19.789, 'touche'), (20.258, 'touche'), (21.664, 'swoosh'), (25.414, 'clic'), (25.883, 'notif')]),
     # Billet refait (Fonction 4), sans musique pour l'instant : seulement les transitions, en douceur.
     # Souffle sur les mouvements qui portent le passage (le billet qui monte, qui vole au 16, la carte qui s'ouvre,
     # les lumières qui se rallument), frôlement sur les coupes simples.
-    'b2': ('fonction-4-billet-refait', [(.35, 'souffle'), (2.65, 'souffle'), (5.72, 'souffle'), (11.02, 'frole'),
-            (14.3, 'frole'), (17.12, 'souffle'), (20.22, 'frole')]),
+    'b2': ('fonction-4-billet-refait', [(.35, 'souffle'), (3.45, 'souffle'), (7.52, 'souffle'), (13.82, 'frole'),
+            (18.1, 'frole'), (21.92, 'souffle'), (26.02, 'frole')]),  # temps avec les écrans tenus (9 déc.)
     # Jumeau refait (Fonction 3), même grammaire douce que le billet : souffle sur l'affiche qui monte, le noir qui
     # s'ouvre sur Sarah et le retour à l'affiche ; frôlement sur les coupes simples.
-    'j2': ('fonction-3-jumeau-refait', [(.5, 'souffle'), (3.82, 'frole'), (7.12, 'souffle'), (11.42, 'frole'),
-            (14.62, 'frole'), (18.0, 'souffle'), (21.92, 'frole')]),
+    'j2': ('fonction-3-jumeau-refait', [(.5, 'souffle'), (4.82, 'frole'), (9.12, 'souffle'), (14.22, 'frole'),
+            (18.42, 'frole'), (22.8, 'souffle'), (27.92, 'frole')]),  # temps avec les écrans tenus (9 déc.)
     'f5': ('fonction-5-jumeau-cine', [(13.4, 'clic'), (14.2, 'swoosh'), (14.6, 'notif')]),
     # Mon avis : une touche très basse par mot tapé, puis « Publié » (notif)
     # Verdict 2 (Behemoth!) : même grammaire que le Verdict 1, plus le souffle court aux changements de plan.
@@ -107,7 +107,7 @@ MUSIQUE = {
     # René Caovilla (Gambi) : la basse se coupe à 0:45,74 (première affiche, 2,8 s), puis les quatre « claque »
     # (0:46,22 · 46,72 · 47,17 · 47,68) tombent sur les quatre affiches suivantes ; le dernier sur Jumanji (4,742 s).
     # La basse revient à 0:49,135, sur « Sans abonnement » (6,195 s).
-    'ab': ('fonction 2/Gambi - RENÉ CAOVILLA (Clip Officiel).mp3', 47.682, 4.742, -5),
+    'ab': ('fonction 2/Gambi - RENÉ CAOVILLA (Clip Officiel).mp3', 47.682, 5.6795, -5),
     # Make Mine Salty (Behemoth!) démarré à 1:09,48 : la basse se retire à 1:14,60 (plan 3), se coupe à 1:25,03,
     # quatre stabs dans le silence (1:25,55 · 26,22 · 26,55 · 26,79) allument « Le verdict… », et le groupe revient
     # à 1:27,08 sur la note (17,6 s). Toutes les coupes tombent sur un temps (89 BPM, 0,672 s).

@@ -379,6 +379,12 @@ Motion({duration:DUR,custom:(t,{k,E,clamp})=>{
   /* fin : fondu court vers le sable, pour la boucle */
   $('end').style.opacity=k(t,DUR-.35,.35);
 }});
+/* Écrans tenus plus longtemps (retour du 9 décembre : « qu'on ait le temps de lire ») : juste avant chaque changement
+   de plan, la dernière demi-seconde est étirée de x secondes, en ralenti doux plutôt qu'en image figée.
+   HOLD = [instant dans l'animation d'origine, secondes ajoutées]. Les temps écrits plus haut restent ceux d'origine. */
+{const HOLD=[[2.25,.8],[5.4,1],[10.95,1],[13.95,1],[16.15,1],[19.5,1],[22.6,.8]],W=.5,R=window.render;
+ window.render=T=>{let off=0;for(const[p,x]of HOLD){const a=p-W+off;if(T<a)break;if(T<p+x+off)return R(p-W+(T-a)*W/(W+x));off+=x}return R(T-off)};
+ window.DURATION=DUR+HOLD.reduce((s,[,x])=>s+x,0);}
 }
 </script>
 </body>

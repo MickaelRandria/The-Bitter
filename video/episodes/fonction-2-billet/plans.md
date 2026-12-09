@@ -1,5 +1,7 @@
 # Fonction 2 : le billet qu’on ne cherche plus
 
+> **Écrans tenus plus longtemps (9 décembre)** : chaque plan tient environ une seconde de plus avant de changer (ralenti doux, constante HOLD de `motion-b2.html`) ; la vidéo passe de 23 à 29,6 s. Les temps du tableau sont ceux de l’animation d’origine.
+
 1080 × 1920, 20,8 s · À publier le dimanche 13 décembre · Couleur : le vert de l’icône
 
 > Billet de démonstration, sans logo de cinéma. Dans l’app, la capture peut venir d’UGC ou de mk2 ; on le dit dans le texte sous la vidéo plutôt que de reproduire leurs billets.
