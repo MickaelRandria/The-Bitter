@@ -3072,6 +3072,37 @@ const App: React.FC = () => {
     }
     return true;
   };
+  /**
+   * La trace des jeux solo du Fil : À voir passe par l'ajout rapide ; Vu
+   * enregistre le film (avec la note donnée dans le jeu, s'il y en a une), sans
+   * date de séance puisqu'on ne sait pas quand il a été vu.
+   */
+  const handleFilCollect = async (items: { tmdbId: number; kind: 'seen' | 'want'; rating?: number }[]) => {
+    for (const item of items) {
+      if (item.kind === 'want') {
+        await handleQuickWatchlist(item.tmdbId, 'movie', true);
+        continue;
+      }
+      const existing = findCollectionWork(profilesRef.current.find((p) => p.id === activeProfileId)?.movies ?? [], {
+        tmdbId: item.tmdbId,
+        mediaType: 'movie',
+      });
+      const base: MovieFormData | null = existing ?? (await getMovieDetailsForAdd(item.tmdbId));
+      if (!base) continue;
+      const note = item.rating;
+      handleSaveMovie(
+        {
+          ...base,
+          mediaType: 'movie',
+          status: 'watched',
+          ratings: note ? { story: note, visuals: note, acting: note, sound: note } : existing?.ratings ?? { story: 0, visuals: 0, acting: 0, sound: 0 },
+          adaptiveRating: note ? undefined : existing?.adaptiveRating,
+        },
+        undefined,
+        { target: existing ?? null, quiet: true }
+      );
+    }
+  };
   const dismissWrappedCard = wrapped.dismissCard;
 
   /**
@@ -5947,6 +5978,8 @@ const App: React.FC = () => {
                 setShowCinemaFil(true);
               }}
               onChangeRating={handleFilChangeRating}
+              movies={allMovies}
+              onCollect={(items) => void handleFilCollect(items)}
             />
           </Suspense>
         )}

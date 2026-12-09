@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-09-fil-du-jour",
-  "label": "Version du 9 décembre",
+  "version": "2026-12-10-fil-jeux-solo",
+  "label": "Version du 10 décembre",
   "items": [
+    {
+      "title": "Deux jeux dans le Fil du jour",
+      "body": "La première carte change chaque jour, et elle se joue même sans pote. « Plus ou moins » : deux affiches, le public a préféré laquelle ? Cinq manches, puis ton score face à celui des membres. « Le duel du jour » : deux films du même genre, tu n’en gardes qu’un ; note-le, dis si tu as vu l’autre, et découvre ce qu’ont choisi les membres. Les films que tu ranges en Vu ou À voir arrivent dans ta collection. Le pari sur la note d’un pote revient un jour sur trois."
+    },
     {
       "title": "Un nouveau Fil du jour",
       "body": "Trois cartes, trois minutes. Le pari : devine la note qu’un pote vient de mettre, puis découvre-la avec son avis et les paris des autres. « Tu maintiens ? » : ta note la plus loin de celles de tes potes ; défends-la en une phrase qu’ils liront, ou corrige-la. Le film mystère : une image très serrée qui s’élargit à chaque erreur, avec un indice de plus. Ensuite, ta série de jours, les défenses de tes potes, les actus du jour, et si tu veux un rappel à 19 h."
@@ -305,13 +309,13 @@
   ],
   "highlights": [
     {
+      "title": "Deux jeux dans le Fil du jour"
+    },
+    {
       "title": "Un nouveau Fil du jour"
     },
     {
       "title": "Voici Zest, ton agent ciné"
-    },
-    {
-      "title": "Scanne une affiche"
     }
   ]
 }

@@ -6,7 +6,26 @@ import { haptics } from '../utils/haptics';
 import { resizeTmdbImage, tmdbImage } from '../utils/tmdbImage';
 import { avatarSrc } from '../utils/avatar';
 import { DAILY_FILMS } from '../config/dailyFilms';
-import { MAX_TRIES, PoolFilm, betGap, histogram, mysteryZoom, parisDay, planFor, previousDay, rulerPos, streakOf } from '../utils/dailyFil';
+import {
+  MAX_TRIES,
+  PoolFilm,
+  betGap,
+  duelFor,
+  firstCardFor,
+  higherRounds,
+  soloGameFor,
+  histogram,
+  mysteryZoom,
+  parisDay,
+  planFor,
+  previousDay,
+  rulerPos,
+  streakOf,
+} from '../utils/dailyFil';
+import { Movie } from '../types';
+import { findCollectionWork, isWatchedWork } from '../utils/collectionRules';
+import { getDisplayWeightedRating, hasVerdict } from '../utils/rating';
+import { CollectItem, DuelGame, HigherGame, Owned } from './DailyFilSolo';
 import {
   BetCandidate,
   DayResults,
@@ -31,8 +50,10 @@ import { enablePushNotifications, hasPushSubscription } from '../services/pushNo
 /**
  * Le Fil du jour : trois cartes, trois minutes.
  *
- * 1. Le pari : deviner la note qu'un pote vient de mettre (sans pote : la
- *    moyenne des membres sur un film très noté).
+ * 1. Un jeu solo, un jour sur deux : « Plus ou moins » (le public a préféré
+ *    lequel ?) ou « Le duel du jour » (tu en gardes un seul). Il marche sans
+ *    pote. Un jour sur trois, quand un pote vient de noter un film, le pari
+ *    prend sa place : deviner sa note.
  * 2. « Tu maintiens ? » : ta note la plus loin de celles de tes potes. On la
  *    défend en une phrase, que les potes liront, ou on la corrige.
  * 3. Le film mystère : une image du film, très serrée, qui s'élargit à chaque
@@ -49,9 +70,13 @@ interface Props {
   onOpenNews: () => void;
   /** « Je change » : la nouvelle note du film, enregistrée comme depuis sa fiche. */
   onChangeRating: (tmdbId: number, rating: number) => boolean;
+  /** La collection, pour savoir ce que les jeux solo peuvent y ajouter. */
+  movies: Movie[];
+  /** La trace des jeux solo : des films en Vu (noté ou non) ou À voir. */
+  onCollect: (items: CollectItem[]) => void;
 }
 
-type Step = 'bet' | 'keep' | 'mystery' | 'end';
+type Step = 'bet' | 'higher' | 'duel' | 'keep' | 'mystery' | 'end';
 
 const LIME = '#D9FF00';
 const ORANGE = '#F08A24';
@@ -119,7 +144,7 @@ const primary = 'h-14 rounded-full bg-forest text-[16px] font-extrabold text-whi
 const ghost = 'h-14 rounded-full border border-white/20 px-5 text-[15px] font-bold text-white active:scale-[0.98] transition-transform';
 const kicker = 'text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#a8a29e]';
 
-const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating }) => {
+const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating, movies, onCollect }) => {
   const { t, language } = useLanguage();
   const fmt = (n: number) => {
     const r = Math.round(n * 10) / 10;
@@ -140,20 +165,37 @@ const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating }) => {
     void fetchFriendDefenses(day).then(setDefenses);
   }, [day]);
   const ready = bet !== undefined && keep !== undefined;
+  // La carte 1 : celle déjà jouée aujourd'hui, sinon celle du jour. Le pari ne
+  // la prend que sur le film d'un pote : sans pote, on joue seul.
+  const first = useMemo(() => {
+    if (saved.game) return saved.game;
+    if (saved.betGuess != null) return 'bet' as const;
+    return firstCardFor(plan.number, bet?.kind === 'friend');
+  }, [saved, plan, bet]);
   const steps: Step[] = useMemo(() => {
     const list: Step[] = [];
-    if (bet) list.push('bet');
+    if (first !== 'bet' || bet) list.push(first);
     if (keep) list.push('keep');
     list.push('mystery', 'end');
     return list;
-  }, [bet, keep]);
+  }, [first, bet, keep]);
 
   // On reprend là où on s'était arrêté.
   const [index, setIndex] = useState<number | null>(null);
   useEffect(() => {
     if (!ready || index !== null) return;
     const doneStep = (s: Step) =>
-      s === 'bet' ? saved.betGuess != null : s === 'keep' ? !!saved.keepChoice : s === 'mystery' ? saved.found != null : false;
+      s === 'bet'
+        ? saved.betGuess != null
+        : s === 'higher'
+          ? saved.higherScore != null
+          : s === 'duel'
+            ? saved.duelPick != null
+            : s === 'keep'
+              ? !!saved.keepChoice
+              : s === 'mystery'
+                ? saved.found != null
+                : false;
     const first = steps.findIndex((s) => !doneStep(s));
     setIndex(first < 0 ? steps.length - 1 : first);
   }, [ready, index, steps, saved]);
@@ -180,7 +222,7 @@ const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating }) => {
     if (!bet) return;
     haptics.medium();
     setLocked(true);
-    void saveAnswer(day, { betMovieId: bet.movie_id ?? null, betTmdbId: bet.tmdb_id, betGuess: guess, betActual: bet.rating });
+    void saveAnswer(day, { game: 'bet', betMovieId: bet.movie_id ?? null, betTmdbId: bet.tmdb_id, betGuess: guess, betActual: bet.rating });
   };
   const gap = bet ? betGap(guess, bet.rating) : 0;
   const verdict = gap < 0.5 ? t('fil.bullseye') : t(gap < 1.5 ? 'fil.offBy1' : 'fil.offBy', { n: fmt(gap) });
@@ -193,6 +235,28 @@ const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating }) => {
       n += 1;
     }
     return n <= 0 ? t('fil.seenToday') : n === 1 ? t('fil.seenYesterday') : t('fil.seenDaysAgo', { n });
+  };
+
+  /* ——— 1 bis. Les jeux solo ——— */
+  // Ni le film mystère ni ses leurres : ils servent à la carte 3.
+  const exclude = useMemo(() => plan.mystery.options.map((f) => f.id), [plan]);
+  const rounds = useMemo(() => higherRounds(DAILY_FILMS, plan.number, exclude), [plan, exclude]);
+  const duel = useMemo(() => duelFor(DAILY_FILMS, plan.number, exclude), [plan, exclude]);
+  const owned = (tmdbId: number): Owned => {
+    const work = findCollectionWork(movies, { tmdbId, mediaType: 'movie' });
+    if (!work) return null;
+    if (!isWatchedWork(work)) return { kind: 'want' };
+    return hasVerdict(work) ? { kind: 'rated', rating: getDisplayWeightedRating(work) } : { kind: 'seen' };
+  };
+  const [higherScore, setHigherScore] = useState<number | null>(saved.higherScore ?? null);
+  const [duelPick, setDuelPick] = useState<number | null>(saved.duelPick ?? null);
+  const saveHigher = (score: number) => {
+    setHigherScore(score);
+    return saveAnswer(day, { game: 'higher', higherScore: score });
+  };
+  const saveDuel = (pick: number) => {
+    setDuelPick(pick);
+    return saveAnswer(day, { game: 'duel', duelPick: pick });
   };
 
   /* ——— 2. « Tu maintiens ? » ——— */
@@ -306,6 +370,8 @@ const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating }) => {
   const shareText = () => {
     const parts = [
       locked && bet ? t('fil.shareBet', { v: verdict }) : null,
+      first === 'higher' && higherScore != null ? t('fil.solo.shareHigher', { n: higherScore }) : null,
+      first === 'duel' && duelPick != null ? (duelPick < 0 ? t('fil.solo.shareDuelNone') : t('fil.solo.shareDuel', { title: [duel.a, duel.b][duelPick].t })) : null,
       keepMode === 'sent' && keep ? t('fil.shareKept', { n: fmt(keep.rating), title: keep.title }) : null,
       solved ? t('fil.shareFoundShort', { n: tries }) : solved === false ? t('fil.shareMissedShort') : null,
     ].filter(Boolean);
@@ -322,6 +388,12 @@ const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating }) => {
   };
 
   const label = (key: string) => `${t('fil.number', { n: String(plan.number) })} · ${t(key)}`;
+  const soloCommon = {
+    owned,
+    day,
+    onCollect,
+    onNext: next,
+  };
   const header = (key: string, extra?: React.ReactNode) => (
     <Header count={gameCount} at={at} label={label(key)} onClose={onClose} closeLabel={t('common.close')} done={step === 'end'} extra={extra} />
   );
@@ -430,6 +502,26 @@ const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating }) => {
           )}
         </div>
       </>
+    );
+  } else if (step === 'higher') {
+    body = (
+      <HigherGame
+        {...soloCommon}
+        header={(extra) => header('fil.solo.higherTitle', extra)}
+        rounds={rounds}
+        savedScore={saved.higherScore ?? null}
+        onSave={saveHigher}
+      />
+    );
+  } else if (step === 'duel') {
+    body = (
+      <DuelGame
+        {...soloCommon}
+        header={(extra) => header('fil.solo.duelTitle', extra)}
+        duel={duel}
+        savedPick={saved.duelPick ?? null}
+        onSave={saveDuel}
+      />
     );
   } else if (step === 'keep' && keep) {
     const showHisto = keep.members.count >= 3;
@@ -691,7 +783,21 @@ const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating }) => {
   } else {
     // Le récap : les cartes du jour en éventail, chacune avec son résultat.
     const cards: { img: string | null; label: string; value: string; lime?: boolean; position?: string }[] = [];
-    if (bet && locked) cards.push({ img: big(bet.poster_url), label: t('fil.betTitle'), value: verdict, lime: gap < 1.5 });
+    if (first === 'bet' && bet && locked) cards.push({ img: big(bet.poster_url), label: t('fil.betTitle'), value: verdict, lime: gap < 1.5 });
+    if (first === 'higher' && higherScore != null) {
+      // L'affiche du film le mieux noté de la partie.
+      const top = rounds.flat().reduce((a, b) => ((b.r ?? 0) > (a.r ?? 0) ? b : a), rounds[0][0]);
+      cards.push({ img: tmdbImage(top.p, 'w500'), label: t('fil.solo.higherTitle'), value: `${higherScore}/${rounds.length}`, lime: higherScore >= 3 });
+    }
+    if (first === 'duel' && duelPick != null) {
+      const keptFilm = duelPick >= 0 ? [duel.a, duel.b][duelPick] : duel.a;
+      cards.push({
+        img: tmdbImage(keptFilm.p, 'w500'),
+        label: t('fil.solo.duelTitle'),
+        value: duelPick >= 0 ? keptFilm.t : t('fil.solo.toCatchUp'),
+        lime: duelPick >= 0,
+      });
+    }
     if (keep && (keepMode === 'sent' || keepMode === 'changed'))
       cards.push({
         img: big(keep.poster_url),
@@ -776,7 +882,7 @@ const DailyFil: React.FC<Props> = ({ onClose, onOpenNews, onChangeRating }) => {
           ) : (
             <>
               <p className={`${kicker} mt-7`}>{t('fil.tomorrow')}</p>
-              <p className="mt-2 text-[18px] font-extrabold leading-snug tracking-[-0.025em]">{t('fil.tomorrowLine', { decade: String(plan.tomorrowDecade) })}</p>
+              <p className="mt-2 text-[18px] font-extrabold leading-snug tracking-[-0.025em]">{t('fil.tomorrowLine', { decade: String(plan.tomorrowDecade), game: t(soloGameFor(plan.number + 1) === 'higher' ? 'fil.solo.higherTitle' : 'fil.solo.duelTitle') })}</p>
             </>
           )}
 

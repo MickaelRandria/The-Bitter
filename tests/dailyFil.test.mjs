@@ -99,3 +99,55 @@ test('« Je change » : la note visée, la forme du détail gardée', () => {
   // L'original n'est pas modifié.
   assert.equal(criteria[0].value, 8);
 });
+
+test('carte 1 : jeu solo en alternance, le pari d’un pote un jour sur trois', () => {
+  assert.equal(fil.soloGameFor(10), 'higher');
+  assert.equal(fil.soloGameFor(11), 'duel');
+  assert.equal(fil.firstCardFor(9, true), 'bet');
+  assert.equal(fil.firstCardFor(9, false), 'duel');
+  assert.equal(fil.firstCardFor(10, true), 'higher');
+  assert.equal(fil.firstCardFor(12, false), 'higher');
+});
+
+test('toute la réserve porte une note TMDB', () => {
+  assert.ok(DAILY_FILMS.every((f) => typeof f.r === 'number' && f.r > 0 && f.r <= 10));
+});
+
+test('« Plus ou moins » : cinq paires distinctes, départageables, les mêmes pour tous', () => {
+  for (let n = 1; n <= 120; n++) {
+    const plan = fil.planFor(DAILY_FILMS, '2026-10-13');
+    const exclude = plan.mystery.options.map((f) => f.id);
+    const rounds = fil.higherRounds(DAILY_FILMS, n, exclude);
+    assert.equal(rounds.length, fil.HIGHER_ROUNDS, `Fil ${n}`);
+    const ids = rounds.flat().map((f) => f.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(ids.every((id) => !exclude.includes(id)));
+    for (const [a, b] of rounds) {
+      assert.ok(Math.abs(a.r - b.r) >= 0.1 - 1e-9, `${a.t} / ${b.t}`);
+      const best = fil.higherBest([a, b]);
+      assert.ok([a, b][best].r >= [a, b][1 - best].r);
+    }
+    assert.deepEqual(fil.higherRounds(DAILY_FILMS, n, exclude).flat().map((f) => f.id), ids);
+  }
+  // Pas toujours la même partie d'un jour à l'autre.
+  const day1 = fil.higherRounds(DAILY_FILMS, 1).flat().map((f) => f.id).join();
+  const day2 = fil.higherRounds(DAILY_FILMS, 2).flat().map((f) => f.id).join();
+  assert.notEqual(day1, day2);
+});
+
+test('duel du jour : deux films différents, du même genre quand c’est possible', () => {
+  let sameGenre = 0;
+  for (let n = 1; n <= 120; n++) {
+    const d = fil.duelFor(DAILY_FILMS, n, [DAILY_FILMS[0].id]);
+    assert.notEqual(d.a.id, d.b.id);
+    assert.notEqual(d.a.id, DAILY_FILMS[0].id);
+    assert.notEqual(d.b.id, DAILY_FILMS[0].id);
+    if (d.genre != null) {
+      assert.equal(d.a.g[0], d.genre);
+      assert.equal(d.b.g[0], d.genre);
+      sameGenre += 1;
+    }
+    assert.deepEqual(fil.duelFor(DAILY_FILMS, n, [DAILY_FILMS[0].id]), d);
+  }
+  assert.ok(sameGenre >= 110, `${sameGenre} duels du même genre sur 120`);
+});
