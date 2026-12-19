@@ -94,7 +94,7 @@ test('règles d’écriture : un film déjà vu n’est jamais modifié', () => 
   assert.equal(importActionFor(undefined, 'watchlist'), 'insert');
   assert.equal(importActionFor('watched', 'watched'), 'skip');
   assert.equal(importActionFor('watched', 'watchlist'), 'skip');
-  assert.equal(importActionFor('watchlist', 'watched'), 'promote');
+  assert.equal(importActionFor('watchlist', 'watched'), 'skip');
   assert.equal(importActionFor('watchlist', 'watchlist'), 'skip');
 });
 
@@ -114,11 +114,11 @@ test('deux imports de suite : aucun doublon', () => {
   assert.equal(second.movies.length, 2);
 });
 
-test('un film à voir chez nous et vu sur Letterboxd passe en vu, sans doublon', () => {
+test('un film à voir chez nous et vu sur Letterboxd reste à voir, sans doublon', () => {
   const { movies, changed } = applyImportToCollection(
     [{ tmdbId: 1, status: 'watchlist' }, { tmdbId: 3, status: 'watched' }],
     [{ tmdbId: 1, status: 'watched' }, { tmdbId: 3, status: 'watchlist' }],
   );
-  assert.equal(changed, 1);
-  assert.deepEqual(movies.map((m) => [m.tmdbId, m.status]).sort(), [[1, 'watched'], [3, 'watched']]);
+  assert.equal(changed, 0);
+  assert.deepEqual(movies.map((m) => [m.tmdbId, m.status]).sort(), [[1, 'watchlist'], [3, 'watched']]);
 });

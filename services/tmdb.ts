@@ -137,6 +137,14 @@ export const mapTmdbGenre = (tmdbGenres?: { name: string }[]): string => {
   );
 };
 
+/** Réponse HTTP en erreur de TMDB ; `status` 429 = trop de requêtes, à retenter. */
+export class TmdbHttpError extends Error {
+  constructor(public status: number) {
+    super(`TMDB ${status}`);
+    this.name = 'TmdbHttpError';
+  }
+}
+
 export const getMovieDetailsForAdd = async (tmdbId: number): Promise<MovieFormData | null> => {
   const key = `movieDetails:${tmdbId}`;
   const cached = getCachedData<MovieFormData>(key);
@@ -145,6 +153,9 @@ export const getMovieDetailsForAdd = async (tmdbId: number): Promise<MovieFormDa
     const res = await fetch(
       `${TMDB_BASE_URL}/movie/${tmdbId}?api_key=${TMDB_API_KEY}&append_to_response=credits&language=fr-FR`
     );
+    // Une réponse en erreur (429 surtout) n'a ni titre ni id : la mettre en
+    // cache figerait une fiche vide pour ce film.
+    if (!res.ok) throw new TmdbHttpError(res.status);
     const data = await res.json();
 
     const directorObj = data.credits?.crew?.find((p: any) => p.job === 'Director');
@@ -433,7 +444,7 @@ export async function searchMovieForImport(
     let url = `${TMDB_BASE_URL}/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(title)}&language=fr-FR`;
     if (withYear && year) url += `&year=${year}`;
     const res = await fetch(url);
-    if (!res.ok) throw new Error(`TMDB ${res.status}`);
+    if (!res.ok) throw new TmdbHttpError(res.status);
     return res.json();
   };
   try {
@@ -442,7 +453,8 @@ export async function searchMovieForImport(
     if (!data.results?.length && year) data = await search(false);
     if (!data.results?.length) return null;
     const details = await getMovieDetailsForAdd(data.results[0].id);
-    if (!details && strict) throw new Error('TMDB details');
+    // La fiche a échoué alors que la recherche a répondu : souvent un 429, à retenter.
+    if (!details && strict) throw new TmdbHttpError(429);
     return details;
   } catch (err) {
     if (strict) throw err;

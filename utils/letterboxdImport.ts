@@ -158,20 +158,17 @@ export function dedupeByTmdbId<T extends { tmdbId: number; row: MergedLetterboxd
   return Array.from(byId.values());
 }
 
-export type ImportAction = 'insert' | 'promote' | 'skip';
+export type ImportAction = 'insert' | 'skip';
 
 /**
  * Ce qu'on a le droit de faire d'un film importé, selon ce que la personne a
  * déjà pour ce film :
  * - rien → on l'ajoute ;
- * - déjà vu → on ne touche à rien (notes, avis et date restent les siens) ;
- * - à voir chez nous, vu sur Letterboxd → il passe en vu ;
- * - importé en watchlist alors qu'il existe déjà → rien.
+ * - il existe déjà, vu ou à voir → on n'y touche pas (choix du propriétaire,
+ *   2026-12-19 : même un film « à voir » vu sur Letterboxd reste tel quel).
  */
-export function importActionFor(existing: ImportStatus | undefined, incoming: ImportStatus): ImportAction {
-  if (!existing) return 'insert';
-  if (existing === 'watchlist' && incoming === 'watched') return 'promote';
-  return 'skip';
+export function importActionFor(existing: ImportStatus | undefined, _incoming: ImportStatus): ImportAction {
+  return existing ? 'skip' : 'insert';
 }
 
 /**
@@ -191,16 +188,118 @@ export function applyImportToCollection<M extends { tmdbId?: number; status: Imp
   }
 
   const toAdd: M[] = [];
-  const promoted = new Set<number>();
   for (const m of imported) {
     if (!m.tmdbId) continue;
-    const action = importActionFor(statusById.get(m.tmdbId), m.status);
-    if (action === 'skip') continue;
-    if (action === 'promote') promoted.add(m.tmdbId);
+    if (importActionFor(statusById.get(m.tmdbId), m.status) === 'skip') continue;
     toAdd.push(m);
     statusById.set(m.tmdbId, m.status);
   }
 
-  const kept = current.filter((m) => !(m.status === 'watchlist' && m.tmdbId && promoted.has(m.tmdbId)));
-  return { movies: [...toAdd, ...kept], changed: toAdd.length };
+  return { movies: [...toAdd, ...current], changed: toAdd.length };
+}
+
+// ─── Lot 1b : lecture du ZIP et recherche en parallèle ───────────────────────
+
+const EXPORT_FILES = ['ratings', 'reviews', 'diary', 'watched', 'watchlist'];
+/** Dossiers de l'export à ne jamais importer : contenus supprimés ou détachés. */
+const IGNORED_DIRS = new Set(['deleted', 'orphaned', 'lists', 'likes']);
+
+export interface LetterboxdZipPlan {
+  /** Chemins des CSV à lire, à la racine de l'export. */
+  files: string[];
+  /** Nombre de listes trouvées (non importées, affiché à titre d'information). */
+  listCount: number;
+  /** Chemin de likes/films.csv s'il existe (films aimés, non importés). */
+  likesPath: string | null;
+}
+
+/**
+ * Choisit, parmi les chemins de l'archive, les fichiers à importer. L'export
+ * est à plat ; on tolère un dossier d'emballage (archive refaite à la main),
+ * jamais les dossiers `deleted/` ou `orphaned/`.
+ */
+export function planLetterboxdZip(paths: string[]): LetterboxdZipPlan {
+  const files: string[] = [];
+  let listCount = 0;
+  let likesPath: string | null = null;
+  for (const path of paths) {
+    const parts = path.split('/').filter(Boolean);
+    const base = (parts[parts.length - 1] || '').toLowerCase();
+    const dirs = parts.slice(0, -1).map((d) => d.toLowerCase());
+    if (dirs.includes('deleted') || dirs.includes('orphaned') || base.startsWith('.') || dirs.includes('__macosx')) continue;
+    const parent = dirs[dirs.length - 1];
+    if (parent === 'lists' && base.endsWith('.csv')) {
+      listCount++;
+      continue;
+    }
+    if (parent === 'likes' && base === 'films.csv') {
+      likesPath = path;
+      continue;
+    }
+    if (dirs.length > 1 || (dirs.length === 1 && IGNORED_DIRS.has(dirs[0]))) continue;
+    if (EXPORT_FILES.some((name) => base === `${name}.csv`)) files.push(path);
+  }
+  return { files, listCount, likesPath };
+}
+
+/** `letterboxd-camille-2026-12-19-15-20-utc.zip` → pseudo et date de l'export. */
+export function parseExportFileName(fileName: string): { username: string; date: string } | null {
+  const m = /^letterboxd-(.+?)-(\d{4}-\d{2}-\d{2})(?:-\d{2}-\d{2}(?:-utc)?)?(?: ?\(\d+\))?\.zip$/i.exec(fileName.trim());
+  return m ? { username: m[1], date: m[2] } : null;
+}
+
+export type TaskResult<R> = { ok: true; value: R } | { ok: false; error: unknown };
+
+/**
+ * Exécute `task` sur chaque élément, `limit` à la fois, dans l'ordre des
+ * résultats. Une erreur portant `status: 429` (trop de requêtes) est retentée
+ * après une attente croissante ; les autres erreurs sont rendues telles quelles.
+ */
+export async function runWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  task: (item: T) => Promise<R>,
+  {
+    onDone,
+    retries = 4,
+    wait = (ms: number) => new Promise<void>((res) => setTimeout(res, ms)),
+    backoffMs = 1000,
+  }: {
+    onDone?: (done: number, item: T, result: TaskResult<R>) => void;
+    retries?: number;
+    wait?: (ms: number) => Promise<void>;
+    backoffMs?: number;
+  } = {},
+): Promise<TaskResult<R>[]> {
+  const results: TaskResult<R>[] = new Array(items.length);
+  let next = 0;
+  let done = 0;
+
+  const runOne = async (item: T): Promise<TaskResult<R>> => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return { ok: true, value: await task(item) };
+      } catch (error) {
+        const status = (error as { status?: number } | null)?.status;
+        if (status === 429 && attempt < retries) {
+          await wait(backoffMs * 2 ** attempt);
+          continue;
+        }
+        return { ok: false, error };
+      }
+    }
+  };
+
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      const result = await runOne(items[index]);
+      results[index] = result;
+      done++;
+      onDone?.(done, items[index], result);
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
 }
