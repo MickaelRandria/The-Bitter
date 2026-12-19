@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# Pages techniques sans intérêt pour un moteur
+Disallow: /api/
+Disallow: /i/
+Disallow: /agenda/
+Disallow: /cockpit
+Disallow: /labo/
+
+Sitemap: https://thebitter.watch/sitemap.xml

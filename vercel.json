@@ -1,5 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "the-bitter-r1ta.vercel.app"
+        }
+      ],
+      "destination": "https://thebitter.watch/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/i/:token",
