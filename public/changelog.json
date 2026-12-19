@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-19-import-letterboxd-zip",
+  "version": "2026-12-19-entree-letterboxd",
   "label": "Version du 19 décembre",
   "items": [
+    {
+      "title": "Tu viens de Letterboxd ?",
+      "body": "Dès l’inscription, touche « Tu viens de Letterboxd ? » sous les boutons de connexion : tu vois comment récupérer ton export. Une dernière étape du profil te propose ensuite d’emporter ta collection ; choisis « Oui » et l’import s’ouvre dès ton arrivée. Tu peux aussi commencer ici et importer plus tard depuis ton profil."
+    },
     {
       "title": "Ton historique Letterboxd, en un fichier",
       "body": "Profil → Importer depuis Letterboxd : dépose le ZIP de ton export tel quel, sans l’ouvrir. Tes films vus, tes notes (sur 10), tes dates de visionnage, tes critiques et ta watchlist arrivent en une minute ou deux. Un film déjà dans ta collection n’est jamais modifié, et si le réseau coupe, tu reprends là où ça s’est arrêté."

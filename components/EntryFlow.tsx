@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
   ChevronLeft,
+  ChevronRight,
   Clapperboard,
   Film,
   Heart,
@@ -62,7 +63,22 @@ export interface NewProfileData {
   streamingPlatforms: string[];
   cinemaChain?: CinemaChain;
   favoriteCinema?: FavoriteCinema;
+  /** Choisi à la dernière étape : ouvrir l'import Letterboxd en entrant dans l'app. */
+  importLetterboxd?: boolean;
 }
+
+/**
+ * « Tu viens de Letterboxd ? » touché sur l'écran d'arrivée. En sessionStorage
+ * pour survivre à l'aller-retour chez Google, qui recharge la page.
+ */
+const FROM_LETTERBOXD_KEY = 'bitter_from_letterboxd';
+const readFromLetterboxd = (): boolean => {
+  try {
+    return sessionStorage.getItem(FROM_LETTERBOXD_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 
 /**
  * Où en est le compte, vu de l'App :
@@ -198,6 +214,14 @@ const EntryFlow: React.FC<EntryFlowProps> = ({
     }
   });
 
+  // Letterboxd : pastille d'arrivée, feuille d'explication, dernière étape du profil.
+  const [showLetterboxdInfo, setShowLetterboxdInfo] = useState(false);
+  const [letterboxdChoice, setLetterboxdChoice] = useState<'yes' | 'no' | null>(() =>
+    readFromLetterboxd() ? 'yes' : null
+  );
+  /** « Passer cette étape » sur le cinéma, retenu jusqu'à la fin du profil. */
+  const [skipCinema, setSkipCinema] = useState(false);
+
   // Profil
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<NewProfileData>({
@@ -226,7 +250,11 @@ const EntryFlow: React.FC<EntryFlowProps> = ({
     setScreen(next);
   };
 
-  const totalSteps = form.viewingPreference === 'streaming' ? 2 : 3;
+  // Une invitation a sa propre suite : on ne glisse pas l'import devant.
+  const offerLetterboxd = !invite;
+  const baseSteps = form.viewingPreference === 'streaming' ? 2 : 3;
+  const totalSteps = baseSteps + (offerLetterboxd ? 1 : 0);
+  const letterboxdStep = offerLetterboxd ? baseSteps + 1 : -1;
   const emailClean = email.trim().toLowerCase();
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailClean);
   const passwordAccount = emailValid && isPasswordAccount(emailClean);
@@ -396,16 +424,34 @@ const EntryFlow: React.FC<EntryFlowProps> = ({
     }
   };
 
-  const finishProfile = (skipCinema = false) => {
+  const finishProfile = (skip = skipCinema) => {
     haptics.success();
-    const withCinema = !skipCinema && form.viewingPreference !== 'streaming';
+    const withCinema = !skip && form.viewingPreference !== 'streaming';
+    try {
+      sessionStorage.removeItem(FROM_LETTERBOXD_KEY);
+    } catch {
+      // Rien à nettoyer.
+    }
     onCreateProfile({
       ...form,
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
       cinemaChain: withCinema ? form.cinemaChain : undefined,
       favoriteCinema: withCinema && form.cinemaChain === 'ugc' ? form.favoriteCinema : undefined,
+      importLetterboxd: offerLetterboxd && letterboxdChoice === 'yes',
     });
+  };
+
+  /** Fin de l'étape cinéma ou plateformes : la question Letterboxd vient après, s'il y a lieu. */
+  const endProfileSteps = (skip = false) => {
+    setSkipCinema(skip);
+    if (offerLetterboxd) {
+      haptics.medium();
+      setDir('fwd');
+      setStep(letterboxdStep);
+    } else {
+      finishProfile(skip);
+    }
   };
 
   const back = (target: Screen) => (
@@ -619,6 +665,29 @@ const EntryFlow: React.FC<EntryFlowProps> = ({
           <div className="w-full space-y-5">
             {errorBox}
             {authButtons}
+            {!invite && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.soft();
+                  try {
+                    sessionStorage.setItem(FROM_LETTERBOXD_KEY, '1');
+                  } catch {
+                    // Sans stockage de session, la case ne sera simplement pas pré-cochée.
+                  }
+                  setLetterboxdChoice('yes');
+                  setShowLetterboxdInfo(true);
+                }}
+                className="w-full min-h-[52px] flex items-center gap-3 rounded-full border border-sand dark:border-white/10 bg-white dark:bg-[#1a1a1a] px-4 text-left active:scale-[0.98] transition-all"
+              >
+                <img src="/icons/letterboxd.jpeg" alt="" className="w-7 h-7 rounded-lg shrink-0" />
+                <span className="flex-1 text-[13px] font-bold leading-tight text-charcoal dark:text-white">
+                  {t('entry.lbPill')}{' '}
+                  <span className="font-black text-forest dark:text-lime-300">{t('entry.lbPillStrong')}</span>
+                </span>
+                <ChevronRight size={16} strokeWidth={2.5} className="text-stone-400 shrink-0" />
+              </button>
+            )}
             {legal}
           </div>
           <button
@@ -976,6 +1045,73 @@ const EntryFlow: React.FC<EntryFlowProps> = ({
       );
     }
 
+    // Dernière étape, compte neuf hors invitation : « Tu viens de Letterboxd ? ».
+    if (step === letterboxdStep) {
+      const choices = [
+        { val: 'yes' as const, title: t('entry.lbYes'), hint: t('entry.lbYesHint') },
+        { val: 'no' as const, title: t('entry.lbNo'), hint: t('entry.lbNoHint') },
+      ];
+      return (
+        <div key="plb" className="entry-stagger w-full flex flex-col flex-1">
+          <button
+            type="button"
+            onClick={() => {
+              haptics.soft();
+              setDir('back');
+              setStep(baseSteps);
+            }}
+            className="self-start mb-6 flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-white/10 rounded-full border border-sand dark:border-white/10 shadow-sm active:scale-95 transition-all"
+          >
+            <ChevronLeft size={16} className="text-charcoal dark:text-white" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-charcoal dark:text-white">
+              {t('common.back')}
+            </span>
+          </button>
+          {steps}
+          <h2 className={h2}>{t('entry.lbTitle')}</h2>
+          <p className={sub}>{t('entry.lbBody')}</p>
+          <div className="mt-6 space-y-2.5">
+            {choices.map(({ val, title, hint }) => {
+              const on = letterboxdChoice === val;
+              return (
+                <button
+                  key={val}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    haptics.soft();
+                    setLetterboxdChoice(val);
+                  }}
+                  className={`w-full flex items-center gap-3.5 text-left rounded-[1.25rem] border-2 p-4 transition-colors active:scale-[0.98] ${
+                    on ? 'border-forest bg-forest/10 dark:bg-forest/25' : 'border-sand dark:border-white/10 bg-white dark:bg-[#161616]'
+                  }`}
+                >
+                  {val === 'yes' ? (
+                    <img src="/icons/letterboxd.jpeg" alt="" className="w-9 h-9 rounded-[10px] shrink-0" />
+                  ) : (
+                    <span className="w-9 h-9 rounded-[10px] bg-sand dark:bg-white/10 flex items-center justify-center shrink-0 text-charcoal dark:text-white">
+                      <Film size={16} />
+                    </span>
+                  )}
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm font-black text-charcoal dark:text-white">{title}</span>
+                    <span className="block mt-0.5 text-xs font-medium leading-snug text-stone-500 dark:text-stone-400">{hint}</span>
+                  </span>
+                  {on && <Check size={18} strokeWidth={3} className="entry-sel text-forest dark:text-lime-300 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-4 mx-1 text-xs font-medium leading-relaxed text-stone-500 dark:text-stone-400">{t('entry.lbHelp')}</p>
+          <div className="flex-1 min-h-8" />
+          <button type="button" onClick={() => finishProfile()} className={forest}>
+            {letterboxdChoice === 'yes' ? t('entry.lbEnterImport') : t('entry.enterApp')}{' '}
+            <ArrowRight size={18} strokeWidth={3} />
+          </button>
+        </div>
+      );
+    }
+
     if (step === 2) {
       const last = form.viewingPreference === 'streaming';
       const options = [
@@ -1059,8 +1195,12 @@ const EntryFlow: React.FC<EntryFlowProps> = ({
           </div>
           <div className="flex-1 min-h-8" />
           {last ? (
-            <button type="button" onClick={() => finishProfile()} className={`${forest} entry-pop`}>
-              {t('entry.enterApp')} <ArrowRight size={18} strokeWidth={3} />
+            <button
+              type="button"
+              onClick={() => endProfileSteps()}
+              className={`${offerLetterboxd ? primary : forest} entry-pop`}
+            >
+              {offerLetterboxd ? t('entry.continue') : t('entry.enterApp')} <ArrowRight size={18} strokeWidth={3} />
             </button>
           ) : (
             <button
@@ -1218,13 +1358,18 @@ const EntryFlow: React.FC<EntryFlowProps> = ({
           )}
         </div>
         <div className="flex-1 min-h-8" />
-        <button type="button" onClick={() => finishProfile()} disabled={!ready} className={forest}>
-          {t('entry.enterApp')} <ArrowRight size={18} strokeWidth={3} />
+        <button
+          type="button"
+          onClick={() => endProfileSteps()}
+          disabled={!ready}
+          className={offerLetterboxd ? primary : forest}
+        >
+          {offerLetterboxd ? t('entry.continue') : t('entry.enterApp')} <ArrowRight size={18} strokeWidth={3} />
         </button>
         {!ready && (
           <button
             type="button"
-            onClick={() => finishProfile(true)}
+            onClick={() => endProfileSteps(true)}
             className="entry-pop mt-3 py-2 text-[10px] font-black uppercase tracking-widest text-stone-400 dark:text-stone-500"
           >
             {t('entry.skipStep')}
@@ -1276,6 +1421,38 @@ const EntryFlow: React.FC<EntryFlowProps> = ({
           {renderScreen()}
         </div>
       </div>
+      {showLetterboxdInfo && (
+        <div className="fixed inset-0 z-[60] flex flex-col justify-end" role="dialog" aria-modal="true" aria-labelledby="lb-info-title">
+          <div className="absolute inset-0 bg-charcoal/55 dark:bg-black/70" onClick={() => setShowLetterboxdInfo(false)} />
+          <div
+            className="entry-pop relative w-full max-w-md mx-auto bg-cream dark:bg-[#0c0c0c] rounded-t-[2.5rem] px-6 pt-3.5 flex flex-col gap-4"
+            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 2rem)' }}
+          >
+            <div className="self-center w-12 h-1.5 rounded-full bg-sand dark:bg-white/10" />
+            <img src="/icons/letterboxd.jpeg" alt="" className="w-12 h-12 rounded-[14px] mt-1" />
+            <h2 id="lb-info-title" className="text-[30px] leading-[1.05] font-black tracking-tighter text-charcoal dark:text-white">
+              {t('entry.lbSheetTitle')}
+            </h2>
+            <p className="text-sm leading-relaxed text-stone-600 dark:text-stone-300">{t('entry.lbSheetBody')}</p>
+            <div className="rounded-[1.25rem] border border-sand dark:border-white/10 bg-white dark:bg-[#161616] px-4 py-3.5 space-y-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">{t('entry.lbSheetPrep')}</p>
+              <p className="text-[13px] leading-snug text-charcoal dark:text-white"><b className="font-black">1.</b> {t('entry.lbSheetStep1')}</p>
+              <p className="text-[13px] leading-snug text-charcoal dark:text-white"><b className="font-black">2.</b> {t('entry.lbSheetStep2')}</p>
+            </div>
+            <p className="text-xs leading-relaxed text-stone-500 dark:text-stone-400">{t('entry.lbSheetReassure')}</p>
+            <button
+              type="button"
+              onClick={() => {
+                haptics.medium();
+                setShowLetterboxdInfo(false);
+              }}
+              className={`${forest} mt-1.5`}
+            >
+              {t('entry.lbSheetCta')}
+            </button>
+          </div>
+        </div>
+      )}
       {showGuide && (
         <HowItWorksModal
           onClose={() => {

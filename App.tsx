@@ -870,6 +870,8 @@ const App: React.FC = () => {
   const pushAskedRef = useRef(false);
   /** Compte tout juste créé : la visite guidée attend que la question des notifications soit réglée. */
   const tourAfterPushRef = useRef(false);
+  /** Inscription avec « Tu viens de Letterboxd ? » : notifications et visite attendent la fin de l'import. */
+  const pushAfterImportRef = useRef(false);
   /**
    * Au plus une fois par session, et seulement si c'est utile (appareil pas
    * abonné, pas de refus, délai de trois jours depuis la dernière question).
@@ -4245,7 +4247,13 @@ const App: React.FC = () => {
       setToastMessage(t('entry.createdToast'));
       // Arrivé par un lien d'invitation, la suite est l'invitation : pas de tuto
       // devant, et la question des notifications viendra avec elle, mieux motivée.
-      if (!readPendingInvite()) askPushAfterSignup('signup', true);
+      if (data.importLetterboxd) {
+        // Venu de Letterboxd : l'import s'ouvre tout de suite, le reste attend qu'il se ferme.
+        pushAfterImportRef.current = !readPendingInvite();
+        setShowLetterboxdImport(true);
+      } else if (!readPendingInvite()) {
+        askPushAfterSignup('signup', true);
+      }
     };
 
     return (
@@ -5590,11 +5598,11 @@ const App: React.FC = () => {
       {openInAppStory !== null && <OpenInAppSheet story={openInAppStory} onClose={() => setOpenInAppStory(null)} />}
 
       {/* « Tes notifications » : une fois par appareil, quand rien d'autre n'occupe l'écran. */}
-      {pushCheckDue && session?.user?.id && !bootstrapping && !pushPrompt && !activeTour && !shareSheet && !showNewFeatures && !showAccountSync && !showConsent && !isModalOpen && !showProfile && (
+      {pushCheckDue && session?.user?.id && !bootstrapping && !pushPrompt && !activeTour && !shareSheet && !showNewFeatures && !showAccountSync && !showConsent && !isModalOpen && !showProfile && !showLetterboxdImport && (
         <PushCheckSheet onClose={() => setPushCheckDue(false)} onToast={setToastMessage} />
       )}
 
-      {pushPrompt && !(pushCheckDue && session?.user?.id) && !shareSheet && !showNewFeatures && !showAccountSync && !showConsent && !isModalOpen && !showProfile && (
+      {pushPrompt && !(pushCheckDue && session?.user?.id) && !shareSheet && !showNewFeatures && !showAccountSync && !showConsent && !isModalOpen && !showProfile && !showLetterboxdImport && (
         <PushPrompt
           reason={pushPrompt.reason}
           source={pushPrompt.source}
@@ -6117,7 +6125,13 @@ const App: React.FC = () => {
               );
               setToastMessage(`${addedCount} film${addedCount !== 1 ? 's' : ''} importé${addedCount !== 1 ? 's' : ''} depuis Letterboxd !`);
             }}
-            onClose={() => setShowLetterboxdImport(false)}
+            onClose={() => {
+              setShowLetterboxdImport(false);
+              if (pushAfterImportRef.current) {
+                pushAfterImportRef.current = false;
+                askPushAfterSignup('signup', true);
+              }
+            }}
           />
         )}
       </Suspense>
