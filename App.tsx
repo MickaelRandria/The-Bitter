@@ -6108,8 +6108,8 @@ const App: React.FC = () => {
               setProfiles((prev) =>
                 prev.map((p) => {
                   if (p.id !== activeProfileId) return p;
-                  // Mêmes règles que la base : un film déjà vu n'est jamais
-                  // modifié, un film « à voir » vu sur Letterboxd passe en vu.
+                  // Mêmes règles que la base : un film déjà présent, vu ou
+                  // à voir, n'est jamais modifié.
                   const { movies, changed } = applyImportToCollection(p.movies, importedMovies);
                   addedCount = changed;
                   return { ...p, movies };
