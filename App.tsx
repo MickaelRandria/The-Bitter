@@ -46,6 +46,7 @@ import {
   getSeriesDetails,
 } from './services/tmdb';
 import { avatarSrc } from './utils/avatar';
+import { applyImportToCollection } from './utils/letterboxdImport';
 import {
   migrateLocalStorageToSupabase,
   resyncAllMoviesToSupabase,
@@ -6107,18 +6108,11 @@ const App: React.FC = () => {
               setProfiles((prev) =>
                 prev.map((p) => {
                   if (p.id !== activeProfileId) return p;
-                  // IDs already in the watched list — can't import again
-                  const watchedTmdbIds = new Set(
-                    p.movies.filter((m) => m.status === 'watched').map((m) => m.tmdbId).filter(Boolean)
-                  );
-                  const newMovies = importedMovies.filter((m) => !m.tmdbId || !watchedTmdbIds.has(m.tmdbId));
-                  addedCount = newMovies.length;
-                  // Remove from watchlist any movie now being imported as watched
-                  const importedTmdbIds = new Set(newMovies.map((m) => m.tmdbId).filter(Boolean));
-                  const remainingMovies = p.movies.filter(
-                    (m) => m.status !== 'watchlist' || !m.tmdbId || !importedTmdbIds.has(m.tmdbId)
-                  );
-                  return { ...p, movies: [...newMovies, ...remainingMovies] };
+                  // Mêmes règles que la base : un film déjà vu n'est jamais
+                  // modifié, un film « à voir » vu sur Letterboxd passe en vu.
+                  const { movies, changed } = applyImportToCollection(p.movies, importedMovies);
+                  addedCount = changed;
+                  return { ...p, movies };
                 })
               );
               setToastMessage(`${addedCount} film${addedCount !== 1 ? 's' : ''} importé${addedCount !== 1 ? 's' : ''} depuis Letterboxd !`);

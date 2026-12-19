@@ -900,7 +900,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   Importer depuis Letterboxd
                 </span>
                 <span className="text-[10px] text-stone-400 dark:text-stone-500 font-medium">
-                  Importe ton watched.csv
+                  Films, notes, avis et watchlist
                 </span>
               </div>
             </button>
