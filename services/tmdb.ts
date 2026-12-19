@@ -419,25 +419,33 @@ export const getHiddenGems = async (
   }
 };
 
-export async function searchMovieForImport(title: string, year?: string): Promise<MovieFormData | null> {
-  try {
+/**
+ * Recherche d'un film importé (Letterboxd, calendrier de l'avent).
+ * `strict` : une panne réseau ou une réponse en erreur lève une exception au
+ * lieu de renvoyer `null`, pour ne pas la confondre avec « film introuvable ».
+ */
+export async function searchMovieForImport(
+  title: string,
+  year?: string,
+  { strict = false }: { strict?: boolean } = {},
+): Promise<MovieFormData | null> {
+  const search = async (withYear: boolean) => {
     let url = `${TMDB_BASE_URL}/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(title)}&language=fr-FR`;
-    if (year) url += `&year=${year}`;
-
-    let res = await fetch(url);
-    let data = await res.json();
-
-    // Retry without year if no results
-    if (!data.results?.length && year) {
-      res = await fetch(
-        `${TMDB_BASE_URL}/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(title)}&language=fr-FR`
-      );
-      data = await res.json();
-    }
-
+    if (withYear && year) url += `&year=${year}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`TMDB ${res.status}`);
+    return res.json();
+  };
+  try {
+    let data = await search(true);
+    // Nouvel essai sans l'année si rien ne sort
+    if (!data.results?.length && year) data = await search(false);
     if (!data.results?.length) return null;
-    return await getMovieDetailsForAdd(data.results[0].id);
-  } catch {
+    const details = await getMovieDetailsForAdd(data.results[0].id);
+    if (!details && strict) throw new Error('TMDB details');
+    return details;
+  } catch (err) {
+    if (strict) throw err;
     return null;
   }
 }

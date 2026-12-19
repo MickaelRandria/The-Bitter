@@ -3,13 +3,24 @@ import Papa from 'papaparse';
 import {
   X, CheckCircle, XCircle, Loader2,
   Star, MessageSquare, Download, Archive,
-  Settings, ArrowRight, FileText, Layers,
+  Settings, ArrowRight, FileText, Layers, Bookmark, RotateCcw,
 } from 'lucide-react';
 import { supabase } from '../services/supabase';
-import { WORK_KEY_COLUMNS } from '../services/movieSync';
+import { WORK_KEY_COLUMNS, movieToRow } from '../services/movieSync';
 import { searchMovieForImport } from '../services/tmdb';
 import { Movie, MovieFormData } from '../types';
 import { useDialog } from '../utils/useDialog';
+import {
+  LetterboxdFileType,
+  ImportStatus,
+  MergedLetterboxdRow,
+  detectLetterboxdFile,
+  mergeLetterboxdFiles,
+  convertLetterboxdRating,
+  dedupeByTmdbId,
+  importActionFor,
+  letterboxdKey,
+} from '../utils/letterboxdImport';
 
 interface Props {
   userId: string;
@@ -17,20 +28,9 @@ interface Props {
   onClose: () => void;
 }
 
-interface MergedRow {
-  Name: string;
-  Year: string;
-  Date: string;
-  'Letterboxd URI': string;
-  Rating: string;
-  Review: string;
-  'Watched Date': string;
-  Rewatch: string;
-}
-
 interface DetectedFile {
   name: string;
-  type: 'watched' | 'ratings' | 'reviews' | 'unknown';
+  type: LetterboxdFileType;
   count: number;
   ratingCount: number;
   reviewCount: number;
@@ -39,106 +39,25 @@ interface DetectedFile {
 interface ImportResult {
   title: string;
   year: string;
-  success: boolean;
+  outcome: 'added' | 'kept' | 'failed';
   reason?: string;
-}
-
-function detectFileType(rows: Record<string, string>[]): DetectedFile['type'] {
-  if (!rows.length) return 'unknown';
-  const cols = Object.keys(rows[0]);
-  if (cols.includes('Review')) return 'reviews';
-  if (cols.includes('Rating') && cols.includes('Name')) return 'ratings';
-  if (cols.includes('Name')) return 'watched';
-  return 'unknown';
-}
-
-function mergeFiles(
-  parsedFiles: { rows: Record<string, string>[]; type: DetectedFile['type'] }[]
-): MergedRow[] {
-  const map = new Map<string, MergedRow>();
-  for (const { rows } of parsedFiles) {
-    for (const row of rows) {
-      const key = row['Letterboxd URI']?.trim() || `${row.Name?.trim()}::${row.Year?.trim()}`;
-      if (!key || !row.Name?.trim()) continue;
-      const existing = map.get(key);
-      if (existing) {
-        if (!existing.Rating && row.Rating) existing.Rating = row.Rating;
-        if (!existing.Review && row.Review) existing.Review = row.Review;
-        if (!existing.Date && row.Date) existing.Date = row.Date;
-      } else {
-        map.set(key, {
-          Name: row.Name?.trim() || '',
-          Year: row.Year?.trim() || '',
-          Date: row.Date?.trim() || '',
-          'Letterboxd URI': row['Letterboxd URI']?.trim() || '',
-          Rating: row.Rating?.trim() || '',
-          Review: row.Review?.trim() || '',
-          'Watched Date': row['Watched Date']?.trim() || '',
-          Rewatch: row.Rewatch?.trim() || '',
-        });
-      }
-    }
-  }
-  return Array.from(map.values()).filter(r => r.Name);
 }
 
 function delay(ms: number) {
   return new Promise(res => setTimeout(res, ms));
 }
 
-function convertRating(letterboxdRating: string): number | null {
-  const v = parseFloat(letterboxdRating);
-  if (!letterboxdRating || isNaN(v) || v <= 0) return null;
-  return Math.round(v * 2);
+/** Date Letterboxd (AAAA-MM-JJ) en millisecondes, `undefined` si absente ou illisible. */
+function parseLetterboxdDate(value: string): number | undefined {
+  if (!value) return undefined;
+  const t = new Date(value).getTime();
+  return Number.isNaN(t) ? undefined : t;
 }
 
-function buildSupabaseRow(
-  userId: string,
-  data: MovieFormData,
-  row: MergedRow,
-  rating: number | null
-) {
-  const watchedDateStr = row['Watched Date'] || row.Date;
-  const dateWatched = watchedDateStr ? new Date(watchedDateStr).toISOString() : null;
-  return {
-    profile_id: userId,
-    tmdb_id: data.tmdbId ?? null,
-    title: data.title,
-    director: data.director,
-    director_id: data.directorId ?? null,
-    actors: data.actors || null,
-    actor_ids: data.actorIds ? JSON.stringify(data.actorIds) : null,
-    year: data.year,
-    release_date: data.releaseDate || null,
-    runtime: data.runtime || null,
-    genre: data.genre,
-    poster_url: data.posterUrl || null,
-    tmdb_rating: data.tmdbRating || null,
-    status: 'watched',
-    date_watched: dateWatched,
-    theme: 'black',
-    tags: [],
-    media_type: 'movie',
-    // Letterboxd n'exporte que des films. `season_number` est posé
-    // explicitement parce qu'il fait partie de la clé d'unicité : l'omettre
-    // laisserait l'upsert viser une autre ligne que celle voulue.
-    season_number: null,
-    story: rating,
-    visuals: rating,
-    acting: rating,
-    sound: rating,
-    review: row.Review || null,
-    created_at: new Date().toISOString(),
-    rated_at: dateWatched,
-  };
-}
-
-function buildMovieObject(
-  data: MovieFormData,
-  row: MergedRow,
-  rating: number | null
-): Movie {
+function buildMovie(data: MovieFormData, row: MergedLetterboxdRow): Movie {
+  const rating = row.status === 'watched' ? convertLetterboxdRating(row.rating) : null;
   const r = rating ?? 0;
+  const watched = row.status === 'watched';
   return {
     id: crypto.randomUUID(),
     tmdbId: data.tmdbId,
@@ -152,13 +71,14 @@ function buildMovieObject(
     runtime: data.runtime || 0,
     genre: data.genre,
     ratings: { story: r, visuals: r, acting: r, sound: r },
+    // `review` porte le synopsis TMDB ; l'avis écrit sur Letterboxd va dans `comment`.
     review: data.review || '',
-    comment: row.Review || undefined,
-    status: 'watched',
+    comment: row.review || undefined,
+    status: row.status,
     theme: 'black',
     posterUrl: data.posterUrl || '',
     dateAdded: Date.now(),
-    dateWatched: (row['Watched Date'] || row.Date) ? new Date(row['Watched Date'] || row.Date).getTime() : Date.now(),
+    dateWatched: watched ? parseLetterboxdDate(row.watchedDate) ?? Date.now() : undefined,
     tmdbRating: data.tmdbRating || 0,
     rewatch: false,
     tags: [],
@@ -166,6 +86,48 @@ function buildMovieObject(
     hype: 5,
     mediaType: 'movie',
   };
+}
+
+/** Ligne `user_movies` d'un film importé : un film sans note reste sans note en base. */
+function buildRow(movie: Movie, userId: string, rated: boolean) {
+  const row = movieToRow(movie, userId);
+  if (!rated) {
+    row.story = null;
+    row.visuals = null;
+    row.acting = null;
+    row.sound = null;
+  }
+  return row;
+}
+
+interface ExistingRow {
+  id: string;
+  tmdb_id: number;
+  status: ImportStatus;
+  deleted_at: string | null;
+}
+
+/**
+ * Lit ce que le compte a déjà pour ces films (pierres tombales comprises).
+ * Lève une erreur si la lecture échoue : sans elle, impossible de garantir
+ * qu'on n'écrase rien.
+ */
+async function fetchExistingRows(userId: string, tmdbIds: number[]): Promise<Map<number, ExistingRow>> {
+  const map = new Map<number, ExistingRow>();
+  if (!supabase) return map;
+  const CHUNK = 200;
+  for (let i = 0; i < tmdbIds.length; i += CHUNK) {
+    const { data, error } = await supabase
+      .from('user_movies')
+      .select('id, tmdb_id, status, deleted_at')
+      .eq('profile_id', userId)
+      .eq('media_type', 'movie')
+      .is('season_number', null)
+      .in('tmdb_id', tmdbIds.slice(i, i + CHUNK));
+    if (error) throw error;
+    for (const row of (data ?? []) as ExistingRow[]) map.set(row.tmdb_id, row);
+  }
+  return map;
 }
 
 // ─── Tutorial steps ───────────────────────────────────────────────────────────
@@ -197,26 +159,49 @@ const TUTORIAL_STEPS = [
 ];
 
 // ─── File explanations ────────────────────────────────────────────────────────
-const FILE_CARDS = [
+const FILE_CARDS: {
+  file: string;
+  types: LetterboxdFileType[];
+  icon: typeof Star;
+  badge: string;
+  badgeClass: string;
+  iconBg: string;
+  iconColor: string;
+  title: string;
+  desc: string;
+}[] = [
   {
     file: 'ratings.csv',
+    types: ['ratings', 'watched'],
     icon: Star,
-    badge: 'Requis',
+    badge: 'Conseillé',
     badgeClass: 'bg-forest/10 dark:bg-lime-400/10 text-forest dark:text-lime-400',
     iconBg: 'bg-amber-50 dark:bg-amber-900/20',
     iconColor: 'text-amber-500',
-    title: 'Tous tes films notés',
-    desc: 'La liste complète de tes films avec leur note (convertie en /10 dans The Bitter).',
+    title: 'Tes films notés',
+    desc: 'Tes films vus avec leur note, convertie sur 10. Ajoute aussi watched.csv pour les films vus sans note.',
   },
   {
     file: 'reviews.csv',
+    types: ['reviews', 'diary'],
     icon: MessageSquare,
     badge: 'Optionnel',
     badgeClass: 'bg-stone-100 dark:bg-[#252525] text-stone-500 dark:text-stone-400',
     iconBg: 'bg-forest/10 dark:bg-lime-400/10',
     iconColor: 'text-forest dark:text-lime-400',
-    title: 'Tes critiques rédigées',
-    desc: 'Ajoute ce fichier pour importer le texte de tes avis dans "Mon avis" sur chaque film.',
+    title: 'Tes critiques et ton journal',
+    desc: 'Le texte de tes avis arrive dans « Mon avis ». diary.csv apporte tes vraies dates de visionnage.',
+  },
+  {
+    file: 'watchlist.csv',
+    types: ['watchlist'],
+    icon: Bookmark,
+    badge: 'Optionnel',
+    badgeClass: 'bg-stone-100 dark:bg-[#252525] text-stone-500 dark:text-stone-400',
+    iconBg: 'bg-stone-100 dark:bg-[#252525]',
+    iconColor: 'text-stone-500 dark:text-stone-400',
+    title: 'Ta watchlist',
+    desc: 'Ces films arrivent dans « À voir », sans note. Un film déjà vu ne redevient jamais « à voir ».',
   },
 ];
 
@@ -225,50 +210,59 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
   const dialog = useDialog(onClose);
   const [phase, setPhase] = useState<'upload' | 'preview' | 'processing' | 'done'>('upload');
   const [uploadTab, setUploadTab] = useState<'tuto' | 'files'>('tuto');
-  const [mergedRows, setMergedRows] = useState<MergedRow[]>([]);
+  const [mergedRows, setMergedRows] = useState<MergedLetterboxdRow[]>([]);
   const [detectedFiles, setDetectedFiles] = useState<DetectedFile[]>([]);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
   const [results, setResults] = useState<ImportResult[]>([]);
+  /** Films à retenter : TMDB injoignable ou écriture refusée par la base. */
+  const [retryRows, setRetryRows] = useState<MergedLetterboxdRow[]>([]);
+  /** Erreur qui a empêché tout l'import (lecture du compte impossible). */
+  const [fatalError, setFatalError] = useState<string | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setParseError(null);
-    const pending: { rows: Record<string, string>[]; name: string; type: DetectedFile['type'] }[] = [];
+    const pending: { rows: Record<string, string>[]; name: string; type: LetterboxdFileType }[] = [];
     let parsed = 0;
+
+    const finish = () => {
+      const validFiles = pending.filter(f => f.type !== 'unknown');
+      if (!validFiles.length) {
+        setParseError('Aucun fichier reconnu. Dépose ratings.csv, reviews.csv ou watchlist.csv tels qu’ils sortent de ton export Letterboxd, sans les renommer.');
+        return;
+      }
+      const merged = mergeLetterboxdFiles(validFiles);
+      if (!merged.length) {
+        setParseError('Aucun film trouvé dans ces fichiers.');
+        return;
+      }
+      setDetectedFiles(validFiles.map(f => ({
+        name: f.name,
+        type: f.type,
+        count: f.rows.filter(r => r.Name?.trim()).length,
+        ratingCount: f.type === 'watchlist' ? 0 : f.rows.filter(r => r.Rating?.trim()).length,
+        reviewCount: f.type === 'watchlist' ? 0 : f.rows.filter(r => r.Review?.trim()).length,
+      })));
+      setMergedRows(merged);
+      setPhase('preview');
+    };
 
     Array.from(files).forEach(file => {
       Papa.parse<Record<string, string>>(file, {
         header: true,
         skipEmptyLines: true,
         complete: ({ data }) => {
-          const type = detectFileType(data);
-          pending.push({ rows: data, name: file.name, type });
+          pending.push({ rows: data, name: file.name, type: detectLetterboxdFile(file.name, data) });
           parsed++;
-          if (parsed === files.length) {
-            const validFiles = pending.filter(f => f.type !== 'unknown');
-            if (!validFiles.length) {
-              setParseError('Aucun fichier reconnu. Dépose ratings.csv (et optionnellement reviews.csv) depuis ton export Letterboxd.');
-              return;
-            }
-            const merged = mergeFiles(validFiles);
-            if (!merged.length) {
-              setParseError('Aucun film trouvé dans ces fichiers.');
-              return;
-            }
-            setDetectedFiles(pending.map(f => ({
-              name: f.name,
-              type: f.type,
-              count: f.rows.filter(r => r.Name?.trim()).length,
-              ratingCount: f.rows.filter(r => r.Rating?.trim()).length,
-              reviewCount: f.rows.filter(r => r.Review?.trim()).length,
-            })));
-            setMergedRows(merged);
-            setPhase('preview');
-          }
+          if (parsed === files.length) finish();
         },
-        error: () => setParseError(`Impossible de lire ${file.name}.`),
+        error: () => {
+          parsed++;
+          setParseError(`Impossible de lire ${file.name}.`);
+          if (parsed === files.length) finish();
+        },
       });
     });
   };
@@ -278,64 +272,139 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
     handleFiles(e.dataTransfer.files);
   };
 
-  const runImport = async () => {
+  const runImport = async (rows: MergedLetterboxdRow[], previous: ImportResult[] = []) => {
     setPhase('processing');
-    setProgress({ current: 0, total: mergedRows.length });
-    const successMovies: Movie[] = [];
-    const supabaseRows: ReturnType<typeof buildSupabaseRow>[] = [];
+    setFatalError(null);
+    setProgress({ current: 0, total: rows.length });
     const importResults: ImportResult[] = [];
+    const retry: MergedLetterboxdRow[] = [];
+    const found: { tmdbId: number; row: MergedLetterboxdRow; data: MovieFormData }[] = [];
 
-    for (let i = 0; i < mergedRows.length; i++) {
-      const row = mergedRows[i];
-      setProgress({ current: i + 1, total: mergedRows.length });
+    // 1. Retrouver chaque film sur TMDB.
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      setProgress({ current: i + 1, total: rows.length });
       try {
-        const tmdbData = await searchMovieForImport(row.Name, row.Year);
-        if (!tmdbData || !tmdbData.tmdbId) {
-          importResults.push({ title: row.Name, year: row.Year, success: false, reason: 'Non trouvé sur TMDB' });
+        const data = await searchMovieForImport(row.name, row.year, { strict: true });
+        if (!data || !data.tmdbId) {
+          importResults.push({ title: row.name, year: row.year, outcome: 'failed', reason: 'Introuvable sur TMDB' });
         } else {
-          const rating = convertRating(row.Rating);
-          successMovies.push(buildMovieObject(tmdbData, row, rating));
-          supabaseRows.push(buildSupabaseRow(userId, tmdbData, row, rating));
-          importResults.push({ title: row.Name, year: row.Year, success: true });
+          found.push({ tmdbId: data.tmdbId, row, data });
         }
       } catch {
-        importResults.push({ title: row.Name, year: row.Year, success: false, reason: 'Erreur réseau' });
+        importResults.push({ title: row.name, year: row.year, outcome: 'failed', reason: 'Réseau indisponible' });
+        retry.push(row);
       }
-      if (i < mergedRows.length - 1) await delay(600);
+      if (i < rows.length - 1) await delay(600);
     }
 
-    if (supabase && supabaseRows.length > 0) {
-      try {
-        const CHUNK = 50;
-        for (let i = 0; i < supabaseRows.length; i += CHUNK) {
-          await supabase.from('user_movies').upsert(supabaseRows.slice(i, i + CHUNK), {
+    const unique = dedupeByTmdbId(found).map(item => ({
+      ...item,
+      data: found.find(f => f.tmdbId === item.tmdbId)!.data,
+    }));
+
+    // 2. Lire ce que le compte a déjà, pour ne jamais rien écraser.
+    let existing: Map<number, ExistingRow>;
+    try {
+      existing = await fetchExistingRows(userId, unique.map(u => u.tmdbId));
+    } catch {
+      setFatalError('Impossible de lire ta collection pour le moment. Rien n’a été importé : vérifie ta connexion, puis réessaie.');
+      setRetryRows(rows);
+      setResults(previous);
+      setPhase('done');
+      return;
+    }
+
+    // 3. Écrire, film par film selon la règle, en lisant chaque erreur.
+    const toInsert: { movie: Movie; row: ReturnType<typeof buildRow>; source: MergedLetterboxdRow }[] = [];
+    const toUpdate: { id: string; patch: Record<string, unknown>; movie: Movie; source: MergedLetterboxdRow }[] = [];
+    for (const { row, data } of unique) {
+      const movie = buildMovie(data, row);
+      const rated = convertLetterboxdRating(row.rating) !== null && row.status === 'watched';
+      const current = existing.get(movie.tmdbId!);
+      const alive = current && !current.deleted_at ? current : undefined;
+      const action = importActionFor(alive?.status, row.status);
+      if (action === 'skip') {
+        importResults.push({ title: row.name, year: row.year, outcome: 'kept' });
+      } else if (action === 'promote') {
+        const full = buildRow(movie, userId, rated);
+        toUpdate.push({
+          id: alive!.id,
+          movie,
+          source: row,
+          patch: {
+            status: 'watched',
+            story: full.story, visuals: full.visuals, acting: full.acting, sound: full.sound,
+            date_watched: full.date_watched,
+            rated_at: full.rated_at,
+            ...(full.comment ? { comment: full.comment } : {}),
+          },
+        });
+      } else if (current?.deleted_at) {
+        // Film supprimé autrefois : on relève la pierre tombale avec les données importées.
+        toUpdate.push({ id: current.id, movie, source: row, patch: { ...buildRow(movie, userId, rated), deleted_at: null } });
+      } else {
+        toInsert.push({ movie, row: buildRow(movie, userId, rated), source: row });
+      }
+    }
+
+    const saved: Movie[] = [];
+    const markFailed = (source: MergedLetterboxdRow) => {
+      importResults.push({ title: source.name, year: source.year, outcome: 'failed', reason: 'Pas enregistré' });
+      retry.push(source);
+    };
+
+    if (!supabase) {
+      for (const item of [...toInsert, ...toUpdate]) {
+        saved.push(item.movie);
+        importResults.push({ title: item.source.name, year: item.source.year, outcome: 'added' });
+      }
+    } else {
+      const CHUNK = 50;
+      for (let i = 0; i < toInsert.length; i += CHUNK) {
+        const chunk = toInsert.slice(i, i + CHUNK);
+        try {
+          // ignoreDuplicates : si une ligne est apparue entre-temps, elle n'est pas touchée.
+          const { error } = await supabase.from('user_movies').upsert(chunk.map(c => c.row), {
             onConflict: WORK_KEY_COLUMNS,
-            ignoreDuplicates: false,
+            ignoreDuplicates: true,
           });
+          if (error) throw error;
+          for (const c of chunk) {
+            saved.push(c.movie);
+            importResults.push({ title: c.source.name, year: c.source.year, outcome: 'added' });
+          }
+        } catch {
+          chunk.forEach(c => markFailed(c.source));
         }
-      } catch {
-        // RLS block for guests — films still added to local state
+      }
+      for (const u of toUpdate) {
+        try {
+          const { error } = await supabase.from('user_movies').update(u.patch).eq('id', u.id);
+          if (error) throw error;
+          saved.push(u.movie);
+          importResults.push({ title: u.source.name, year: u.source.year, outcome: 'added' });
+        } catch {
+          markFailed(u.source);
+        }
       }
     }
 
-    // Dedup within the batch — same film can't appear twice even if both CSV files had it
-    const seenTmdbIds = new Set<number>();
-    const dedupedMovies = successMovies.filter((m) => {
-      if (!m.tmdbId) return true;
-      if (seenTmdbIds.has(m.tmdbId)) return false;
-      seenTmdbIds.add(m.tmdbId);
-      return true;
-    });
-
-    setResults(importResults);
+    // Les films réessayés avec succès ne restent pas comptés en échec.
+    const retried = new Set(rows.map(r => r.key));
+    const kept = previous.filter(r => !(r.outcome === 'failed' && retried.has(letterboxdKey(r.title, r.year))));
+    setResults([...kept, ...importResults]);
+    setRetryRows(retry);
     setPhase('done');
-    if (dedupedMovies.length > 0) onImportMovies(dedupedMovies);
+    if (saved.length > 0) onImportMovies(saved);
   };
 
-  const totalRatings = mergedRows.filter((r: MergedRow) => r.Rating).length;
-  const totalReviews = mergedRows.filter((r: MergedRow) => r.Review).length;
-  const successCount = results.filter((r: ImportResult) => r.success).length;
-  const failCount = results.filter((r: ImportResult) => !r.success).length;
+  const totalRatings = mergedRows.filter(r => r.rating).length;
+  const totalReviews = mergedRows.filter(r => r.review).length;
+  const watchlistCount = mergedRows.filter(r => r.status === 'watchlist').length;
+  const addedCount = results.filter(r => r.outcome === 'added').length;
+  const keptCount = results.filter(r => r.outcome === 'kept').length;
+  const failCount = results.filter(r => r.outcome === 'failed').length;
   const progressPct = progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : 0;
 
   return (
@@ -393,7 +462,7 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
                     Dépose tes fichiers Letterboxd ici
                   </p>
                   <p className="text-[11px] text-stone-400 dark:text-stone-500">
-                    ratings.csv · reviews.csv
+                    ratings.csv · reviews.csv · watchlist.csv
                   </p>
                 </div>
                 <button className="mt-1 px-5 py-2.5 bg-[#00d735] hover:bg-[#00c130] text-white rounded-xl font-black text-[11px] uppercase tracking-widest transition-colors flex items-center gap-2">
@@ -511,7 +580,7 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
                       <CheckCircle size={10} className="text-forest dark:text-lime-400" />
                     </div>
                     <p className="text-[10px] font-medium text-stone-400 dark:text-stone-500 leading-relaxed">
-                      Dépose les 2 fichiers en même temps. The Bitter les fusionne automatiquement, aucun doublon possible.
+                      Dépose tous les fichiers en même temps. The Bitter les fusionne film par film, et ne touche jamais à un film que tu as déjà noté ici.
                     </p>
                   </div>
                 </div>
@@ -525,7 +594,7 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
               {/* Detected files */}
               <div className="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-stone-100 dark:border-white/5 overflow-hidden divide-y divide-stone-100 dark:divide-white/5">
                 {detectedFiles.map((f, i) => {
-                  const card = FILE_CARDS.find(c => f.type === 'watched' ? c.file === 'watched.csv' : f.type === 'ratings' ? c.file === 'ratings.csv' : c.file === 'reviews.csv');
+                  const card = FILE_CARDS.find(c => c.types.includes(f.type));
                   const Icon = card?.icon ?? FileText;
                   return (
                     <div key={i} className="px-4 py-3 flex items-center gap-3">
@@ -553,6 +622,7 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
                   <div>
                     <p className="text-sm font-black text-charcoal dark:text-white">
                       {mergedRows.length} films à importer
+                      {watchlistCount > 0 && <span className="text-stone-400 dark:text-stone-500 font-bold"> · dont {watchlistCount} à voir</span>}
                     </p>
                     <p className="text-[10px] text-stone-400 dark:text-stone-500">
                       Durée estimée : ~{Math.ceil(mergedRows.length * 0.6 / 60)} min
@@ -586,17 +656,17 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
                   {mergedRows.slice(0, 5).map((r, i) => (
                     <div key={i} className="px-4 py-2.5 flex items-center gap-3">
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-black text-charcoal dark:text-white truncate">{r.Name}</p>
-                        <p className="text-[10px] text-stone-400 dark:text-stone-500">{r.Year}{r.Date ? ` · ${r.Date}` : ''}</p>
+                        <p className="text-xs font-black text-charcoal dark:text-white truncate">{r.name}</p>
+                        <p className="text-[10px] text-stone-400 dark:text-stone-500">{r.year}{r.status === 'watchlist' ? ' · À voir' : r.watchedDate ? ` · ${r.watchedDate}` : ''}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        {r.Rating && (
+                        {r.rating && (
                           <div className="flex items-center gap-0.5">
                             <Star size={10} className="text-amber-500" fill="currentColor" />
-                            <span className="text-[10px] font-black text-stone-500 dark:text-stone-400">{r.Rating}</span>
+                            <span className="text-[10px] font-black text-stone-500 dark:text-stone-400">{r.rating}</span>
                           </div>
                         )}
-                        {r.Review && <MessageSquare size={11} className="text-forest dark:text-lime-400" />}
+                        {r.review && <MessageSquare size={11} className="text-forest dark:text-lime-400" />}
                       </div>
                     </div>
                   ))}
@@ -609,7 +679,7 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
               </div>
 
               <button
-                onClick={runImport}
+                onClick={() => runImport(mergedRows)}
                 className="w-full py-4 bg-[#00d735] hover:bg-[#00c130] text-white rounded-2xl font-black text-sm uppercase tracking-wide active:scale-95 transition-all flex items-center justify-center gap-3 shadow-lg shadow-[#00d735]/20"
               >
                 <img src="/icons/letterboxd.jpeg" alt="" className="w-5 h-5 rounded-md" />
@@ -664,21 +734,43 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
           {/* ── DONE ───────────────────────────────────────────────────────── */}
           {phase === 'done' && (
             <div className="p-5 space-y-4">
-              <div className={`rounded-2xl p-5 flex items-center gap-4 ${successCount > 0 ? 'bg-[#00d735]/10 border border-[#00d735]/30' : 'bg-stone-50 dark:bg-[#1a1a1a] border border-stone-100 dark:border-white/5'}`}>
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${successCount > 0 ? 'bg-[#00d735]/20 text-[#00a828]' : 'bg-stone-100 dark:bg-[#252525] text-stone-400'}`}>
-                  <CheckCircle size={20} />
+              {fatalError ? (
+                <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/10 rounded-2xl border border-red-100 dark:border-red-900/20">
+                  <XCircle size={15} className="text-red-500 shrink-0 mt-0.5" />
+                  <p className="text-xs font-medium text-red-600 dark:text-red-400">{fatalError}</p>
                 </div>
-                <div>
-                  <p className="text-base font-black text-charcoal dark:text-white">
-                    {successCount} film{successCount !== 1 ? 's' : ''} importé{successCount !== 1 ? 's' : ''}
-                  </p>
-                  {failCount > 0 && (
-                    <p className="text-[11px] text-stone-400 dark:text-stone-500 mt-0.5">
-                      {failCount} non trouvé{failCount !== 1 ? 's' : ''} sur TMDB
+              ) : (
+                <div className={`rounded-2xl p-5 flex items-center gap-4 ${addedCount > 0 ? 'bg-[#00d735]/10 border border-[#00d735]/30' : 'bg-stone-50 dark:bg-[#1a1a1a] border border-stone-100 dark:border-white/5'}`}>
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${addedCount > 0 ? 'bg-[#00d735]/20 text-[#00a828]' : 'bg-stone-100 dark:bg-[#252525] text-stone-400'}`}>
+                    <CheckCircle size={20} />
+                  </div>
+                  <div>
+                    <p className="text-base font-black text-charcoal dark:text-white">
+                      {addedCount} film{addedCount !== 1 ? 's' : ''} ajouté{addedCount !== 1 ? 's' : ''}
                     </p>
-                  )}
+                    {keptCount > 0 && (
+                      <p className="text-[11px] text-stone-400 dark:text-stone-500 mt-0.5">
+                        {keptCount} déjà dans ta collection, laissé{keptCount !== 1 ? 's' : ''} tel{keptCount !== 1 ? 's' : ''} quel{keptCount !== 1 ? 's' : ''}
+                      </p>
+                    )}
+                    {failCount > 0 && (
+                      <p className="text-[11px] text-stone-400 dark:text-stone-500 mt-0.5">
+                        {failCount} non importé{failCount !== 1 ? 's' : ''}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {retryRows.length > 0 && (
+                <button
+                  onClick={() => runImport(retryRows, results)}
+                  className="w-full py-3.5 bg-white dark:bg-[#1a1a1a] border border-stone-200 dark:border-white/10 rounded-2xl font-black text-xs uppercase tracking-wide text-charcoal dark:text-white active:scale-95 transition-all flex items-center justify-center gap-2"
+                >
+                  <RotateCcw size={14} />
+                  Réessayer {retryRows.length} film{retryRows.length !== 1 ? 's' : ''}
+                </button>
+              )}
 
               {failCount > 0 && (
                 <div className="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-stone-100 dark:border-white/5 overflow-hidden">
@@ -686,7 +778,7 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
                     <p className="text-[10px] font-black uppercase tracking-widest text-stone-400 dark:text-stone-500">Films non importés</p>
                   </div>
                   <div className="max-h-48 overflow-y-auto divide-y divide-stone-100 dark:divide-white/5 no-scrollbar">
-                    {results.filter((r: ImportResult) => !r.success).map((r, i) => (
+                    {results.filter(r => r.outcome === 'failed').map((r, i) => (
                       <div key={i} className="px-4 py-3 flex items-center gap-3">
                         <XCircle size={13} className="text-red-400 shrink-0" />
                         <div>
