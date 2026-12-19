@@ -158,20 +158,17 @@ export function dedupeByTmdbId<T extends { tmdbId: number; row: MergedLetterboxd
   return Array.from(byId.values());
 }
 
-export type ImportAction = 'insert' | 'promote' | 'skip';
+export type ImportAction = 'insert' | 'skip';
 
 /**
  * Ce qu'on a le droit de faire d'un film importé, selon ce que la personne a
  * déjà pour ce film :
  * - rien → on l'ajoute ;
- * - déjà vu → on ne touche à rien (notes, avis et date restent les siens) ;
- * - à voir chez nous, vu sur Letterboxd → il passe en vu ;
- * - importé en watchlist alors qu'il existe déjà → rien.
+ * - il existe déjà, vu ou à voir → on n'y touche pas (choix du propriétaire,
+ *   2026-12-19 : même un film « à voir » vu sur Letterboxd reste tel quel).
  */
-export function importActionFor(existing: ImportStatus | undefined, incoming: ImportStatus): ImportAction {
-  if (!existing) return 'insert';
-  if (existing === 'watchlist' && incoming === 'watched') return 'promote';
-  return 'skip';
+export function importActionFor(existing: ImportStatus | undefined, _incoming: ImportStatus): ImportAction {
+  return existing ? 'skip' : 'insert';
 }
 
 /**
@@ -191,16 +188,12 @@ export function applyImportToCollection<M extends { tmdbId?: number; status: Imp
   }
 
   const toAdd: M[] = [];
-  const promoted = new Set<number>();
   for (const m of imported) {
     if (!m.tmdbId) continue;
-    const action = importActionFor(statusById.get(m.tmdbId), m.status);
-    if (action === 'skip') continue;
-    if (action === 'promote') promoted.add(m.tmdbId);
+    if (importActionFor(statusById.get(m.tmdbId), m.status) === 'skip') continue;
     toAdd.push(m);
     statusById.set(m.tmdbId, m.status);
   }
 
-  const kept = current.filter((m) => !(m.status === 'watchlist' && m.tmdbId && promoted.has(m.tmdbId)));
-  return { movies: [...toAdd, ...kept], changed: toAdd.length };
+  return { movies: [...toAdd, ...current], changed: toAdd.length };
 }

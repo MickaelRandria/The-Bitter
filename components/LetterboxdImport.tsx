@@ -326,20 +326,6 @@ function LetterboxdImport({ userId, onImportMovies, onClose }: Props) {
       const action = importActionFor(alive?.status, row.status);
       if (action === 'skip') {
         importResults.push({ title: row.name, year: row.year, outcome: 'kept' });
-      } else if (action === 'promote') {
-        const full = buildRow(movie, userId, rated);
-        toUpdate.push({
-          id: alive!.id,
-          movie,
-          source: row,
-          patch: {
-            status: 'watched',
-            story: full.story, visuals: full.visuals, acting: full.acting, sound: full.sound,
-            date_watched: full.date_watched,
-            rated_at: full.rated_at,
-            ...(full.comment ? { comment: full.comment } : {}),
-          },
-        });
       } else if (current?.deleted_at) {
         // Film supprimé autrefois : on relève la pierre tombale avec les données importées.
         toUpdate.push({ id: current.id, movie, source: row, patch: { ...buildRow(movie, userId, rated), deleted_at: null } });
