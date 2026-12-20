@@ -27,7 +27,7 @@ export const prefCategoryOf = (kind: string): NotifPrefCategory => {
   if (['verdict_given', 'review_reaction'].includes(kind)) return 'friends_ratings';
   if (kind === 'release_today') return 'releases';
   if (kind === 'now_streaming') return 'streaming';
-  if (kind === 'booking_check') return 'seances';
+  if (kind === 'booking_check' || kind === 'screening_rate') return 'seances';
   if (['tv_episode', 'tv_season', 'tv_season_soon'].includes(kind)) return 'series';
   if (kind === 'wrapped' || kind === 'fil_daily') return 'stats';
   return 'spaces';
@@ -36,7 +36,7 @@ export const prefCategoryOf = (kind: string): NotifPrefCategory => {
 /** Le filtre d'une notification du compte. */
 export const filterOfKind = (kind: string): NotifFilter => {
   if (['release_today', 'now_streaming', 'common_wish'].includes(kind)) return 'films';
-  if (kind === 'booking_check') return 'seances';
+  if (kind === 'booking_check' || kind === 'screening_rate') return 'seances';
   if (['tv_episode', 'tv_season', 'tv_season_soon'].includes(kind)) return 'series';
   if (kind === 'wrapped' || kind === 'fil_daily') return 'stats';
   return 'spaces';
@@ -46,7 +46,7 @@ export const filterOfKind = (kind: string): NotifFilter => {
 export const filterOfLocal = (type: string): NotifFilter => (type === 'screening' ? 'seances' : 'stats');
 
 /** Ce qui attend une réponse : invitations, votes, verdicts, séance proposée. */
-export const TODO_KINDS = ['watch_invite', 'vote_reminder', 'plan_proposed', 'verdict_request', 'plan_rate'];
+export const TODO_KINDS = ['watch_invite', 'vote_reminder', 'plan_proposed', 'verdict_request', 'plan_rate', 'screening_rate'];
 export const isTodoKind = (kind: string, read: boolean): boolean => !read && TODO_KINDS.includes(kind);
 
 export type NotifGroup = 'today' | 'week' | 'earlier';

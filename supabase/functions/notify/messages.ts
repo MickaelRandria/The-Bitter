@@ -35,7 +35,9 @@ export type SocialKind =
   | 'space_ping'
   | 'booking_check'
   | 'wrapped'
-  | 'fil_daily';
+  | 'fil_daily'
+  | 'space_film_added'
+  | 'screening_rate';
 
 /** Un créneau tel que le serveur le range dans `notifications.payload`. */
 export interface PlanSlot {
@@ -80,6 +82,9 @@ export interface PlanPayload {
   screening_id?: string;
   /** Rappel du Fil du jour : son numéro (la phrase d'un pote est dans `text`). */
   number?: number;
+  /** Film entré dans un espace : l'as-tu noté, et qui d'autre l'a noté. */
+  seen?: boolean;
+  names?: string[];
 }
 
 export interface SocialMessageInput {
@@ -367,6 +372,38 @@ export const socialMessage = (input: SocialMessageInput): SocialMessage => {
       return {
         title: 'Ton Fil du jour t’attend',
         body: 'Un pari sur la note d’un pote, ta note la plus discutée et un film mystère. Trois minutes.',
+      };
+    }
+    // Un film entre dans l'espace : plus de la moitié du groupe l'a noté.
+    // Les notes ne sont pas dans le texte : on les découvre dans l'espace.
+    case 'space_film_added': {
+      const space = (input.payload?.space ?? '').trim() || 'votre espace';
+      const names = input.payload?.names ?? [];
+      const who = listNames(names);
+      const count = Number(input.payload?.count ?? 1);
+      if (count > 1) {
+        return {
+          title: `${count} films entrent dans ${space}`,
+          body: `Dont ${title}. Va voir les notes de chacun.`,
+        };
+      }
+      if (input.payload?.seen) {
+        return {
+          title: `${title} entre dans ${space}`,
+          body: who ? `${who} ${names.length > 1 ? 'l’ont' : 'l’a'} vu aussi. Va comparer vos notes.` : 'Va comparer vos notes.',
+        };
+      }
+      return {
+        title: who ? `${who} ${names.length > 1 ? 'ont' : 'a'} vu ${title}` : `${title} entre dans ${space}`,
+        body: `${names.length > 1 ? 'Leurs notes t’attendent' : 'Sa note t’attend'} dans ${space}. Et toi, tu vas le voir ?`,
+      };
+    }
+    // À la sortie d'une séance entrée dans l'agenda (durée du film + 20 min).
+    case 'screening_rate': {
+      const where = (input.payload?.cinema_name ?? '').trim();
+      return {
+        title: `Alors, ${title} ?`,
+        body: `${where ? `Tu sors de ${where}. ` : ''}Donne ta note à chaud, tant que c’est frais.`,
       };
     }
     default:

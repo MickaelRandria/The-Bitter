@@ -155,3 +155,35 @@ test('ping d’un espace : défi au blind test avec le score, récap du mois dis
   assert.equal(recap.title, 'Le récap du mois de « Ciné du jeudi » est dispo');
   assert.equal(recap.body, 'Léa l’a regardé. À ton tour de voir la story.');
 });
+
+test('un film entre dans un espace : qui l’a vu, et « et toi ? » pour les autres', () => {
+  const notSeen = socialMessage({
+    kind: 'space_film_added',
+    title: 'Avengers : Doomsday',
+    payload: { space: 'Fortnite', seen: false, names: ['Sasa', 'Kessiah'], count: 1 },
+  });
+  assert.equal(notSeen.title, 'Sasa et Kessiah ont vu Avengers : Doomsday');
+  assert.equal(notSeen.body, 'Leurs notes t’attendent dans Fortnite. Et toi, tu vas le voir ?');
+
+  const seen = socialMessage({
+    kind: 'space_film_added',
+    title: 'Avengers : Doomsday',
+    payload: { space: 'Fortnite', seen: true, names: ['Sasa'], count: 1 },
+  });
+  assert.equal(seen.title, 'Avengers : Doomsday entre dans Fortnite');
+  assert.equal(seen.body, 'Sasa l’a vu aussi. Va comparer vos notes.');
+
+  const many = socialMessage({
+    kind: 'space_film_added',
+    title: 'Fight Club',
+    payload: { space: 'Cultura', seen: true, names: ['Léa'], count: 3 },
+  });
+  assert.equal(many.title, '3 films entrent dans Cultura');
+  assert.equal(many.body, 'Dont Fight Club. Va voir les notes de chacun.');
+});
+
+test('à la sortie de la séance : « Alors, ce film ? »', () => {
+  const m = socialMessage({ kind: 'screening_rate', title: 'Marty Supreme', payload: { cinema_name: 'UGC Talence' } });
+  assert.equal(m.title, 'Alors, Marty Supreme ?');
+  assert.equal(m.body, 'Tu sors de UGC Talence. Donne ta note à chaud, tant que c’est frais.');
+});
