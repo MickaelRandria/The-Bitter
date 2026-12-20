@@ -476,23 +476,39 @@ export async function deleteNotifications(ids: string[]): Promise<boolean> {
 
 export interface NotifServerPrefs {
   muted_categories: string[];
+  /** Espaces coupés : rien, pas même dans la cloche (sauf les invitations). */
   muted_spaces: string[];
+  /** Espaces en silencieux : dans la cloche, sans push sur le téléphone. */
+  silent_spaces: string[];
   auto_clean: boolean;
 }
-export const DEFAULT_NOTIF_PREFS: NotifServerPrefs = { muted_categories: [], muted_spaces: [], auto_clean: true };
+export const DEFAULT_NOTIF_PREFS: NotifServerPrefs = { muted_categories: [], muted_spaces: [], silent_spaces: [], auto_clean: true };
+
+/** Ce qu'un espace envoie : tout (push + cloche), la cloche seule, ou rien. */
+export type SpaceNotifLevel = 'all' | 'silent' | 'off';
+
+export const spaceNotifLevel = (prefs: NotifServerPrefs, spaceId: string): SpaceNotifLevel =>
+  prefs.muted_spaces.includes(spaceId) ? 'off' : prefs.silent_spaces.includes(spaceId) ? 'silent' : 'all';
+
+export const withSpaceNotifLevel = (prefs: NotifServerPrefs, spaceId: string, level: SpaceNotifLevel): NotifServerPrefs => ({
+  ...prefs,
+  muted_spaces: level === 'off' ? [...prefs.muted_spaces.filter((id) => id !== spaceId), spaceId] : prefs.muted_spaces.filter((id) => id !== spaceId),
+  silent_spaces: level === 'silent' ? [...prefs.silent_spaces.filter((id) => id !== spaceId), spaceId] : prefs.silent_spaces.filter((id) => id !== spaceId),
+});
 
 /** Catégories et espaces coupés, ménage automatique. Sans ligne : tout est reçu. */
 export async function getNotifServerPrefs(userId: string): Promise<NotifServerPrefs> {
   if (!supabase) return DEFAULT_NOTIF_PREFS;
   const { data, error } = await supabase
     .from('notification_prefs')
-    .select('muted_categories, muted_spaces, auto_clean')
+    .select('muted_categories, muted_spaces, silent_spaces, auto_clean')
     .eq('user_id', userId)
     .maybeSingle();
   if (error || !data) return DEFAULT_NOTIF_PREFS;
   return {
     muted_categories: data.muted_categories ?? [],
     muted_spaces: data.muted_spaces ?? [],
+    silent_spaces: (data as { silent_spaces?: string[] | null }).silent_spaces ?? [],
     auto_clean: data.auto_clean ?? true,
   };
 }

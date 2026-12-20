@@ -3155,6 +3155,37 @@ const App: React.FC = () => {
     window.history.replaceState(window.history.state, '', url.toString());
     void openBookingFor(id, 'ask');
   }, [session?.user?.id, openBookingFor]);
+  // Push « Alors, ce film ? » à la sortie de la séance : `/?rate=<séance>`
+  // ouvre sa notation dès que la séance est chargée, sinon l'agenda sur elle.
+  const [rateLinkId, setRateLinkId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get('rate');
+    if (!id) return;
+    url.searchParams.delete('rate');
+    window.history.replaceState(window.history.state, '', url.toString());
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+    setViewMode('Feed');
+    setRateLinkId(id);
+  }, [session?.user?.id]);
+  useEffect(() => {
+    if (!rateLinkId) return;
+    const screening = screeningFollowup.screenings.find((row) => row.id === rateLinkId);
+    if (screening) {
+      setRateLinkId(null);
+      rateScreening(screening);
+      return;
+    }
+    // La liste récente ne l'a pas : l'agenda, ouvert sur la séance.
+    const timer = window.setTimeout(() => {
+      setRateLinkId(null);
+      setViewMode('Calendar');
+      setRouteScreeningId(rateLinkId);
+    }, 6000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rateLinkId, screeningFollowup.screenings]);
   /** Mon billet ouvert en grand depuis une carte « À voir ». */
   const [ticketOpen, setTicketOpen] = useState<{ screening: CinemaScreening; title: string; posterUrl?: string } | null>(null);
   const [linkScreening, setLinkScreening] = useState<CinemaScreening | null>(null);
@@ -4493,6 +4524,10 @@ const App: React.FC = () => {
                 movies={uniqueMovies}
                 screenings={mediaMode === 'movie' ? screeningFollowup.due : []}
                 onRateScreening={rateScreening}
+                onOpenScreening={(id) => {
+                  setViewMode('Calendar');
+                  setRouteScreeningId(id);
+                }}
                 userId={session?.user?.id ?? null}
                 openSignal={notifOpenSignal}
                 onOpenSpace={openSpaceFromNotification}

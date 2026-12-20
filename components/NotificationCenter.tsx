@@ -26,6 +26,8 @@ import {
   saveNotifServerPrefs,
   DEFAULT_NOTIF_PREFS,
   NotifServerPrefs,
+  spaceNotifLevel,
+  withSpaceNotifLevel,
 } from '../services/social';
 import {
   FeedEntry,
@@ -58,6 +60,8 @@ interface NotificationCenterProps {
   movies: Movie[];
   screenings?: CinemaScreening[];
   onRateScreening?: (screening: CinemaScreening) => void;
+  /** Une séance hors de la liste récente : l'agenda, ouvert sur elle. */
+  onOpenScreening?: (screeningId: string) => void;
   /** Compte connecté : sans lui, seules les notifications locales existent. */
   userId?: string | null;
   /** Incrémenté pour ouvrir le panneau de l'extérieur (lien d'une notification push). */
@@ -106,6 +110,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
   movies,
   screenings = EMPTY_SCREENINGS,
   onRateScreening,
+  onOpenScreening,
   userId,
   openSignal,
   onOpenSpace,
@@ -224,6 +229,12 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
   // Le ménage : ce qui a passé sa date de fin ne s'affiche plus.
   const liveSocial = social.filter((n) => !(serverPrefs.auto_clean && isExpired(n.expires_at, now)));
   const wrappedNotif = liveSocial.find((n) => n.kind === 'wrapped') ?? null;
+  const pushedScreeningIds = new Set(
+    liveSocial
+      .filter((n) => n.kind === 'screening_rate')
+      .map((n) => String((n.payload as { screening_id?: string } | null)?.screening_id ?? ''))
+      .filter(Boolean)
+  );
   const feed: FeedEntry<FeedItem>[] = sortFeed<FeedItem>([
     ...liveSocial
       .filter((n) => n.kind !== 'wrapped')
@@ -237,6 +248,8 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
       })),
     ...notifications
       .filter((n) => !dismissed.has(n.id))
+      // « Alors, ce film ? » venu du serveur dit la même chose que la carte de l'appareil.
+      .filter((n) => !(n.type === 'screening' && n.screeningId && pushedScreeningIds.has(n.screeningId)))
       .map((n) => ({
         key: 'l:' + n.id,
         ts: n.createdAt,
@@ -391,6 +404,14 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     if (n.kind === 'booking_check' && screeningId) {
       setOpen(false);
       openBookingReturn(screeningId);
+      return;
+    }
+    // « Alors, ce film ? » : la notation de la séance elle-même.
+    if (n.kind === 'screening_rate' && screeningId) {
+      const screening = screenings.find((row) => row.id === screeningId);
+      setOpen(false);
+      if (screening && onRateScreening) onRateScreening(screening);
+      else onOpenScreening?.(screeningId);
       return;
     }
     if (n.space_id && onOpenSpace) {
@@ -707,14 +728,16 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
         });
       }
       const space = item.n.space_id ? spaces.find((x) => x.id === item.n.space_id) : undefined;
-      if (space && !serverPrefs.muted_spaces.includes(space.id)) {
+      // Couper un espace le faisait disparaître jusque de la cloche : on propose
+      // d'abord le silencieux, la cloche sans alerte sur le téléphone.
+      if (space && spaceNotifLevel(serverPrefs, space.id) === 'all') {
         options.push({
           icon: Users,
-          label: t('notifCenter.menu.muteSpace', { name: space.name }),
-          hint: t('notifCenter.menu.muteSpaceHint'),
+          label: t('notifCenter.menu.silentSpace', { name: space.name }),
+          hint: t('notifCenter.menu.silentSpaceHint'),
           run: () => {
-            updateServerPrefs({ ...serverPrefs, muted_spaces: [...serverPrefs.muted_spaces, space.id] });
-            onToast?.(t('notifCenter.spaceMuted', { name: space.name }));
+            updateServerPrefs(withSpaceNotifLevel(serverPrefs, space.id, 'silent'));
+            onToast?.(t('notifCenter.spaceSilent', { name: space.name }));
             close();
           },
         });

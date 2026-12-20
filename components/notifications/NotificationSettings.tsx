@@ -1,7 +1,7 @@
 import React from 'react';
-import { BarChart3, ChevronLeft, Clapperboard, Clock, MonitorPlay, Star, Ticket, Tv, Users } from 'lucide-react';
+import { BarChart3, Bell, BellMinus, BellOff, ChevronLeft, Clapperboard, Clock, MonitorPlay, Star, Ticket, Tv, Users } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { NotifServerPrefs } from '../../services/social';
+import { NotifServerPrefs, SpaceNotifLevel, spaceNotifLevel, withSpaceNotifLevel } from '../../services/social';
 import { MUTABLE_CATEGORIES, NotifPrefCategory } from '../../utils/notificationFeed';
 
 interface NotificationSettingsProps {
@@ -67,6 +67,43 @@ const Row: React.FC<{ lead: React.ReactNode; label: string; sub: string; on: boo
   </div>
 );
 
+/** Trois positions : tout (push + cloche), silencieux (cloche seule), rien. */
+const LevelPicker: React.FC<{ value: SpaceNotifLevel; label: string; onChange: (level: SpaceNotifLevel) => void }> = ({
+  value,
+  label,
+  onChange,
+}) => {
+  const { t } = useLanguage();
+  const levels: { id: SpaceNotifLevel; icon: React.ElementType }[] = [
+    { id: 'all', icon: Bell },
+    { id: 'silent', icon: BellMinus },
+    { id: 'off', icon: BellOff },
+  ];
+  return (
+    <div role="radiogroup" aria-label={label} className="shrink-0 flex p-0.5 rounded-full bg-stone-100 dark:bg-stone-700">
+      {levels.map(({ id, icon: Icon }) => {
+        const on = value === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={t(`notifCenter.space.level.${id}`)}
+            title={t(`notifCenter.space.level.${id}`)}
+            onClick={() => !on && onChange(id)}
+            className={`w-9 h-8 rounded-full flex items-center justify-center transition-colors ${
+              on ? 'bg-forest text-white dark:bg-bitter-lime dark:text-stone-900 shadow' : 'text-stone-500 dark:text-stone-300'
+            }`}
+          >
+            <Icon size={15} strokeWidth={2.4} />
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
 const Group: React.FC<{ title: string; hint?: string; children: React.ReactNode }> = ({ title, hint, children }) => (
   <section className="mt-5">
     <p className="px-1 mb-2 text-[10px] font-black uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">{title}</p>
@@ -123,22 +160,26 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ prefs, stat
       </Group>
 
       {spaces.length > 0 && (
-        <Group title={t('notifCenter.settings.bySpace')}>
+        <Group title={t('notifCenter.settings.bySpace')} hint={t('notifCenter.space.levelsHint')}>
           {spaces.map((space) => {
-            const on = !prefs.muted_spaces.includes(space.id);
+            const level = spaceNotifLevel(prefs, space.id);
             return (
-              <Row
-                key={space.id}
-                lead={
-                  <span className="w-9 h-9 shrink-0 rounded-full bg-stone-100 dark:bg-stone-700 flex items-center justify-center text-[11px] font-black text-stone-700 dark:text-stone-200">
-                    {space.name.slice(0, 2).toUpperCase()}
-                  </span>
-                }
-                label={space.name}
-                sub={on ? t('notifCenter.space.on') : t('notifCenter.space.off')}
-                on={on}
-                onToggle={() => onChange({ ...prefs, muted_spaces: toggleIn(prefs.muted_spaces, space.id) })}
-              />
+              <div key={space.id} className="flex items-center gap-3 px-3.5 py-3">
+                <span className="w-9 h-9 shrink-0 rounded-full bg-stone-100 dark:bg-stone-700 flex items-center justify-center text-[11px] font-black text-stone-700 dark:text-stone-200">
+                  {space.name.slice(0, 2).toUpperCase()}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-black text-stone-900 dark:text-stone-100 truncate">{space.name}</p>
+                  <p className="text-[11px] font-semibold leading-snug text-stone-500 dark:text-stone-400">
+                    {t(`notifCenter.space.${level}`)}
+                  </p>
+                </div>
+                <LevelPicker
+                  value={level}
+                  label={space.name}
+                  onChange={(next) => onChange(withSpaceNotifLevel(prefs, space.id, next))}
+                />
+              </div>
             );
           })}
         </Group>

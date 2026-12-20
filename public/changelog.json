@@ -1,7 +1,19 @@
 {
-  "version": "2026-12-19-import-letterboxd-zip",
-  "label": "Version du 19 décembre",
+  "version": "2026-12-20-notifs-espaces",
+  "label": "Version du 20 décembre",
   "items": [
+    {
+      "title": "Les films vus par tes potes arrivent dans l’espace",
+      "body": "Dès que plus de la moitié d’un espace a noté le même film, il y entre tout seul, avec les notes de chacun. Tu reçois une notification : « Léa et Tom ont vu Dune. Et toi ? » si tu ne l’as pas vu, « Dune entre dans Ciné du jeudi » si tu l’as noté aussi."
+    },
+    {
+      "title": "« Alors, ce film ? » à la sortie de la séance",
+      "body": "Une séance entrée dans ton calendrier ? À la fin du film, ton téléphone te demande ta note à chaud. Touche la notification pour noter en deux secondes."
+    },
+    {
+      "title": "Un espace en silencieux",
+      "body": "Dans les réglages de la cloche, chaque espace a trois positions : Tout, Silencieux (tout arrive dans la cloche, sans faire sonner ton téléphone) ou Coupé. Les espaces que tu avais coupés passent en silencieux : tu retrouves leurs nouvelles dans la cloche."
+    },
     {
       "title": "Ton historique Letterboxd, en un fichier",
       "body": "Profil → Importer depuis Letterboxd : dépose le ZIP de ton export tel quel, sans l’ouvrir. Tes films vus, tes notes (sur 10), tes dates de visionnage, tes critiques et ta watchlist arrivent en une minute ou deux. Un film déjà dans ta collection n’est jamais modifié, et si le réseau coupe, tu reprends là où ça s’est arrêté."

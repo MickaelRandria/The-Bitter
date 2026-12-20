@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, BellOff, BellRing, Loader2, Smartphone } from 'lucide-react';
+import { Bell, BellOff, BellRing, Loader2, Smartphone, X } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { haptics } from '../utils/haptics';
 import { trackEvent } from '../utils/analytics';
@@ -35,12 +35,31 @@ interface Props {
   variant?: 'full' | 'compact';
   /** Masquer la carte une fois les notifications activées (cloche). */
   hideWhenOn?: boolean;
-  source: 'profile' | 'bell';
+  source: 'profile' | 'bell' | 'space';
   onToast?: (message: string) => void;
   onChange?: (state: PushState) => void;
+  /** Texte de l'état « à activer », pour dire ce qu'on y gagne à cet endroit. */
+  offTitle?: string;
+  offBody?: string;
+  /** Rien tant qu'il n'y a rien à faire d'un geste (bloquées, iPhone hors écran d'accueil). */
+  onlyWhenOff?: boolean;
+  /** Une croix pour masquer la carte. */
+  onDismiss?: () => void;
 }
 
-const PushStatusCard: React.FC<Props> = ({ variant = 'full', hideWhenOn = false, source, onToast, onChange }) => {
+export type { PushState };
+
+const PushStatusCard: React.FC<Props> = ({
+  variant = 'full',
+  hideWhenOn = false,
+  source,
+  onToast,
+  onChange,
+  offTitle,
+  offBody,
+  onlyWhenOff = false,
+  onDismiss,
+}) => {
   const { t } = useLanguage();
   const [state, setState] = useState<PushState>('loading');
   const [busy, setBusy] = useState(false);
@@ -95,10 +114,11 @@ const PushStatusCard: React.FC<Props> = ({ variant = 'full', hideWhenOn = false,
   };
 
   if (state === 'loading' || state === 'unsupported' || (hideWhenOn && state === 'on')) return null;
+  if (onlyWhenOff && state !== 'off' && state !== 'ios-home') return null;
 
   const copy = {
     on: { icon: <BellRing size={17} />, title: t('pushCard.onTitle'), body: t('pushCard.onBody') },
-    off: { icon: <Bell size={17} />, title: t('pushCard.offTitle'), body: t('pushCard.offBody') },
+    off: { icon: <Bell size={17} />, title: offTitle ?? t('pushCard.offTitle'), body: offBody ?? t('pushCard.offBody') },
     denied: { icon: <BellOff size={17} />, title: t('pushCard.deniedTitle'), body: isIosDevice() ? t('pushCard.deniedIos') : t('pushCard.deniedAndroid') },
     'ios-home': { icon: <Smartphone size={17} />, title: t('pushCard.iosTitle'), body: t('pushCard.iosBody') },
   }[state];
@@ -154,6 +174,19 @@ const PushStatusCard: React.FC<Props> = ({ variant = 'full', hideWhenOn = false,
         <small className="block mt-0.5 text-[11px] font-medium text-stone-500 dark:text-stone-400 leading-snug">{copy.body}</small>
       </span>
       {button}
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={() => {
+            haptics.soft();
+            onDismiss();
+          }}
+          aria-label={t('pushCard.dismiss')}
+          className="shrink-0 -mr-1 -mt-1 w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-charcoal dark:hover:text-white"
+        >
+          <X size={15} strokeWidth={2.4} />
+        </button>
+      )}
     </div>
   );
 };

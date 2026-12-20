@@ -79,6 +79,7 @@ import PublicRatingBadge from './PublicRatingBadge';
 import { shareSpaceInvite } from '../services/spaceInvite';
 import { CommonFilmsPreview, addCommonFilms, commonFilmsAsked, commonFilmsPreview, markCommonFilmsAsked } from '../services/commonFilms';
 import CommonFilmsSheet from './CommonFilmsSheet';
+import PushStatusCard from './PushStatusCard';
 import RecommendSheet from './RecommendSheet';
 import ArrivalSeenSheet from './ArrivalSeenSheet';
 import { Recommendable, arrivalPending, markArrivalDone, recommendFilms, recommendable, unansweredFilms } from '../services/recommendations';
@@ -403,6 +404,22 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
    * serveur, sans notification, puis « Nos stats » pour voir où vous en êtes.
    */
   const [commonOffer, setCommonOffer] = useState<CommonFilmsPreview | null>(null);
+  const pushNudgeKey = `bitter_space_push_nudge_${currentUserId}`;
+  const [pushNudgeHidden, setPushNudgeHidden] = useState(() => {
+    try {
+      return Number(localStorage.getItem(pushNudgeKey)) > Date.now();
+    } catch {
+      return false;
+    }
+  });
+  const hidePushNudge = () => {
+    setPushNudgeHidden(true);
+    try {
+      localStorage.setItem(pushNudgeKey, String(Date.now() + 30 * 86_400_000));
+    } catch {
+      // Stockage indisponible : la carte reviendra à la prochaine visite, sans plus.
+    }
+  };
   /** « Je recommande » ouvert depuis l'espace, et l'arrivée en deux étapes. */
   const [recommending, setRecommending] = useState(false);
   const [arrival, setArrival] = useState<'seen' | 'recommend' | null>(null);
@@ -2100,6 +2117,20 @@ const SharedSpaceView: React.FC<SharedSpaceViewProps> = ({
           />
         )}
 
+
+        {/* Sans push, un film entré dans l'espace ou une séance proposée se
+            découvrent des jours après. Masquée, la carte revient dans 30 jours. */}
+        {!loadError && members.length > 1 && !pushNudgeHidden && (
+          <PushStatusCard
+            source="space"
+            hideWhenOn
+            onlyWhenOff
+            offTitle={t('spaces.pushNudgeTitle')}
+            offBody={t('spaces.pushNudgeBody', { space: space.name })}
+            onToast={onToast}
+            onDismiss={hidePushNudge}
+          />
+        )}
 
         {!noticeSeen && (
           <div className="space-y-3">
