@@ -84,7 +84,7 @@ const readPosters = (): string[] => {
 /** Le temps de lire les étapes avant que la page se recharge. */
 const STEP_MS = 650;
 
-const UpdateScreen: React.FC<{ mode: UpdateMode; onLater?: () => void }> = ({ mode, onLater }) => {
+const UpdateScreen: React.FC<{ mode: UpdateMode; onLater?: (notes?: string) => void }> = ({ mode, onLater }) => {
   const [log, setLog] = useState<Changelog | null>(null);
   const [offline, setOffline] = useState(false);
   /** 0 : pas encore lancé ; 1 : données à l'abri ; 2 : téléchargement ; 3 : relance. */
@@ -108,7 +108,7 @@ const UpdateScreen: React.FC<{ mode: UpdateMode; onLater?: () => void }> = ({ mo
     window.setTimeout(() => setStep(2), STEP_MS);
     window.setTimeout(() => {
       setStep(3);
-      void restartApp();
+      void restartApp(log?.version);
     }, STEP_MS * 2);
   };
 
@@ -120,11 +120,15 @@ const UpdateScreen: React.FC<{ mode: UpdateMode; onLater?: () => void }> = ({ mo
 
   const themes: Highlight[] = (log?.highlights?.length ? log.highlights : (log?.items ?? []).map((i) => ({ title: i.title }))).slice(0, 3);
   const ready = !!log || offline;
-  const preview = mode === 'preview';
+  const updated = mode === 'updated';
+  /** Rien à installer : on lit, puis on continue. */
+  const preview = mode === 'preview' || updated;
   const found = mode === 'found';
 
-  const title = preview ? 'Ce qui a changé' : found ? 'Une mise à jour est arrivée' : 'Nouvelle version prête';
-  const why = preview
+  const title = updated ? 'The Bitter est à jour' : preview ? 'Ce qui a changé' : found ? 'Une mise à jour est arrivée' : 'Nouvelle version prête';
+  const why = updated
+    ? 'La nouvelle version s’est installée toute seule. Voici ce qui change.'
+    : preview
     ? 'Les grands changements de la dernière version de The Bitter.'
     : found
       ? 'Redémarre l’app pour l’avoir. Tu retrouveras tout là où tu l’as laissé.'
@@ -257,14 +261,14 @@ const UpdateScreen: React.FC<{ mode: UpdateMode; onLater?: () => void }> = ({ mo
             )}
             <div className="us-in space-y-1.5" style={{ ['--i' as string]: 6 }}>
               <button
-                onClick={preview ? onLater : restart}
+                onClick={preview ? () => onLater?.(log?.version) : restart}
                 className="w-full h-[54px] rounded-[18px] bg-bitter-lime text-[#111] font-black text-[15px] flex items-center justify-center gap-2.5 active:scale-[0.98] transition-transform focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-bitter-lime"
               >
                 {!preview && <RotateCcw size={17} strokeWidth={2.8} />}
                 {preview ? 'Continuer' : 'Redémarrer'}
               </button>
               {found && onLater && (
-                <button onClick={onLater} className="w-full h-10 rounded-[18px] text-[12.5px] font-black text-[#9C978F] hover:text-[#F5F3EE] transition-colors">
+                <button onClick={() => onLater()} className="w-full h-10 rounded-[18px] text-[12.5px] font-black text-[#9C978F] hover:text-[#F5F3EE] transition-colors">
                   Plus tard
                 </button>
               )}

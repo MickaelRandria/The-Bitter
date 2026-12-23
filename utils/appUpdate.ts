@@ -10,6 +10,10 @@
  *
  * Dans les deux cas on affiche l'écran « Changement de bobine »
  * (components/UpdateScreen.tsx) au lieu d'une erreur.
+ *
+ * Troisième cas, la mise à jour silencieuse : le service worker remplace l'app en
+ * arrière-plan dès son ouverture. Refermée avant la lecture de `version.json`, elle
+ * se rouvre déjà à jour et ne disait rien. On montre alors une fois les nouveautés.
  */
 
 declare const __BUILD_ID__: string;
@@ -17,7 +21,7 @@ declare const __BUILD_ID__: string;
 /** Identifiant du build en cours ; vide en développement. */
 export const BUILD_ID: string = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : '';
 
-export type UpdateMode = 'error' | 'found' | 'preview';
+export type UpdateMode = 'error' | 'found' | 'updated' | 'preview';
 
 const CHUNK_ERROR =
   /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError|Loading chunk [\w-]+ failed|Unable to preload CSS/i;
@@ -40,15 +44,67 @@ export const subscribeUpdate = (listener: Listener) => {
   };
 };
 
-/** Demande l'écran de mise à jour. Une erreur de chargement l'emporte sur un simple signal. */
+/** Demande l'écran de mise à jour. Une erreur de chargement l'emporte sur un simple signal, une version à installer sur l'annonce de la précédente. */
 export const requestUpdateScreen = (mode: UpdateMode) => {
   if (current === 'error' && mode !== 'error') return;
+  if (current === 'found' && mode === 'updated') return;
   current = mode;
   listeners.forEach((l) => l(mode));
 };
 
-export const dismissUpdateScreen = () => {
+/** Dernier build ouvert, et dernière version des nouveautés vue, sur cet appareil. */
+const SEEN_BUILD_KEY = 'bitter_seen_build';
+const SEEN_NOTES_KEY = 'bitter_seen_notes';
+
+const remember = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Sans stockage, l'annonce pourra revenir.
+  }
+};
+
+/** Faut-il annoncer ces nouveautés ? Jamais à qui découvre l'app, ni deux fois les mêmes. */
+export const shouldAnnounce = (seenNotes: string | null, notes: string, hasUsedApp: boolean): boolean =>
+  seenNotes === null ? hasUsedApp : seenNotes !== notes;
+
+/** Au démarrage : l'app s'est-elle mise à jour sans le dire ? */
+export const announceSilentUpdate = async () => {
+  if (!BUILD_ID) return;
+  let seenNotes: string | null;
+  let hasUsedApp: boolean;
+  try {
+    if (localStorage.getItem(SEEN_BUILD_KEY) === BUILD_ID) return;
+    seenNotes = localStorage.getItem(SEEN_NOTES_KEY);
+    // Lu avant le premier rendu : l'app n'a encore rien écrit chez un nouveau venu.
+    hasUsedApp = localStorage.getItem('the_bitter_profiles_v2') !== null;
+  } catch {
+    return;
+  }
+  try {
+    const res = await fetch(`/changelog.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const { version } = (await res.json()) as { version?: string };
+    if (!version) return;
+    if (shouldAnnounce(seenNotes, version, hasUsedApp)) {
+      requestUpdateScreen('updated');
+      return;
+    }
+    remember(SEEN_NOTES_KEY, version);
+    remember(SEEN_BUILD_KEY, BUILD_ID);
+  } catch {
+    // Hors ligne : on réessaiera à la prochaine ouverture.
+  }
+};
+
+/** Fermer l'écran. Les nouveautés ne comptent comme vues qu'ici, pas au simple affichage. */
+export const dismissUpdateScreen = (mode: UpdateMode, notes?: string) => {
   current = null;
+  if (mode !== 'found') {
+    if (notes) remember(SEEN_NOTES_KEY, notes);
+    remember(SEEN_BUILD_KEY, BUILD_ID);
+    return;
+  }
   try {
     sessionStorage.setItem(DISMISS_KEY, BUILD_ID);
   } catch {
@@ -62,7 +118,9 @@ const DISMISS_KEY = 'bitter_update_dismissed';
  * Redémarrer : retirer l'ancien service worker et ses caches, puis recharger.
  * Une PWA installée sert sinon obstinément la version enregistrée.
  */
-export const restartApp = async () => {
+export const restartApp = async (notes?: string) => {
+  // Les nouveautés viennent d'être lues sur cet écran : ne pas les répéter au retour.
+  if (notes) remember(SEEN_NOTES_KEY, notes);
   try {
     if ('serviceWorker' in navigator) {
       const registrations = await navigator.serviceWorker.getRegistrations();
@@ -123,6 +181,7 @@ export const installUpdateWatch = () => {
     if (document.visibilityState === 'visible') void checkForNewVersion();
   });
   window.setTimeout(() => void checkForNewVersion(true), 8_000);
+  void announceSilentUpdate();
 
   // Aperçu volontaire : thebitter.watch/?nouveautes
   const url = new URL(window.location.href);

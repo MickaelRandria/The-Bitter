@@ -13,8 +13,8 @@ const UpdateGate: React.FC = () => {
       onLater={
         mode === 'error'
           ? undefined
-          : () => {
-              dismissUpdateScreen();
+          : (notes) => {
+              dismissUpdateScreen(mode, notes);
               setMode(null);
             }
       }
