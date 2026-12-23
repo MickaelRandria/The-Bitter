@@ -21,6 +21,13 @@ test('erreurs de fichier d’une version précédente', () => {
   }
 });
 
+test('les nouveautés s’annoncent une fois, jamais à un nouveau venu', () => {
+  assert.equal(mod.shouldAnnounce(null, 'v2', false), false);
+  assert.equal(mod.shouldAnnounce(null, 'v2', true), true);
+  assert.equal(mod.shouldAnnounce('v1', 'v2', true), true);
+  assert.equal(mod.shouldAnnounce('v2', 'v2', true), false);
+});
+
 test('les vraies erreurs gardent leur écran', () => {
   assert.equal(mod.isChunkLoadError(new Error("Cannot read properties of undefined (reading 'map')")), false);
   assert.equal(mod.isChunkLoadError(new TypeError('Failed to fetch')), false);

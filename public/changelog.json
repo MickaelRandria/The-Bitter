@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-23-recherche-personnes",
+  "version": "2026-12-23-annonce-mise-a-jour",
   "label": "Version du 23 décembre",
   "items": [
+    {
+      "title": "Tu sais toujours quand l’app a changé",
+      "body": "Quand The Bitter se met à jour tout seul, l’app te le dit à l’ouverture suivante et te montre les nouveautés, une seule fois."
+    },
     {
       "title": "Cherche un film par ses acteurs ou son réalisateur",
       "body": "Dans Explorer, tape un nom : DiCaprio, Nolan, Eastwood… Tous ses films s’affichent, les plus connus d’abord. Tes recherches récentes ne gardent plus les mots à moitié tapés, seulement ce que tu valides ou ouvres."
