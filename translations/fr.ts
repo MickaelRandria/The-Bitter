@@ -1432,9 +1432,9 @@ export const fr: Record<string, string> = {
     "Pas d’idée ce soir ? Cet onglet sort les sorties du moment et le catalogue de tes plateformes.",
   'tour.nav-discover.cta': 'Appuie sur Explorer',
 
-  'tour.discover-search.title': 'Chercher un titre',
+  'tour.discover-search.title': 'Chercher un film ou quelqu’un',
   'tour.discover-search.body':
-    "Tape un film ou une série pour tomber dessus directement. Deep Info en sort une lecture détaillée.",
+    "Tape un titre, un acteur ou un réalisateur : ses films s’affichent. Deep Info en sort une lecture détaillée.",
 
   'tour.discover-period.title': 'Filtrer par période',
   'tour.discover-period.body': "Ce mois-ci, l’année en cours, ou tout le catalogue.",
@@ -2063,7 +2063,16 @@ export const fr: Record<string, string> = {
   // ── Discover View ────────────────────────────────────────────────────────
   'discover.cinema': 'Cinéma',
   'discover.loadError': 'Erreur de chargement, vérifie ta connexion',
-  'discover.search': 'Rechercher...',
+  'discover.search': 'Film, acteur, réalisateur',
+  'discover.searchTv': 'Série, acteur, créateur',
+  'discover.people': 'Acteurs et réalisateurs',
+  'discover.roleActor': 'Interprète',
+  'discover.roleDirector': 'Réalisation',
+  'discover.roleCreator': 'Création',
+  'discover.personActed': 'Avec {name}',
+  'discover.personDirected': 'Réalisés par {name}',
+  'discover.personCreated': 'Créées ou réalisées par {name}',
+  'discover.personAll': 'Voir les {count} titres',
   'discover.titleMode': 'Par titre',
   'discover.moodMode': 'Selon mon envie',
   'discover.recent': 'Récent',
