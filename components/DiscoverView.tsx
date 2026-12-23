@@ -58,6 +58,7 @@ import { isWatchedWork } from '../utils/collectionRules';
 import { useImdbRatings } from '../services/imdb';
 import { pickFromLookup } from '../utils/publicRating';
 import PublicRatingBadge from './PublicRatingBadge';
+import { autoPerson, buildFilmography, isMaker, matchPeople, type Filmography, type PersonHit } from '../utils/peopleSearch';
 import PersonalShelves from './PersonalShelves';
 import { Selectable, SELECTED_RING, SelectionCheck } from './SelectableWork';
 import { tmdbWorkKey } from '../utils/navActions';
@@ -152,6 +153,10 @@ const VIBES = [
 
 const RECENT_KEY = 'bitter-recent-searches';
 
+/** Une filmographie dépasse souvent cent titres : on en montre une partie, le reste à la demande. */
+const PERSON_PAGE = 24;
+const PERSON_PAGE_SPLIT = 12;
+
 const DiscoverView: React.FC<DiscoverViewProps> = ({
   onSelectMovie,
   onPreview,
@@ -174,12 +179,7 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
   const { t, language } = useLanguage();
   const locale = language === 'fr' ? 'fr-FR' : 'en-US';
   const [items, setItems] = useState<TMDBItem[]>([]);
-  // Priorité basse : ne consomme qu'une part du quota OMDb, la collection passe avant.
   const imdbMedia = initialMediaType === 'tv' ? 'tv' : 'movie';
-  const imdbRatings = useImdbRatings(
-    items.map((item) => ({ mediaType: imdbMedia, tmdbId: item.id })),
-    'low'
-  );
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchMode, setSearchMode] = useState<SearchMode>('title');
@@ -198,6 +198,16 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
   const [isAiSearching, setIsAiSearching] = useState(false);
   const [quickAddingId, setQuickAddingId] = useState<number | null>(null);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  /** Acteurs et réalisateurs dont le nom répond à la recherche, et celui qu'on ouvre d'office. */
+  const [people, setPeople] = useState<PersonHit[]>([]);
+  const [autoPersonId, setAutoPersonId] = useState<number | null>(null);
+  /** Le choix fait à la main : une personne, 'titles' pour revenir aux titres, null sans choix. */
+  const [personPick, setPersonPick] = useState<number | 'titles' | null>(null);
+  const [filmography, setFilmography] = useState<(Filmography & { key: string }) | null>(null);
+  const [expandedRoles, setExpandedRoles] = useState<string[]>([]);
+  const fetchId = useRef(0);
+  /** La recherche déjà validée au clavier : ouvrir un résultat n'ajoute pas une seconde entrée. */
+  const confirmedQuery = useRef('');
   /** Ce que le relais a compris de l'envie en cours, ou null si aucune. */
   const [moodSummary, setMoodSummary] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
@@ -286,13 +296,78 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
           (streamingFilter === 'cinema' || mediaType !== 'movie' || !places?.has(item.id))
       );
 
-  const saveRecentSearch = (query: string) => {
+  const activePerson = isSearchActive
+    ? people.find((p) => p.id === (personPick ?? autoPersonId)) ?? null
+    : null;
+  const activePersonId = activePerson?.id ?? null;
+  const filmographyKey = `${mediaType}:${activePersonId}`;
+  const personCredits = activePerson && filmography?.key === filmographyKey ? filmography : null;
+
+  // La grille : une seule liste d'ordinaire, une par rôle quand on regarde quelqu'un.
+  const gridSections = (() => {
+    if (!activePerson) return [{ id: 'titles', title: '', items: visibleItems, total: visibleItems.length }];
+    if (!personCredits) return [];
+    const sorted = (list: TMDBItem[]) => {
+      if (sortBy === 'popularity') return list;
+      const date = (i: TMDBItem) => i.release_date || i.first_air_date || '';
+      const name = (i: TMDBItem) => i.title || i.name || '';
+      return [...list].sort((a, b) => (sortBy === 'date' ? date(b).localeCompare(date(a)) : name(a).localeCompare(name(b), locale)));
+    };
+    const directs = isMaker(activePerson, mediaType as MediaType);
+    const directed = { id: 'directed', all: personCredits.directed };
+    // Un caméo ou deux ne font pas d'un réalisateur un acteur.
+    const acted = { id: 'acted', all: directs && personCredits.directed.length > 0 && personCredits.acted.length < 3 ? [] : personCredits.acted };
+    const roles = (directs ? [directed, acted] : [acted, directed]).filter((s) => s.all.length > 0);
+    const page = roles.length > 1 ? PERSON_PAGE_SPLIT : PERSON_PAGE;
+    return roles.map(({ id, all }) => ({
+      id,
+      title: t(
+        id === 'acted' ? 'discover.personActed' : mediaType === 'tv' ? 'discover.personCreated' : 'discover.personDirected',
+        { name: activePerson.name }
+      ),
+      items: expandedRoles.includes(id) ? sorted(all) : sorted(all).slice(0, page),
+      total: all.length,
+    }));
+  })();
+  const gridLoading = loading || (activePerson !== null && !personCredits);
+
+  // Priorité basse : ne consomme qu'une part du quota OMDb, la collection passe avant.
+  const imdbRatings = useImdbRatings(
+    (activePerson ? gridSections.flatMap((s) => s.items) : items).map((item) => ({ mediaType: imdbMedia, tmdbId: item.id })),
+    'low'
+  );
+
+  const saveRecentSearch = (raw: string) => {
+    const query = raw.trim();
     if (query.length < 2) return;
     setRecentSearches((prev) => {
-      const updated = [query, ...prev.filter((s) => s !== query)].slice(0, 5);
+      const updated = [query, ...prev.filter((s) => s.toLowerCase() !== query.toLowerCase())].slice(0, 5);
       localStorage.setItem(RECENT_KEY, JSON.stringify(updated));
       return updated;
     });
+  };
+
+  /** Valider ce qui est tapé : la touche Rechercher du clavier. */
+  const confirmSearch = () => {
+    confirmedQuery.current = searchQuery.trim();
+    saveRecentSearch(searchQuery);
+  };
+
+  /** Ouvrir ou ajouter un résultat vaut validation : on retient son nom entier, pas les lettres tapées. */
+  const rememberResult = (item: TMDBItem) => {
+    if (!isSearchActive || confirmedQuery.current === searchQuery.trim()) return;
+    saveRecentSearch(activePerson?.name ?? item.title ?? item.name ?? '');
+  };
+
+  const pickPerson = (person: PersonHit) => {
+    haptics.soft();
+    setExpandedRoles([]);
+    if (person.id === activePersonId) {
+      setPersonPick('titles');
+      return;
+    }
+    setPersonPick(person.id);
+    if (confirmedQuery.current !== searchQuery.trim()) saveRecentSearch(person.name);
   };
 
   const removeRecentSearch = (s: string) => {
@@ -324,6 +399,8 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
   };
 
   const fetchItems = async () => {
+    // Une réponse lente ne doit pas remplacer celle d'une recherche plus récente.
+    const id = ++fetchId.current;
     setLoading(true);
     try {
       let url = '';
@@ -382,27 +459,61 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
           url += `&sort_by=${sortParam}&page=1`;
         }
       }
-      const res = await fetch(url);
-      const data = await res.json();
+      const [data, found] = await Promise.all([
+        fetch(url).then((res) => res.json()),
+        // Sans réponse côté personnes, la recherche par titre continue seule.
+        isSearchActive
+          ? fetch(`${TMDB_BASE_URL}/search/person?api_key=${TMDB_API_KEY}&language=fr-FR&query=${encodeURIComponent(searchQuery)}&page=1&include_adult=false`)
+              .then((res) => (res.ok ? res.json() : null))
+              .catch(() => null)
+          : null,
+      ]);
+      if (id !== fetchId.current) return;
+      const matched = matchPeople(found?.results ?? [], searchQuery, mediaType as MediaType);
+      setPeople(matched);
+      setAutoPersonId(autoPerson(matched, data.results ?? [], searchQuery)?.id ?? null);
       if (data.results) {
         // Deduplicate results by ID
         const uniqueResults = Array.from(new Map(data.results.map((m: any) => [m.id, m])).values());
         setItems(uniqueResults.filter((m: any) => m.poster_path) as TMDBItem[]);
       }
     } catch (error) {
+      if (id !== fetchId.current) return;
       if (import.meta.env.DEV) console.error('Discovery error', error);
       onToast?.(t('discover.loadError'));
     } finally {
-      setLoading(false);
+      if (id === fetchId.current) setLoading(false);
     }
   };
 
   useEffect(() => {
+    if (activePersonId === null) return;
+    let active = true;
+    fetch(`${TMDB_BASE_URL}/person/${activePersonId}/${mediaType}_credits?api_key=${TMDB_API_KEY}&language=fr-FR`)
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json();
+      })
+      .then((credits) => {
+        if (!active) return;
+        const built = buildFilmography(credits, mediaType as MediaType);
+        setFilmography({ key: filmographyKey, ...built });
+        // Personne ouverte d'office mais sans œuvre ici (un cinéaste côté séries) : les titres d'abord.
+        if (!built.directed.length && !built.acted.length) setPersonPick((pick) => pick ?? 'titles');
+      })
+      .catch(() => {
+        if (!active) return;
+        setPersonPick('titles');
+        onToast?.(t('discover.loadError'));
+      });
+    return () => {
+      active = false;
+    };
+  }, [activePersonId, mediaType]);
+
+  useEffect(() => {
     const timer = setTimeout(
-      () => {
-        fetchItems();
-        if (isSearchActive && searchQuery.length >= 2) saveRecentSearch(searchQuery);
-      },
+      fetchItems,
       isSearchActive ? 500 : 200
     );
     return () => clearTimeout(timer);
@@ -411,6 +522,7 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
   const handleDeepSearch = async () => {
     if (!isSearchActive) return;
     haptics.medium();
+    confirmSearch();
     setIsAiSearching(true);
     setAiResult(null);
     setAiResult(await deepMovieSearch(searchQuery));
@@ -521,10 +633,16 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
           <input
             data-tour="discover-search"
             type="text"
-            placeholder={t(mediaType === 'tv' ? 'addMovie.seriesName' : 'discover.search')}
+            enterKeyHint="search"
+            placeholder={t(mediaType === 'tv' ? 'discover.searchTv' : 'discover.search')}
             className="w-full bg-stone-100/50 dark:bg-[#161616] hover:bg-stone-100 dark:hover:bg-[#202020] focus:bg-white dark:focus:bg-[#1a1a1a] border-2 border-transparent focus:border-stone-200 dark:focus:border-white/10 rounded-[2rem] py-5 pl-14 pr-14 text-base font-black outline-none transition-all shadow-sm placeholder:text-stone-300 dark:placeholder:text-stone-700 text-charcoal dark:text-white"
             value={searchQuery}
-            onChange={(e) => { setSearchMode('title'); setMoodSummary(null); setSearchQuery(e.target.value); }}
+            onChange={(e) => { setSearchMode('title'); setMoodSummary(null); setPersonPick(null); setExpandedRoles([]); setSearchQuery(e.target.value); }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+              confirmSearch();
+              e.currentTarget.blur();
+            }}
             onFocus={() => setIsSearchFocused(true)}
             onBlur={() => setTimeout(() => setIsSearchFocused(false), 150)}
           />
@@ -558,6 +676,10 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
                 <button
                   onMouseDown={(e) => {
                     e.preventDefault();
+                    setPersonPick(null);
+                    setExpandedRoles([]);
+                    confirmedQuery.current = s;
+                    saveRecentSearch(s);
                     setSearchQuery(s);
                     setIsSearchFocused(false);
                   }}
@@ -587,6 +709,35 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
             >
               {t('feed.clearFilter')}
             </button>
+          </div>
+        )}
+
+        {/* ACTEURS ET RÉALISATEURS */}
+        {isSearchActive && people.length > 0 && (
+          <div className="-mx-1 flex gap-2 overflow-x-auto no-scrollbar px-1 py-0.5" role="group" aria-label={t('discover.people')}>
+            {people.map((p) => {
+              const active = p.id === activePersonId;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => pickPerson(p)}
+                  className={`flex min-h-12 shrink-0 items-center gap-2.5 rounded-full border py-1 pl-1 pr-4 text-left transition-colors ${active ? 'border-forest bg-forest text-white dark:border-bitter-lime dark:bg-bitter-lime dark:text-charcoal' : 'border-stone-200 bg-white text-charcoal dark:border-white/10 dark:bg-[#161616] dark:text-white'}`}
+                >
+                  {p.profile_path ? (
+                    <img src={tmdbImage(p.profile_path, 'w185')} alt="" loading="lazy" decoding="async" className="h-10 w-10 rounded-full object-cover" />
+                  ) : (
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-sm font-black text-stone-500 dark:bg-white/10 dark:text-stone-300">{p.name.charAt(0)}</span>
+                  )}
+                  <span>
+                    <span className="block whitespace-nowrap text-[13px] font-black leading-tight">{p.name}</span>
+                    <span className="block text-[11px] font-semibold opacity-70">{t(!isMaker(p, mediaType as MediaType) ? 'discover.roleActor' : mediaType === 'tv' ? 'discover.roleCreator' : 'discover.roleDirector')}</span>
+                  </span>
+                  {active && <X size={14} strokeWidth={3} />}
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
@@ -800,7 +951,7 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
         {!isSearchActive && !aiResult && !moodSummary && (
           <h2 className="px-1 text-[17px] font-black tracking-[-0.04em] text-charcoal dark:text-white">{gridTitle}</h2>
         )}
-        {loading ? (
+        {gridLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="flex flex-col gap-3 animate-[fadeIn_0.4s_ease-out]">
@@ -818,7 +969,7 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
               </div>
             ))}
           </div>
-        ) : visibleItems.length === 0 ? (
+        ) : gridSections.every((s) => s.items.length === 0) ? (
           <div className="py-24 flex flex-col items-center justify-center text-center px-8 bg-white dark:bg-[#1a1a1a] rounded-[3rem] border border-stone-100 dark:border-white/5 shadow-sm transition-all">
             <div className="w-16 h-16 bg-stone-50 dark:bg-[#202020] rounded-full flex items-center justify-center text-stone-300 dark:text-stone-700 mb-6">
               <Search size={24} />
@@ -831,8 +982,15 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
             </p>
           </div>
         ) : (
+          gridSections.map((section) => (
+          <section key={section.id} className="space-y-6">
+          {section.title && (
+            <h2 className="px-1 text-[17px] font-black tracking-[-0.04em] text-charcoal dark:text-white">
+              {section.title} <span className="font-bold text-stone-400 dark:text-stone-500">{section.total}</span>
+            </h2>
+          )}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6">
-            {visibleItems.map((item) => {
+            {section.items.map((item) => {
               const isWatched = watchedIds.has(item.id);
               const isInWatchlist = watchlistIds.has(item.id);
               const isInCollection = isWatched || isInWatchlist;
@@ -859,6 +1017,7 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
                   style={style}
                   onClick={() => {
                     haptics.medium();
+                    rememberResult(item);
                     onPreview(item.id, mediaType);
                   }}
                   className={`group relative flex flex-col gap-3 animate-[fadeIn_0.4s_ease-out] cursor-pointer ${selecting && !selected ? 'opacity-80' : ''}`}
@@ -880,6 +1039,7 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
                       onClick={(e) => {
                         e.stopPropagation();
                         haptics.medium();
+                        rememberResult(item);
                         onPreview(item.id, mediaType);
                       }}
                       aria-label={item.title || item.name}
@@ -920,6 +1080,7 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
                             onClick={(e) => {
                               e.stopPropagation();
                               haptics.soft();
+                              rememberResult(item);
                               setQuickAddingId(item.id);
                               onQuickWatchlist(item.id, mediaType).finally(() =>
                                 setQuickAddingId(null)
@@ -939,6 +1100,7 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
                           onClick={(e) => {
                             e.stopPropagation();
                             haptics.medium();
+                            rememberResult(item);
                             onSelectMovie(item.id, mediaType);
                           }}
                           className="w-10 h-10 bg-forest dark:bg-lime-500 text-white dark:text-black rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform"
@@ -1001,9 +1163,23 @@ const DiscoverView: React.FC<DiscoverViewProps> = ({
               );
             })}
           </div>
+          {section.items.length < section.total && (
+            <button
+              type="button"
+              onClick={() => {
+                haptics.soft();
+                setExpandedRoles((roles) => [...roles, section.id]);
+              }}
+              className="min-h-12 w-full rounded-full border border-stone-200 bg-white text-[13px] font-black text-charcoal dark:border-white/10 dark:bg-[#161616] dark:text-white"
+            >
+              {t('discover.personAll', { count: section.total })}
+            </button>
+          )}
+          </section>
+          ))
         )}
         {/* Les badges de plateforme et le filtre « Plateforme » viennent de JustWatch. */}
-        {!loading && items.length > 0 && <JustWatchCredit className="text-center" />}
+        {!gridLoading && gridSections.some((s) => s.items.length > 0) && <JustWatchCredit className="text-center" />}
       </div>
       )}
       </>

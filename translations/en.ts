@@ -1429,9 +1429,9 @@ export const en: Record<string, string> = {
     'No idea what to watch tonight? This tab pulls up current releases and your platforms’ catalogue.',
   'tour.nav-discover.cta': 'Tap Explore',
 
-  'tour.discover-search.title': 'Search a title',
+  'tour.discover-search.title': 'Search a film or a person',
   'tour.discover-search.body':
-    'Type a film or series to jump straight to it. Deep Info gives you a detailed read on it.',
+    'Type a title, an actor or a director: their films show up. Deep Info gives you a detailed read on it.',
 
   'tour.discover-period.title': 'Filter by period',
   'tour.discover-period.body': 'This month, the current year, or the whole catalogue.',
@@ -2057,7 +2057,16 @@ export const en: Record<string, string> = {
   // ── Discover View ────────────────────────────────────────────────────────
   'discover.cinema': 'Cinema',
   'discover.loadError': 'Loading error, check your connection',
-  'discover.search': 'Search...',
+  'discover.search': 'Film, actor, director',
+  'discover.searchTv': 'Series, actor, creator',
+  'discover.people': 'Actors and directors',
+  'discover.roleActor': 'Acting',
+  'discover.roleDirector': 'Directing',
+  'discover.roleCreator': 'Creator',
+  'discover.personActed': 'With {name}',
+  'discover.personDirected': 'Directed by {name}',
+  'discover.personCreated': 'Created or directed by {name}',
+  'discover.personAll': 'See all {count} titles',
   'discover.titleMode': 'By title',
   'discover.moodMode': 'By mood',
   'discover.recent': 'Recent',
