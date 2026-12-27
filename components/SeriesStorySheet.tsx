@@ -9,7 +9,6 @@ import { DEFAULT_FRAMING, FRAMING_MAX_ZOOM, PhotoFraming, STORY_H, STORY_W, clam
 import { StoryPhoto, canvasToBlob, loadImage, loadPhotoFile } from '../utils/photoStoryRender';
 import { Shift, bandAt, buildSeriesStory, ratedEpisodes } from '../utils/seriesStory';
 import {
-  SeriesStoryLabels,
   bandFraming,
   ensureSeriesStoryFonts,
   episodeFraming,
@@ -19,6 +18,11 @@ import {
   renderSeasonStory,
   seasonBands,
 } from '../utils/seriesStoryRender';
+import { PaperLabels, drawPaper, preparePaper } from '../utils/seriesPaperRender';
+import { ANIMATED_FPS, ANIMATED_SEASONS, ANIMATED_SECONDS, animatedSeason } from '../utils/animatedStories';
+import { ClipReader, openClip } from '../utils/clipReader';
+import { encodeStoryVideo } from '../utils/storyVideo';
+import { hasRequestedStory, requestAnimatedStory } from '../utils/storyRequest';
 import { getDisplayWeightedRating, hasVerdict } from '../utils/rating';
 import { seasonsOf } from '../utils/workKey';
 import { resizeTmdbImage } from '../utils/tmdbImage';
@@ -27,7 +31,7 @@ import { btnPrimary } from '../utils/ui';
 import { haptics } from '../utils/haptics';
 import { useDialog } from '../utils/useDialog';
 
-type Layout = 'season' | 'episode' | 'photo';
+type Layout = 'season' | 'episode' | 'photo' | 'animated';
 type Point = { x: number; y: number };
 
 interface Props {
@@ -38,8 +42,8 @@ interface Props {
 }
 
 /**
- * La story d'une série en cours : la saison, un épisode, ou ses notes sur sa
- * photo. L'aperçu est l'image finale. Un doigt sur une image la recadre.
+ * La story d'une série en cours : la saison, un épisode, ses notes sur sa
+ * photo, ou une page animée pour les séries qui ont leurs extraits. L'aperçu est l'image finale. Un doigt sur une image la recadre.
  */
 const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose }) => {
   const { t, language } = useLanguage();
@@ -61,6 +65,12 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
   const [dark, setDark] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  /** La story animée fabriquée, gardée tant que ses données ne changent pas. */
+  const [film, setFilm] = useState<{ source: unknown; blob: Blob; url: string } | null>(null);
+  /** Avancement de la vidéo, de 0 à 1 ; null hors fabrication. */
+  const [making, setMaking] = useState<number | null>(null);
+  const [requested, setRequested] = useState(() => hasRequestedStory(series.tmdbId));
+  const animation = animatedSeason(series.tmdbId, season);
 
   useEffect(() => {
     let active = true;
@@ -94,7 +104,7 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
   const onlySeason = data != null && data.seen.length === 0;
   const layout: Layout = onlySeason && picked === 'season' ? 'episode' : picked;
 
-  const labels = useMemo<SeriesStoryLabels>(
+  const labels = useMemo<PaperLabels>(
     () => ({
       season: t('flow.season', { season }),
       progress: t('seriesStory.progress', { season, seen: data?.seenCount ?? 0, total: data?.total ?? 0 }),
@@ -107,9 +117,13 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
       myRatings: t('seriesStory.myRatings'),
       myRating: t('seriesStory.myRating'),
       date: (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
+      outOfTen: t('seriesStory.outOfTen'),
+      seasonRating: t('seriesStory.seasonRating'),
       number: (value) => value.toLocaleString(locale, { maximumFractionDigits: 1 }),
     }),
-    [t, locale, season, data?.seenCount, data?.total]
+    // `t` change d'identité à chaque rendu du fournisseur : la langue suffit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [language, season, data?.seenCount, data?.total]
   );
 
   // Les images des bandes, et l'affiche sans texte pour un épisode sans image.
@@ -173,7 +187,9 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
   const ready =
     data != null &&
     bandImages != null &&
-    (layout === 'season' || (layout === 'episode' ? cover?.key === String(current) : photo != null));
+    (layout === 'season' ||
+      (layout === 'animated' && animation != null) ||
+      (layout === 'episode' ? cover?.key === String(current) : layout === 'photo' && photo != null));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -182,10 +198,86 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
       if (layout === 'season') renderSeasonStory(canvas, data, bandImages!, shifts, labels);
       else if (layout === 'episode')
         renderEpisodeStory(canvas, data, currentEpisode, cover!.image, shifts[`cover:${current}`], labels);
-      else renderPhotoSeriesStory(canvas, data, photo!, framing, dark, labels);
+      else if (layout === 'photo') renderPhotoSeriesStory(canvas, data, photo!, framing, dark, labels);
     });
     return () => cancelAnimationFrame(id);
   }, [ready, layout, data, bandImages, shifts, labels, cover, current, currentEpisode, photo, framing, dark]);
+
+  // ——— La story animée ———
+  // Fabriquée dès l'ouverture de l'onglet : la feuille de partage exige un toucher
+  // tout frais, on ne peut pas encoder après l'appui.
+  const paperSource = useMemo(() => ({ data, bandImages, labels }), [data, bandImages, labels]);
+  const filmReady = film?.source === paperSource;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || layout !== 'animated' || !ready || !data || !animation) return;
+    let alive = true;
+    let clips: (ClipReader | null)[] = [];
+    const paper = preparePaper(data, labels);
+    const photos = data.seen.map((e) => bandImages?.[e.episode]);
+    drawPaper(canvas, paper, photos, 0);
+    if (filmReady) return;
+    setMaking(0);
+    (async () => {
+      try {
+        clips = await Promise.all(
+          data.seen.map((e) => {
+            const url = animation.clips[e.episode];
+            return url ? openClip(url, ANIMATED_FPS) : null;
+          })
+        );
+        const blob = await encodeStoryVideo(
+          canvas,
+          async (time) => {
+            const frames = await Promise.all(
+              clips.map((clip, i) =>
+                clip
+                  ? clip.at(Math.round(time * ANIMATED_FPS)).catch(() => {
+                      // Un extrait qui se bloque rend la place à la photo, pour toute la suite.
+                      clip.close();
+                      clips[i] = null;
+                      return null;
+                    })
+                  : null
+              )
+            );
+            // L'onglet a changé pendant le décodage : ce canvas n'est plus à nous.
+            if (!alive) throw new Error('annulé');
+            drawPaper(canvas, paper, frames.map((f, i) => f ?? photos[i]), time);
+          },
+          { seconds: ANIMATED_SECONDS, fps: ANIMATED_FPS, onProgress: (share) => alive && setMaking(share) }
+        );
+        if (alive && blob) setFilm({ source: paperSource, blob, url: URL.createObjectURL(blob) });
+      } catch {
+        // Pas de vidéo sur ce téléphone : la page fixe se partage.
+        if (alive) drawPaper(canvas, paper, photos, 0);
+      } finally {
+        clips.forEach((clip) => clip?.close());
+        if (alive) setMaking(null);
+      }
+    })();
+    return () => {
+      alive = false;
+      setMaking(null);
+    };
+    // `filmReady` n'est lu qu'à l'ouverture : finir la vidéo ne relance rien.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout, ready, paperSource, animation]);
+  useEffect(() => () => void (film && URL.revokeObjectURL(film.url)), [film]);
+
+  const ask = async () => {
+    haptics.medium();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await requestAnimatedStory(series.tmdbId, series.title, season);
+      setRequested(true);
+    } catch {
+      setMessage(t('seriesStory.requestError'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   // ——— Recadrer du doigt ———
   const pointers = useRef(new Map<number, Point>());
@@ -206,7 +298,7 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
     drag.current = { from: new Map(pointers.current), key, shift: shifts[key] ?? { x: 0, y: 0 }, framing };
   };
   const onPointerDown = (e: React.PointerEvent) => {
-    if (!ready || !data) return;
+    if (!ready || !data || layout === 'animated') return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const at = toStory(e);
     pointers.current.set(e.pointerId, at);
@@ -277,13 +369,14 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
     setBusy(true);
     setMessage(null);
     try {
-      const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+      const video = layout === 'animated' && filmReady ? film!.blob : null;
+      const blob = video ?? (await canvasToBlob(canvas, 'image/jpeg', 0.92));
       const stem = series.title.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'serie';
-      const outcome = await shareFile(blob, `bitter-${stem}-s${season}.jpg`, {
+      const outcome = await shareFile(blob, `bitter-${stem}-s${season}.${video ? 'mp4' : 'jpg'}`, {
         title: series.title,
         text: `${series.title}, ${labels.season}`,
       });
-      if (outcome === 'downloaded') setMessage(t('seriesStory.downloaded'));
+      if (outcome === 'downloaded') setMessage(t(video ? 'seriesStory.videoDownloaded' : 'seriesStory.downloaded'));
     } catch {
       setMessage(t('seriesStory.error'));
     } finally {
@@ -299,6 +392,9 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
     setChosen(next);
   };
   const tabs: Layout[] = onlySeason ? ['episode', 'photo'] : rated.length ? ['season', 'episode', 'photo'] : ['season', 'photo'];
+  // Sans note ni épisode à montrer, la page animée serait vide ; ailleurs, l'onglet dit pour quelles séries elle existe.
+  if (!(animation && onlySeason)) tabs.push('animated');
+  const notice = layout === 'animated' && !animation;
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
   const arrow = 'flex h-11 w-11 items-center justify-center disabled:opacity-25';
 
@@ -316,7 +412,7 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
       onTouchEnd={stop}
     >
       <div className="mx-auto flex w-full max-w-md items-center justify-between pl-5 pr-2">
-        <div role="tablist" aria-label={t('story.composer.layout')} className="flex gap-5">
+        <div role="tablist" aria-label={t('story.composer.layout')} className="flex min-w-0 gap-4 overflow-x-auto [scrollbar-width:none]">
           {tabs.map((id) => (
             <button
               key={id}
@@ -328,7 +424,7 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
                 setMessage(null);
                 setLayout(id);
               }}
-              className={`h-12 border-b-2 text-[14px] font-bold transition-colors ${
+              className={`h-12 shrink-0 border-b-2 text-[14px] font-bold transition-colors ${
                 layout === id ? 'border-white text-white' : 'border-transparent text-white/60'
               }`}
             >
@@ -336,15 +432,16 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
             </button>
           ))}
         </div>
-        <button type="button" onClick={onClose} aria-label={t('common.close')} className="flex h-12 w-12 items-center justify-center">
+        <button type="button" onClick={onClose} aria-label={t('common.close')} className="flex h-12 w-12 shrink-0 items-center justify-center">
           <X size={20} strokeWidth={2.5} />
         </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 items-center justify-center px-5 py-3">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-5 py-3 [container-type:size]">
         <div
-          className="relative h-full max-w-full select-none overflow-hidden rounded-[18px] bg-[#1a1a1a]"
-          style={{ aspectRatio: '9 / 16', touchAction: 'none' }}
+          className="relative select-none overflow-hidden rounded-[18px] bg-[#1a1a1a]"
+          // Le plus grand 9:16 qui tient : une hauteur imposée étirait l'image sur un écran étroit.
+          style={{ width: 'min(100cqw, 56.25cqh)', aspectRatio: '9 / 16', touchAction: 'none' }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -358,8 +455,28 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
             aria-label={t('story.composer.title')}
             className={`absolute inset-0 h-full w-full ${ready ? '' : 'invisible'}`}
           />
+          {layout === 'animated' && filmReady && (
+            <video
+              src={film!.url}
+              autoPlay
+              loop
+              muted
+              playsInline
+              aria-label={t('story.composer.title')}
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            />
+          )}
           {!ready &&
-            (episodes && !data ? (
+            (notice ? (
+              <div className="absolute inset-0 flex flex-col justify-center px-7">
+                <p className="text-[27px] font-black leading-[1.08] tracking-[-0.04em]">
+                  {t('seriesStory.animatedOnly', { titles: ANIMATED_SEASONS.map((s) => s.title).join(', ') })}
+                </p>
+                <p className="mt-4 text-[15px] font-semibold leading-snug text-white/70">
+                  {t('seriesStory.animatedAsk', { title: series.title.trim() })}
+                </p>
+              </div>
+            ) : episodes && !data ? (
               <p className="absolute inset-0 flex items-center justify-center px-8 text-center text-[15px] font-semibold">
                 {t('seriesStory.empty')}
               </p>
@@ -384,6 +501,19 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
         <div className="flex h-11 items-center justify-center text-[13px] font-semibold">
           {message ? (
             <p role="status">{message}</p>
+          ) : notice ? null : layout === 'animated' ? (
+            making != null ? (
+              <div role="status" className="w-full">
+                <p className="text-center text-white/60">{t('seriesStory.making')}</p>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-white" style={{ width: `${Math.round(making * 100)}%` }} />
+                </div>
+              </div>
+            ) : (
+              <p className="text-white/60">
+                {t('seriesStory.animatedHint', { titles: ANIMATED_SEASONS.map((s) => s.title).join(', ') })}
+              </p>
+            )
           ) : layout === 'episode' && choices.length > 1 ? (
             <>
               <button type="button" disabled={at <= 0} onClick={() => step(-1)} aria-label={t('seriesStory.previous')} className={arrow}>
@@ -415,10 +545,22 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
             <p className="text-white/60">{t(layout === 'photo' ? 'story.privacy' : 'seriesStory.hint')}</p>
           )}
         </div>
-        <button type="button" onClick={share} disabled={!ready || busy} className={`${btnPrimary} mt-1 w-full`}>
-          {busy ? <Loader2 size={16} className="animate-spin" /> : <Share size={16} strokeWidth={2.4} />}
-          {t('seriesStory.share')}
-        </button>
+        {notice ? (
+          <button type="button" onClick={ask} disabled={busy || requested} className={`${btnPrimary} mt-1 w-full`}>
+            {busy && <Loader2 size={16} className="animate-spin" />}
+            {t(requested ? 'seriesStory.requested' : 'seriesStory.request')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={share}
+            disabled={!ready || busy || (layout === 'animated' && making != null)}
+            className={`${btnPrimary} mt-1 w-full`}
+          >
+            {busy ? <Loader2 size={16} className="animate-spin" /> : <Share size={16} strokeWidth={2.4} />}
+            {t('seriesStory.share')}
+          </button>
+        )}
       </div>
 
       <input
