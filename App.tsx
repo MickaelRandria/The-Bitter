@@ -110,6 +110,7 @@ import { useAdventDate } from './components/holiday/useAdventDate';
 import { adventAvailable, readAdventEntry } from './utils/adventProgress';
 const AdventCalendar = lazy(() => import('./components/holiday/AdventCalendar'));
 import { CompanionPhase } from './utils/episodeSession';
+import type { SeriesFlowStart } from './components/SeriesFlow';
 import { useEpisodeReturn } from './utils/useEpisodeSession';
 import ErrorBoundary from './components/ErrorBoundary';
 import { restoreBackupPreferences, TheBitterBackup } from './utils/dataBackup';
@@ -307,6 +308,7 @@ const CineAssistant = lazy(() => import('./components/CineAssistant'));
 const MovieDetailModal = lazy(() => import('./components/MovieDetailModal'));
 const SeriesDetailModal = lazy(() => import('./components/SeriesDetailModal'));
 const UpNext = lazy(() => import('./components/UpNext'));
+const SeriesFlow = lazy(() => import('./components/SeriesFlow'));
 type EpisodeCompanionComponent = typeof import('./components/EpisodeCompanion').default;
 /**
  * Le mode épisode, chargé à la demande mais toujours avant d'être affiché, et
@@ -624,6 +626,8 @@ const App: React.FC = () => {
     morph?: boolean;
     image?: string;
   } | null>(null);
+  /** La question ouverte sur une série : note d'épisode, place, ou saison finie. */
+  const [seriesFlow, setSeriesFlow] = useState<{ seriesId: string; start: SeriesFlowStart } | null>(null);
   const [EpisodeCompanionView, setEpisodeCompanionView] = useState<EpisodeCompanionComponent | null>(null);
 
   // Le mode épisode demandé sans transition (retour d'un épisode) : on le charge.
@@ -2778,6 +2782,58 @@ const App: React.FC = () => {
     if (session?.user?.id) void syncMovieToSupabase(session.user.id, updated);
   };
 
+  /** Une saison prête à être notée, avec son identité propre. Elle n'entre dans la collection qu'une fois notée. */
+  const seasonDraftOf = (series: Movie, season: TmdbSeasonSummary): Movie => ({
+    id: crypto.randomUUID(),
+    tmdbId: season.id,
+    seriesTmdbId: series.tmdbId,
+    seriesTitle: series.title,
+    seasonNumber: season.seasonNumber,
+    mediaType: 'tv',
+    title: t('series.seasonTitle', { series: series.title, season: season.name }),
+    director: series.director,
+    directorId: series.directorId,
+    actors: series.actors,
+    actorIds: series.actorIds,
+    year: season.airDate ? parseInt(season.airDate.split('-')[0]) : series.year,
+    releaseDate: season.airDate,
+    // La durée d'UNE saison : le temps d'un épisode multiplié par leur
+    // nombre. C'est une estimation, et les statistiques la signalent comme
+    // telle plutôt que de la présenter comme une durée relevée.
+    runtime: (series.runtime || 0) * season.episodeCount,
+    genre: series.genre,
+    ratings: { story: 0, visuals: 0, acting: 0, sound: 0 },
+    review: '',
+    dateAdded: Date.now(),
+    theme: series.theme,
+    posterUrl: season.posterUrl || series.posterUrl,
+    status: 'watched',
+  });
+
+  /**
+   * La note d'une saison en une touche, à la fin de la saison.
+   *
+   * Un seul chiffre vaut pour les quatre critères, comme une note importée de
+   * Letterboxd : la grille se rouvre ensuite pour détailler. Une grille déjà
+   * remplie n'est jamais écrasée ici, le parcours ne se propose qu'aux saisons
+   * sans verdict.
+   */
+  const handleQuickRateSeason = (series: Movie, season: TmdbSeasonSummary, rating: number) => {
+    const existing = (profilesRef.current.find((p) => p.id === activeProfileId)?.movies ?? []).find(
+      (m) => isSeason(m) && m.seriesTmdbId === series.tmdbId && m.seasonNumber === season.seasonNumber
+    );
+    handleSaveMovie(
+      {
+        ...(existing ?? seasonDraftOf(series, season)),
+        ratings: { story: rating, visuals: rating, acting: rating, sound: rating },
+        status: 'watched',
+        dateWatched: existing?.dateWatched ?? Date.now(),
+      },
+      undefined,
+      { target: existing ?? null, quiet: true }
+    );
+  };
+
   /**
    * Ouvre la grille de notation sur une saison.
    *
@@ -2796,32 +2852,7 @@ const App: React.FC = () => {
       setEditingMovie(existing);
     } else {
       setEditingMovie(null);
-      setSeasonDraft({
-        id: crypto.randomUUID(),
-        tmdbId: season.id,
-        seriesTmdbId: series.tmdbId,
-        seriesTitle: series.title,
-        seasonNumber: season.seasonNumber,
-        mediaType: 'tv',
-        title: t('series.seasonTitle', { series: series.title, season: season.name }),
-        director: series.director,
-        directorId: series.directorId,
-        actors: series.actors,
-        actorIds: series.actorIds,
-        year: season.airDate ? parseInt(season.airDate.split('-')[0]) : series.year,
-        releaseDate: season.airDate,
-        // La durée d'UNE saison : le temps d'un épisode multiplié par leur
-        // nombre. C'est une estimation, et les statistiques la signalent comme
-        // telle plutôt que de la présenter comme une durée relevée.
-        runtime: (series.runtime || 0) * season.episodeCount,
-        genre: series.genre,
-        ratings: { story: 0, visuals: 0, acting: 0, sound: 0 },
-        review: '',
-        dateAdded: Date.now(),
-        theme: series.theme,
-        posterUrl: season.posterUrl || series.posterUrl,
-        status: 'watched',
-      });
+      setSeasonDraft(seasonDraftOf(series, season));
     }
 
     setIsModalOpen(true);
@@ -4928,7 +4959,7 @@ const App: React.FC = () => {
                         movies={pendingDelete ? allMovies.filter((m) => m.id !== pendingDelete.id) : allMovies}
                         onUpdateProgress={handleUpdateTvProgress}
                         onOpenSeries={setOpenSeries}
-                        onRateSeason={handleRateSeason}
+                        onOpenFlow={(series, start) => setSeriesFlow({ seriesId: series.id, start })}
                         onOpenCompanion={(series, phase, image) => void openCompanion(series, phase, image)}
                         onDeleteSeries={(series) => handleDeleteMovie(series.id)}
                       />
@@ -5844,9 +5875,35 @@ const App: React.FC = () => {
                 morph={companion.morph}
                 initialImage={companion.image}
                 onClose={closeCompanion}
-                onRateSeason={(season) => handleRateSeason(series, season)}
+                onRateSeason={(season) => {
+                  setCompanion(null);
+                  setSeriesFlow({ seriesId: series.id, start: { kind: 'season', season: season.seasonNumber } });
+                }}
                 onUpdateProgress={(progress) => handleUpdateTvProgress(series, progress)}
               />
+            )
+          );
+        })()}
+
+        {(() => {
+          const series = seriesFlow && allMovies.find((m) => m.id === seriesFlow.seriesId);
+          return (
+            series && (
+              <Suspense fallback={null}>
+                <SeriesFlow
+                  key={series.id}
+                  series={series}
+                  allMovies={allMovies}
+                  start={seriesFlow.start}
+                  onUpdateProgress={(progress) => handleUpdateTvProgress(series, progress)}
+                  onQuickRateSeason={(season, rating) => handleQuickRateSeason(series, season, rating)}
+                  onDetailSeason={(season) => {
+                    setSeriesFlow(null);
+                    handleRateSeason(series, season);
+                  }}
+                  onClose={() => setSeriesFlow(null)}
+                />
+              </Suspense>
             )
           );
         })()}

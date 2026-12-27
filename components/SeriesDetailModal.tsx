@@ -16,7 +16,7 @@ import { getWatchOffers } from '../services/tv';
 import { getNetflixUrl } from '../services/streamingLinks';
 import { groupWatchOffers, hasNetflix } from '../utils/watchOffers';
 import { EpisodePosition, furthestPosition, nextEpisode } from '../utils/upNext';
-import { progressFromLastSeen } from '../utils/episodeCompanion';
+import { placeProgress } from '../utils/seriesRhythm';
 import EpisodePicker from './EpisodePicker';
 
 interface Props {
@@ -163,7 +163,7 @@ const SeriesDetailModal: React.FC<Props> = ({
   const savePlace = () => {
     if (!tmdb) return;
     haptics.success();
-    onUpdateProgress(progressFromLastSeen(progress, picked, tmdb.seasons, { ended }));
+    onUpdateProgress(placeProgress(progress, picked, tmdb.seasons, { ended }));
     setEditingPlace(false);
   };
 
@@ -422,6 +422,8 @@ const SeriesDetailModal: React.FC<Props> = ({
                             {t('series.episodeCount', { count: season.episodeCount })}
                             {episodesAverage != null &&
                               ` · ${t('tv.averageShort', { rating: episodesAverage.toFixed(1) })}`}
+                            {progress?.seasonBest?.[season.seasonNumber] != null &&
+                              ` · ${t('series.bestEpisode', { episode: progress.seasonBest[season.seasonNumber] })}`}
                           </span>
                         </span>
                         <ChevronDown

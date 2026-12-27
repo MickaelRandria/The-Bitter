@@ -291,6 +291,10 @@ export interface TvProgress {
   lastEpisode?: number;
   /** Saisons déclarées vues en bloc, sans détail d'épisodes. */
   seasonsWatched?: number[];
+  /** Notes d'épisode passées de suite. À deux, on ne la demande plus pour cette série. */
+  noteSkips?: number;
+  /** L'épisode marquant de chaque saison, par numéro de saison. */
+  seasonBest?: Record<number, number>;
   updatedAt: number;
 }
 
