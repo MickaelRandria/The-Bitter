@@ -18,6 +18,8 @@ import {
 } from '../utils/upNext';
 import { markEpisodeWatched } from '../utils/episodeCompanion';
 import { catchUp, episodesThatFit, finishDate, watchPace } from '../utils/seriesInsights';
+import { asksEpisodeRating, isAiring, SeriesAsk, seriesAsk } from '../utils/seriesRhythm';
+import { isPutOff, putOff } from '../utils/seriesLater';
 import { CompanionPhase, EpisodeSession } from '../utils/episodeSession';
 import { useEpisodeSession } from '../utils/useEpisodeSession';
 import { groupWatchOffers, hasNetflix } from '../utils/watchOffers';
@@ -29,14 +31,15 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useDialog } from '../utils/useDialog';
 import SeasonRail from './SeasonRail';
 import SeriesRecap from './SeriesRecap';
-import SeriesBookmarkSheet from './SeriesBookmarkSheet';
+import type { SeriesFlowStart } from './SeriesFlow';
 
 interface Props {
   /** Toutes les œuvres du profil : les séries suivies et leurs saisons notées en sont tirées. */
   movies: Movie[];
   onUpdateProgress: (series: Movie, progress: TvProgress) => void;
   onOpenSeries: (series: Movie) => void;
-  onRateSeason: (series: Movie, season: TmdbSeasonSummary) => void;
+  /** Ouvre la question du moment : la note d'un épisode, la place, ou la note d'une saison finie. */
+  onOpenFlow: (series: Movie, start: SeriesFlowStart) => void;
   /** Ouvre le mode épisode : avant de lancer, ou au retour pour cocher. */
   onOpenCompanion: (series: Movie, phase: CompanionPhase, image?: string) => void;
   /** Retire la série de la collection, avec le même « Annuler » que le glissement. */
@@ -66,6 +69,8 @@ interface UpNextItem {
   catchUp: { season: number; days: number; episodes: number } | null;
   /** « À ton rythme, fini le 14 oct. » */
   finishBy: string | null;
+  /** Ce qu'on demande sur cette série : l'épisode qui vient de sortir, ou seulement la place. */
+  ask: SeriesAsk;
 }
 
 interface LastAction {
@@ -84,6 +89,9 @@ const MAX_FOLLOWED = 12;
 const VISIBLE_UPCOMING = 8;
 /** Sans épisode vu depuis ce délai, on reprend une série plutôt qu'on ne la continue. */
 const RESUME_AFTER_DAYS = 10;
+
+/** Une place donnée ce soir ne se redemande que le lendemain. */
+const QUIET_AFTER_ANSWER_MS = 12 * 3_600_000;
 
 const todayInParis = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
 
@@ -142,7 +150,8 @@ async function loadItem(series: Movie, today: string): Promise<UpNextItem | null
     queue: episodes.map(({ episodeNumber, airDate, runtime }) => ({ episodeNumber, airDate, runtime })),
     typicalRuntime: details.episodeRuntime || undefined,
     catchUp: available ? catchUp(details.seasons, next.season, remaining.count, today) : null,
-    finishBy: available ? finishDate(remaining.count, watchPace(series.tvProgress, today), today) : null,
+    finishBy: available && !isAiring(episodes, today) ? finishDate(remaining.count, watchPace(series.tvProgress, today), today) : null,
+    ask: seriesAsk(episodes, next, series.tvProgress, today),
   };
 }
 
@@ -176,7 +185,12 @@ interface CardProps {
   onOpen: () => void;
   onLaunch: () => void;
   onFinish: () => void;
-  onMark: () => void;
+  /** Répond à la question de la carte. */
+  onAnswer: () => void;
+  /** « Pas encore » : la question attend demain. */
+  onLater: () => void;
+  /** Rien à demander pour l'instant : la carte dit seulement où reprendre. */
+  quiet: boolean;
   onRecap: () => void;
   onMore: () => void;
   /** « Ce soir, j'ai… » choisi : combien d'épisodes de cette série y tiennent. */
@@ -196,7 +210,9 @@ const UpNextCard: React.FC<CardProps> = ({
   onOpen,
   onLaunch,
   onFinish,
-  onMark,
+  onAnswer,
+  onLater,
+  quiet,
   onRecap,
   onMore,
   fit,
@@ -208,10 +224,30 @@ const UpNextCard: React.FC<CardProps> = ({
   const watchingNow =
     session?.seriesId === series.id && session.season === next.season && session.episode === next.episode;
   const image = item.backdrop ?? series.posterUrl;
+  const today = todayInParis();
+  const airedAgo = episode?.airDate ? -daysUntil(episode.airDate, today) : null;
+  const headline = quiet
+    ? t('upNext.whenever', { episode: next.episode })
+    : item.ask === 'place'
+      ? t('upNext.where')
+      : `${
+          airedAgo === 0
+            ? t('upNext.outToday')
+            : airedAgo === 1
+              ? t('upNext.outYesterday')
+              : airedAgo != null && airedAgo < 7
+                ? t('upNext.outOn', {
+                    day: new Date(`${episode!.airDate}T12:00:00`).toLocaleDateString(
+                      language === 'fr' ? 'fr-FR' : 'en-US',
+                      { weekday: 'long' }
+                    ),
+                  })
+                : t('upNext.episodeOnly', { episode: next.episode })
+        }\n${t('upNext.seenIt')}`;
 
   return (
     <li
-      className={`relative h-[252px] shrink-0 snap-start overflow-hidden rounded-[1.75rem] bg-[#141414] shadow-lg shadow-black/10 transition-opacity duration-300 ${
+      className={`relative h-[380px] shrink-0 snap-start overflow-hidden rounded-[1.75rem] bg-[#141414] shadow-lg shadow-black/10 transition-opacity duration-300 ${
         single ? 'w-full' : 'w-[86%] max-w-[340px]'
       } ${fit && fit.count === 0 ? 'opacity-40' : ''}`}
     >
@@ -279,24 +315,27 @@ const UpNextCard: React.FC<CardProps> = ({
         {/* Le bas de la carte, et non la carte entière : avec la bulle du tuto
             au-dessus, ses 252 px ne tiennent pas sur un petit téléphone. */}
         <div data-tour={first ? 'series-upnext' : undefined}>
-          <p className="text-[22px] font-black leading-none tracking-tight text-white line-clamp-1">
-            {series.title}
-          </p>
-          <p className="mt-1.5 text-[11px] font-bold text-white/70">
-            {t('upNext.episodeLine', { season: next.season, episode: next.episode })}
+          <p className="truncate text-[12px] font-bold text-white/80">
+            {series.title} · {t('upNext.episodeLine', { season: next.season, episode: next.episode })}
             {episode?.runtime ? ` · ${episode.runtime} min` : ''}
           </p>
-          <SeasonRail steps={item.rail} className="mt-2.5" />
-          <p className="mt-1.5 text-[10px] text-white/50">
-            {remaining.count <= 1
-              ? t('upNext.lastOne')
-              : remaining.minutes > 0
-                ? t('upNext.left', {
-                    count: remaining.count,
-                    duration: formatDuration(remaining.minutes),
-                  })
-                : t('upNext.leftCount', { count: remaining.count })}
+          <p className="mt-1 whitespace-pre-line text-balance text-[32px] font-black leading-[0.98] tracking-[-0.045em] text-white">
+            {headline}
           </p>
+          <SeasonRail steps={item.rail} className="mt-3" />
+          {/* Une saison qui sort encore ne se finit pas ce soir : pas de compte à rebours. */}
+          {!item.rail.includes('upcoming') && (
+            <p className="mt-1.5 text-[10px] text-white/50">
+              {remaining.count <= 1
+                ? t('upNext.lastOne')
+                : remaining.minutes > 0
+                  ? t('upNext.left', {
+                      count: remaining.count,
+                      duration: formatDuration(remaining.minutes),
+                    })
+                  : t('upNext.leftCount', { count: remaining.count })}
+            </p>
+          )}
           {(item.catchUp || item.finishBy) && (
             <p className="mt-0.5 flex items-center gap-1 text-[10px] font-bold text-bitter-lime/90">
               <TrendingUp size={11} strokeWidth={2.5} className="shrink-0" />
@@ -319,29 +358,40 @@ const UpNextCard: React.FC<CardProps> = ({
 
           <div data-tour={first ? 'series-actions' : undefined} className="pointer-events-auto mt-3 flex items-center gap-2">
             <button
-              onClick={watchingNow ? onFinish : onLaunch}
-              className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-bitter-lime px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-black transition-transform active:scale-95"
+              onClick={watchingNow ? onFinish : onAnswer}
+              className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-bitter-lime px-4 text-[11px] font-black uppercase tracking-[0.1em] text-black transition-transform active:scale-95"
             >
-              {watchingNow ? <Check size={13} strokeWidth={3} /> : <Play size={12} fill="currentColor" />}
-              <span className="truncate">{watchingNow ? t('upNext.finished') : t('upNext.launch')}</span>
+              <span className="truncate">
+                {t(watchingNow ? 'upNext.finished' : item.ask === 'place' ? 'upNext.sayWhere' : 'upNext.iSawIt')}
+              </span>
             </button>
-            <button
-              onClick={onMark}
-              aria-label={t('upNext.markWatched', { season: next.season, episode: next.episode })}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-transform active:scale-90"
-            >
-              <Check size={15} strokeWidth={3} />
-            </button>
+            {!watchingNow && (
+              <button
+                onClick={onLaunch}
+                aria-label={t('upNext.launch')}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-transform active:scale-90"
+              >
+                <Play size={14} fill="currentColor" />
+              </button>
+            )}
             {item.resuming && (
               <button
                 onClick={onRecap}
                 aria-label={t('upNext.previously')}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-transform active:scale-90"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-transform active:scale-90"
               >
                 <History size={15} strokeWidth={2.5} />
               </button>
             )}
           </div>
+          {!quiet && !watchingNow && (
+            <button
+              onClick={onLater}
+              className="pointer-events-auto -mb-2 h-10 w-full text-[13px] font-bold text-white transition-opacity active:opacity-60"
+            >
+              {t(item.ask === 'place' ? 'upNext.noChange' : 'upNext.notYet')}
+            </button>
+          )}
         </div>
       </div>
     </li>
@@ -465,7 +515,7 @@ const UpNext: React.FC<Props> = ({
   movies,
   onUpdateProgress,
   onOpenSeries,
-  onRateSeason,
+  onOpenFlow,
   onOpenCompanion,
   onDeleteSeries,
 }) => {
@@ -474,10 +524,11 @@ const UpNext: React.FC<Props> = ({
   const [items, setItems] = useState<UpNextItem[] | null>(null);
   const [lastAction, setLastAction] = useState<LastAction | null>(null);
   const [recapFor, setRecapFor] = useState<UpNextItem | null>(null);
-  const [bookmarkFor, setBookmarkFor] = useState<Movie | null>(null);
   const [actionsFor, setActionsFor] = useState<Movie | null>(null);
   /** « Ce soir, j'ai… » : le temps dont on dispose, en minutes. */
   const [budget, setBudget] = useState<number | null>(null);
+  /** « Pas encore » se lit dans le stockage local : ce compteur ne sert qu'à redessiner. */
+  const [, setPutOffCount] = useState(0);
   const carouselRef = useRef<HTMLUListElement>(null);
   /** Les séries du dernier chargement, pour distinguer un ajout d'un épisode coché. */
   const loadedIds = useRef('');
@@ -544,15 +595,6 @@ const UpNext: React.FC<Props> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [followedKey]);
 
-  const bookmarkSheet = bookmarkFor && (
-    <SeriesBookmarkSheet
-      series={bookmarkFor}
-      onSave={(progress) => onUpdateProgress(bookmarkFor, progress)}
-      onClose={() => setBookmarkFor(null)}
-      onOpenSeries={() => onOpenSeries(bookmarkFor)}
-    />
-  );
-
   if (followed.length === 0) {
     // Des séries dans la collection, aucune suivie : sans point de départ, « À
     // suivre » n'a rien à proposer. Relevé le 30 septembre 2026 : 14 séries sur 15
@@ -582,7 +624,7 @@ const UpNext: React.FC<Props> = ({
             <div className="-mx-4 mt-4 flex gap-2.5 overflow-x-auto no-scrollbar px-4 pb-1">
               {untracked.map((series) => (
                 <div key={series.id} className="w-[72px] shrink-0">
-                  <PosterButton series={series} onClick={() => setBookmarkFor(series)} />
+                  <PosterButton series={series} onClick={() => onOpenFlow(series, { kind: 'place' })} />
                   <span className="mt-1 block truncate text-[10px] font-bold text-white/60">
                     {series.title}
                   </span>
@@ -591,7 +633,6 @@ const UpNext: React.FC<Props> = ({
             </div>
           </div>
         </div>
-        {bookmarkSheet}
       </section>
     );
   }
@@ -608,11 +649,14 @@ const UpNext: React.FC<Props> = ({
           : episodesThatFit(item.queue, item.next.episode, budget, today, item.typicalRuntime ?? 45),
       ])
   );
-  // Ce qui tient dans la soirée passe devant, dans l'ordre habituel ; le reste suit, estompé.
+  // Ce qui tient dans la soirée passe devant, puis l'épisode qui vient de sortir ;
+  // l'ordre habituel départage, et ce qui ne tient pas suit, estompé.
   const available = (items ?? [])
     .filter((item) => item.available)
     .map((item, index) => ({ item, index, fit: fits.get(item.series.id) }))
-    .sort((a, b) => Number((b.fit?.count ?? 1) > 0) - Number((a.fit?.count ?? 1) > 0) || a.index - b.index)
+    .sort((a, b) => Number((b.fit?.count ?? 1) > 0) - Number((a.fit?.count ?? 1) > 0) ||
+        Number(b.item.ask === 'episode') - Number(a.item.ask === 'episode') ||
+        a.index - b.index)
     .map(({ item }) => item);
   const upcoming = (items ?? [])
     .filter((item) => !item.available)
@@ -622,6 +666,11 @@ const UpNext: React.FC<Props> = ({
   if (items && available.length === 0 && upcoming.length === 0 && !lastAction && untracked.length === 0) {
     return null;
   }
+
+  /** Répondue il y a peu, ou remise à plus tard : la carte ne repose pas sa question. */
+  const isQuiet = ({ series, ask }: UpNextItem) =>
+    isPutOff(series.id, today) ||
+    (ask === 'place' && Date.now() - (series.tvProgress?.updatedAt ?? 0) < QUIET_AFTER_ANSWER_MS);
 
   const markWatched = (item: UpNextItem) => {
     haptics.medium();
@@ -690,7 +739,7 @@ const UpNext: React.FC<Props> = ({
             <button
               onClick={() => {
                 haptics.soft();
-                onRateSeason(actionSeries, lastAction.finishedSeason!);
+                onOpenFlow(actionSeries, { kind: 'season', season: lastAction.finishedSeason!.seasonNumber });
                 setLastAction(null);
               }}
               className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl bg-charcoal px-3 py-2.5 text-left text-[11px] font-black text-white dark:bg-white dark:text-charcoal"
@@ -709,8 +758,8 @@ const UpNext: React.FC<Props> = ({
 
       {items == null ? (
         <div className="-mx-6 flex gap-3 overflow-hidden px-6">
-          <div className="h-[252px] w-[86%] max-w-[340px] shrink-0 animate-pulse rounded-[1.75rem] bg-stone-100 dark:bg-white/5" />
-          <div className="h-[252px] w-[86%] max-w-[340px] shrink-0 animate-pulse rounded-[1.75rem] bg-stone-100 dark:bg-white/5" />
+          <div className="h-[380px] w-[86%] max-w-[340px] shrink-0 animate-pulse rounded-[1.75rem] bg-stone-100 dark:bg-white/5" />
+          <div className="h-[380px] w-[86%] max-w-[340px] shrink-0 animate-pulse rounded-[1.75rem] bg-stone-100 dark:bg-white/5" />
         </div>
       ) : (
         (available.length > 0 || untracked.length > 0) && (
@@ -768,7 +817,19 @@ const UpNext: React.FC<Props> = ({
                   haptics.soft();
                   onOpenCompanion(item.series, 'after', item.backdrop ?? item.series.posterUrl);
                 }}
-                onMark={() => markWatched(item)}
+                quiet={isQuiet(item)}
+                onAnswer={() => {
+                  haptics.soft();
+                  if (item.ask === 'place') onOpenFlow(item.series, { kind: 'place' });
+                  else if (asksEpisodeRating(item.series.tvProgress))
+                    onOpenFlow(item.series, { kind: 'episode', position: item.next });
+                  else markWatched(item);
+                }}
+                onLater={() => {
+                  haptics.soft();
+                  putOff(item.series.id, today);
+                  setPutOffCount((n) => n + 1);
+                }}
                 onRecap={() => {
                   haptics.soft();
                   setRecapFor(item);
@@ -782,7 +843,7 @@ const UpNext: React.FC<Props> = ({
             ))}
             {untracked.length > 0 && (
               <li
-                className={`flex h-[252px] shrink-0 snap-start flex-col rounded-[1.75rem] border border-dashed border-stone-300 p-3.5 dark:border-white/15 ${
+                className={`flex h-[380px] shrink-0 snap-start flex-col rounded-[1.75rem] border border-dashed border-stone-300 p-3.5 dark:border-white/15 ${
                   available.length === 0 ? 'w-full' : 'w-[168px]'
                 }`}
               >
@@ -796,7 +857,7 @@ const UpNext: React.FC<Props> = ({
                   className={`mt-auto grid gap-1.5 ${available.length === 0 ? 'grid-cols-4' : 'grid-cols-2'}`}
                 >
                   {untracked.slice(0, 4).map((series) => (
-                    <PosterButton key={series.id} series={series} onClick={() => setBookmarkFor(series)} />
+                    <PosterButton key={series.id} series={series} onClick={() => onOpenFlow(series, { kind: 'place' })} />
                   ))}
                 </div>
               </li>
@@ -865,7 +926,6 @@ const UpNext: React.FC<Props> = ({
           onClose={() => setRecapFor(null)}
         />
       )}
-      {bookmarkSheet}
       {actionsFor && (
         <SeriesActionsSheet
           series={actionsFor}

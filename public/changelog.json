@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-23-annonce-mise-a-jour",
-  "label": "Version du 23 décembre",
+  "version": "2026-12-27-series-au-rythme",
+  "label": "Version du 27 décembre",
   "items": [
+    {
+      "title": "Les séries, au rythme de la série",
+      "body": "Un épisode par semaine ? Tu le notes d’une touche sur l’image. Toute la saison est déjà sortie ? L’app te demande seulement où tu en es, puis ta note et l’épisode qui t’a marqué une fois la saison finie. Et tu peux toujours noter chaque épisode depuis la fiche de la série."
+    },
     {
       "title": "Tu sais toujours quand l’app a changé",
       "body": "Quand The Bitter se met à jour tout seul, l’app te le dit à l’ouverture suivante et te montre les nouveautés, une seule fois."
@@ -333,14 +337,14 @@
   ],
   "highlights": [
     {
+      "title": "Les séries, au rythme de la série"
+    },
+    {
       "icon": "cinema",
       "title": "Cherche par acteur ou réalisateur"
     },
     {
       "title": "Deux jeux dans le Fil du jour"
-    },
-    {
-      "title": "Un nouveau Fil du jour"
     }
   ]
 }

@@ -730,6 +730,31 @@ export const fetchTextlessPoster = async (tmdbId: number): Promise<string | null
 };
 
 /**
+ * La même affiche sans texte, pour une série : elle remplit les écrans « Tu en
+ * es où ? » et la note, où un titre imprimé se battrait avec la question.
+ */
+export const fetchTextlessSeriesPoster = async (tmdbId: number): Promise<string | null> => {
+  const key = `textless-tv-poster:${tmdbId}`;
+  const cached = getCachedData<string>(key);
+  if (cached !== null) return cached || null;
+  try {
+    const res = await fetch(
+      `${TMDB_BASE_URL}/tv/${tmdbId}/images?api_key=${TMDB_API_KEY}&include_image_language=null`,
+      { signal: AbortSignal.timeout(6000) }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const posters: { file_path: string; iso_639_1: string | null; vote_average: number }[] = data.posters || [];
+    const best = posters.filter((p) => !p.iso_639_1).sort((a, b) => b.vote_average - a.vote_average)[0];
+    const url = best ? `${TMDB_IMAGE_URL}${best.file_path}` : '';
+    setCachedData(key, url);
+    return url || null;
+  } catch {
+    return null;
+  }
+};
+
+/**
  * Toutes les dates de sortie françaises d'un film : sorties en salle (type 3)
  * et premières limitées (type 2). Une ressortie a deux dates en salle, une
  * sortie restreinte n'a parfois que la seconde.
