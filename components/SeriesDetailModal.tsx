@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, History, Loader2, Pencil, Play, Star, Trash2, X } from 'lucide-react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { Check, ChevronDown, History, Loader2, Pencil, Play, Share, Star, Trash2, X } from 'lucide-react';
 import { Movie, TvEpisodeEntry, TvProgress, TvWatchState } from '../types';
 import { TmdbSeasonSummary, TmdbSeriesDetails, getSeriesDetails } from '../services/tmdb';
 import { getDisplayWeightedRating, getSeriesRating, hasVerdict, seasonScores } from '../utils/rating';
@@ -17,7 +17,10 @@ import { getNetflixUrl } from '../services/streamingLinks';
 import { groupWatchOffers, hasNetflix } from '../utils/watchOffers';
 import { EpisodePosition, furthestPosition, nextEpisode } from '../utils/upNext';
 import { placeProgress } from '../utils/seriesRhythm';
+import { storySeason } from '../utils/seriesStory';
 import EpisodePicker from './EpisodePicker';
+
+const SeriesStorySheet = lazy(() => import('./SeriesStorySheet'));
 
 interface Props {
   initialSeason?: number;
@@ -68,6 +71,12 @@ const SeriesDetailModal: React.FC<Props> = ({
   const [editingPlace, setEditingPlace] = useState(false);
   const [picked, setPicked] = useState<EpisodePosition | null>(null);
   const [recapOpen, setRecapOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+  /** La saison à partager : celle du dernier épisode noté, sinon vu. */
+  const shareable = useMemo(
+    () => storySeason(Object.values<TvEpisodeEntry>(series.tvProgress?.episodes ?? {})),
+    [series.tvProgress]
+  );
   const [netflixUrl, setNetflixUrl] = useState<string | null>(null);
 
   // Le lien direct, pour une série que TMDB voit sur Netflix en France.
@@ -255,6 +264,18 @@ const SeriesDetailModal: React.FC<Props> = ({
                     >
                       <History size={12} strokeWidth={2.5} />
                       {t('upNext.previously')}
+                    </button>
+                  )}
+                  {shareable != null && (
+                    <button
+                      onClick={() => {
+                        haptics.soft();
+                        setStoryOpen(true);
+                      }}
+                      className="flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-white/80 transition-transform active:scale-95"
+                    >
+                      <Share size={12} strokeWidth={2.5} />
+                      {t('seriesStory.open')}
                     </button>
                   )}
                   <button
@@ -496,6 +517,11 @@ const SeriesDetailModal: React.FC<Props> = ({
 
       {recapOpen && tmdb && (
         <SeriesRecap series={series} seasons={tmdb.seasons} onClose={() => setRecapOpen(false)} />
+      )}
+      {storyOpen && shareable != null && (
+        <Suspense fallback={null}>
+          <SeriesStorySheet series={series} allMovies={allMovies} season={shareable} onClose={() => setStoryOpen(false)} />
+        </Suspense>
       )}
     </div>
   );

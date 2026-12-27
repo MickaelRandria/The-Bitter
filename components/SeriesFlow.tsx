@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Loader2, Minus, Plus, X } from 'lucide-react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Loader2, Minus, Plus, Share, X } from 'lucide-react';
 import { Movie, TvEpisodeEntry, TvProgress } from '../types';
 import { fetchTextlessSeriesPoster, getSeriesDetails, TmdbSeasonSummary, TmdbSeriesDetails } from '../services/tmdb';
 import { getSeasonEpisodes, TvEpisode } from '../services/tv';
@@ -17,6 +17,8 @@ import { useDialog } from '../utils/useDialog';
 import { useLanguage } from '../contexts/LanguageContext';
 import EpisodeRatingSheet from './EpisodeRatingSheet';
 import ImageRating from './ImageRating';
+
+const SeriesStorySheet = lazy(() => import('./SeriesStorySheet'));
 
 export type SeriesFlowStart =
   | { kind: 'episode'; position: EpisodePosition }
@@ -92,6 +94,7 @@ const SeriesFlow: React.FC<Props> = ({
   const [place, setPlace] = useState<EpisodePosition | null>(null);
   const [titleShown, setTitleShown] = useState(false);
   const [gridOpen, setGridOpen] = useState(false);
+  const [storySeason, setStorySeason] = useState<number | null>(null);
   const [seasonRating, setSeasonRating] = useState<number | null>(null);
 
   const progress = series.tvProgress;
@@ -141,6 +144,9 @@ const SeriesFlow: React.FC<Props> = ({
   const number = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 1 });
   const day = (date: string) =>
     new Date(`${date}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const storySeasonHasEpisodes = (season: number) =>
+    Object.values<TvEpisodeEntry>(progress?.episodes ?? {}).some((e) => e.seasonNumber === season && e.watched);
 
   const isRated = (season: number) =>
     seasonsOf(allMovies, series.tmdbId).some((m) => m.seasonNumber === season && hasVerdict(m));
@@ -212,6 +218,20 @@ const SeriesFlow: React.FC<Props> = ({
       )}
       <div className={`absolute inset-0 bg-gradient-to-b ${shade}`} />
     </>
+  );
+
+  /** Partager reste second : la suite du parcours garde le bouton principal. */
+  const storyButton = (season: number) => (
+    <button
+      onClick={() => {
+        haptics.soft();
+        setStorySeason(season);
+      }}
+      className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-white/15 px-5 text-[14px] font-bold transition active:scale-95"
+    >
+      <Share size={16} strokeWidth={2.4} />
+      {t('seriesStory.open')}
+    </button>
   );
 
   const question = (text: string) => (
@@ -299,21 +319,24 @@ const SeriesFlow: React.FC<Props> = ({
               {stopped ? t('flow.stopAsking') : t('flow.nextOn', { date: day(nextUp!.airDate!) })}
             </p>
           )}
-          <button
-            onClick={() => {
-              haptics.soft();
-              if (finishes(step.position)) setStep({ name: 'season', season });
-              else if (chain) setStep({ name: 'rate', position: following });
-              else onClose();
-            }}
-            className={`${btnPrimary} w-full`}
-          >
-            {finishes(step.position)
-              ? t('flow.toSeason')
-              : chain
-                ? t('flow.rateNext', { episode: following.episode })
-                : t('flow.done')}
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                haptics.soft();
+                if (finishes(step.position)) setStep({ name: 'season', season });
+                else if (chain) setStep({ name: 'rate', position: following });
+                else onClose();
+              }}
+              className={`${btnPrimary} min-w-0 flex-1 !px-3`}
+            >
+              {finishes(step.position)
+                ? t('flow.toSeason')
+                : chain
+                  ? t('flow.rateNext', { episode: following.episode })
+                  : t('flow.done')}
+            </button>
+            {!step.skipped && storyButton(season)}
+          </div>
           <div className="flex">
             <button onClick={redo} className={quiet}>
               {t(step.skipped ? 'upNext.undo' : 'flow.changeRating')}
@@ -589,15 +612,18 @@ const SeriesFlow: React.FC<Props> = ({
           <p className="mb-6 mt-3 text-[16px] font-semibold">
             {episode ? t('flow.bestIs', { title: episode.name }) : t('flow.stored')}
           </p>
-          <button
-            onClick={() => {
-              haptics.soft();
-              onClose();
-            }}
-            className={`${btnPrimary} w-full`}
-          >
-            {ready ? t('flow.startSeason', { season: nextSeason!.seasonNumber }) : t('flow.done')}
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                haptics.soft();
+                onClose();
+              }}
+              className={`${btnPrimary} min-w-0 flex-1 !px-3`}
+            >
+              {ready ? t('flow.startSeason', { season: nextSeason!.seasonNumber }) : t('flow.done')}
+            </button>
+            {(seasonRating != null || storySeasonHasEpisodes(season)) && storyButton(season)}
+          </div>
           {summary && (
             <button onClick={() => onDetailSeason(summary)} className={quiet}>
               {t(seasonRating != null ? 'flow.detail' : 'flow.addRating')}
@@ -642,6 +668,12 @@ const SeriesFlow: React.FC<Props> = ({
           </div>
         </div>
       </div>
+
+      {storySeason != null && (
+        <Suspense fallback={null}>
+          <SeriesStorySheet series={series} allMovies={allMovies} season={storySeason} onClose={() => setStorySeason(null)} />
+        </Suspense>
+      )}
 
       {gridEpisode && step.name === 'noted' && (
         <EpisodeRatingSheet
