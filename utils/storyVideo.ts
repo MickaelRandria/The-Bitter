@@ -16,12 +16,13 @@ export const canEncodeStoryVideo = (): boolean =>
   typeof window !== 'undefined' && typeof window.VideoEncoder === 'function' && typeof window.VideoFrame === 'function';
 
 /**
- * `draw(t)` dessine l'instant `t` (en secondes) dans `canvas`. Renvoie le MP4,
+ * `draw(t)` dessine l'instant `t` (en secondes) dans `canvas`, tout de suite ou
+ * après une attente (une image d'extrait à décoder). Renvoie le MP4,
  * ou null si le téléphone ne sait pas encoder.
  */
 export async function encodeStoryVideo(
   canvas: HTMLCanvasElement,
-  draw: (t: number) => void,
+  draw: (t: number) => void | Promise<void>,
   opts: { seconds: number; fps?: number; bitrate?: number; onProgress?: (share: number) => void }
 ): Promise<Blob | null> {
   if (!canEncodeStoryVideo()) return null;
@@ -59,15 +60,23 @@ export async function encodeStoryVideo(
 
   for (let i = 0; i < frames; i++) {
     if (failure) break;
-    draw(i / fps);
+    try {
+      const pending = draw(i / fps);
+      if (pending) await pending;
+    } catch (e) {
+      if (encoder.state !== 'closed') encoder.close();
+      throw e;
+    }
     const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
     encoder.encode(frame, { keyFrame: i % fps === 0 });
     frame.close();
     // Laisse respirer la page (et l'encodeur) : la feuille reste animée pendant la fabrication.
-    if (encoder.encodeQueueSize > 8 || i % 10 === 0) {
+    if (i % 10 === 0) {
       opts.onProgress?.(i / frames);
       await new Promise((r) => setTimeout(r, 0));
     }
+    // Une image en attente pèse 8 Mo : on laisse l'encodeur rattraper son retard.
+    while (encoder.encodeQueueSize > 4 && !failure) await new Promise((r) => setTimeout(r, 4));
   }
   await encoder.flush();
   encoder.close();

@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-27-story-serie",
+  "version": "2026-12-27-story-animee",
   "label": "Version du 27 décembre",
   "items": [
+    {
+      "title": "Harry Potter en story animée",
+      "body": "Ouvre la story de la série, onglet Animée : tes notes sur une page de papier, avec des images qui bougent. Pour l’instant, c’est seulement pour Harry Potter. Les prochaines grosses séries arriveront selon vos demandes : le bouton est au même endroit, sur ta série."
+    },
     {
       "title": "Ta série en story, même en cours",
       "body": "Tu suis une série semaine après semaine ? Partage tes notes sans attendre la fin : toute la saison avec la date du prochain épisode, un seul épisode en grand, ou tes notes sur ta propre photo. Le bouton Story est sur la fiche de la série et juste après ta note."

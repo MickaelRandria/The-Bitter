@@ -184,6 +184,56 @@ export function layoutBands(
   });
 }
 
+// ── Géométrie de « Animée », la page de papier ──────────────────────────────
+
+export interface PaperWindow {
+  top: number;
+  height: number;
+  /** Bord droit de l'image. */
+  right: number;
+  /** Où commence l'encoche qui reçoit la note ; absente : la note est à côté. */
+  notch?: number;
+}
+
+export interface PaperLayout {
+  windows: PaperWindow[];
+  /** Où commence la colonne des notes. */
+  edge: number;
+  /** Cinq épisodes ou plus : numéro et note sur une seule ligne. */
+  compact: boolean;
+}
+
+export const PAPER_MARGIN = 60;
+
+/** Une image par épisode vu ; celles qu'on vient de noter vont jusqu'au bord, avec leur encoche. */
+export function layoutPaper(seen: { fresh: boolean }[], options: { dates: boolean }): PaperLayout {
+  const count = seen.length;
+  const right = W - PAPER_MARGIN;
+  const top = 494;
+  const bottom = options.dates ? 1445 : 1554;
+  const gutter = count < 4 ? 20 : 12;
+  const compact = count >= 5;
+  const edge = right - (compact ? 250 : count <= 2 ? 224 : 214);
+  const highlight = seen.some((e) => e.fresh) && seen.some((e) => !e.fresh);
+  const hot = (e: { fresh: boolean }) => count <= 2 || (highlight && e.fresh);
+  const weight = (e: { fresh: boolean }) => (count > 2 && hot(e) ? 1.29 : 1);
+  const unit = (bottom - top + gutter) / seen.reduce((sum, e) => sum + weight(e), 0);
+  let y = top;
+  const windows = seen.map((e) => {
+    const start = Math.round(y);
+    y += unit * weight(e);
+    const end = Math.round(y - gutter);
+    const height = end - start;
+    return {
+      top: start,
+      height,
+      right: hot(e) ? right : edge,
+      notch: hot(e) ? Math.round(compact ? start + height * 0.395 : end - Math.min(height * 0.708, 310)) : undefined,
+    };
+  });
+  return { windows, edge, compact };
+}
+
 /** Décalage choisi du doigt, en pixels de la story. */
 export interface Shift {
   x: number;
