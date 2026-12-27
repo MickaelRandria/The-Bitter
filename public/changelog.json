@@ -1,7 +1,11 @@
 {
-  "version": "2026-12-27-series-au-rythme",
+  "version": "2026-12-27-story-serie",
   "label": "Version du 27 décembre",
   "items": [
+    {
+      "title": "Ta série en story, même en cours",
+      "body": "Tu suis une série semaine après semaine ? Partage tes notes sans attendre la fin : toute la saison avec la date du prochain épisode, un seul épisode en grand, ou tes notes sur ta propre photo. Le bouton Story est sur la fiche de la série et juste après ta note."
+    },
     {
       "title": "Les séries, au rythme de la série",
       "body": "Un épisode par semaine ? Tu le notes d’une touche sur l’image. Toute la saison est déjà sortie ? L’app te demande seulement où tu en es, puis ta note et l’épisode qui t’a marqué une fois la saison finie. Et tu peux toujours noter chaque épisode depuis la fiche de la série."

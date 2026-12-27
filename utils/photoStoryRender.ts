@@ -213,12 +213,12 @@ export function gradePhoto(photo: StoryPhoto, tones: PosterTones): StoryPhoto {
 // ── Texte ─────────────────────────────────────────────────────────────────────
 
 /** Texte espacé (letter-spacing) aligné à gauche, au centre ou à droite de x. */
-function trackedWidth(ctx: CanvasRenderingContext2D, text: string, tracking: number) {
+export function trackedWidth(ctx: CanvasRenderingContext2D, text: string, tracking: number) {
   const chars = Array.from(text);
   return chars.reduce((w, c) => w + ctx.measureText(c).width, 0) + Math.max(0, chars.length - 1) * tracking;
 }
 
-function drawTracked(
+export function drawTracked(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
