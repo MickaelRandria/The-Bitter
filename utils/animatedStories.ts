@@ -2,7 +2,7 @@
  * Les séries qui ont leur story animée. Leurs extraits sont préparés à la main
  * (scripts/clips-story.cjs) : c'est pour cela que la liste est courte.
  *
- * Ajouter une série, ou un épisode : déposer le MP4 dans public/stories/ et
+ * Ajouter une série, ou un épisode : déposer l'extrait dans public/stories/ et
  * compléter la liste. Un épisode sans extrait garde sa photo, en léger mouvement.
  */
 
@@ -22,7 +22,7 @@ export const ANIMATED_SEASONS: AnimatedSeason[] = [
     tmdbId: 224377,
     title: 'Harry Potter',
     season: 1,
-    clips: { 1: '/stories/harry-potter-s1/e1.mp4', 2: '/stories/harry-potter-s1/e2.mp4' },
+    clips: { 1: '/stories/harry-potter-s1/e1.clip', 2: '/stories/harry-potter-s1/e2.clip' },
   },
 ];
 

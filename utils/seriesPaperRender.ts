@@ -22,6 +22,8 @@ const SPAN = RIGHT - MARGIN;
 export interface PaperLabels extends SeriesStoryLabels {
   outOfTen: string;
   seasonRating: string;
+  /** D'où viennent les extraits : la bande-annonce, pas les épisodes. */
+  trailerNote: string;
 }
 
 export interface PaperPage {
@@ -31,7 +33,7 @@ export interface PaperPage {
 
 type Ctx = CanvasRenderingContext2D;
 type Align = 'left' | 'center' | 'right';
-type Source = HTMLImageElement | VideoFrame;
+type Source = HTMLImageElement | ImageBitmap;
 
 const setFont = (ctx: Ctx, size: number, weight: number) => {
   ctx.font = `${weight} ${size}px ${FONT}`;
@@ -127,8 +129,8 @@ function windowPath(ctx: Ctx, w: PaperWindow, edge: number) {
   ctx.closePath();
 }
 
-/** Tout ce qui ne bouge pas. */
-export function preparePaper(data: SeriesStoryData, labels: PaperLabels): PaperPage {
+/** Tout ce qui ne bouge pas. `withClips` : la page montre des extraits, et dit d'où ils viennent. */
+export function preparePaper(data: SeriesStoryData, labels: PaperLabels, withClips: boolean): PaperPage {
   const page = document.createElement('canvas');
   page.width = STORY_W;
   page.height = STORY_H;
@@ -193,6 +195,12 @@ export function preparePaper(data: SeriesStoryData, labels: PaperLabels): PaperP
   }
   ctx.fillStyle = RULE;
   ctx.fillRect(MARGIN, dates ? 1660 : 1690, SPAN, 2);
+  if (withClips) {
+    // En tout petit, sans jamais toucher la signature.
+    const room = SPAN - widthOf(ctx, 'THE BITTER', 30, 800, 0.145) - 40;
+    const size = Math.min(23, (room * 23) / widthOf(ctx, labels.trailerNote, 23, 500, 0));
+    type(ctx, labels.trailerNote, MARGIN, 1731, size, 500, 0, 'left', MUTED);
+  }
   type(ctx, 'THE BITTER', RIGHT, 1731, 30, 800, 0.145, 'right');
 
   // Les trous, une fois tout le reste peint.
@@ -206,7 +214,7 @@ export function preparePaper(data: SeriesStoryData, labels: PaperLabels): PaperP
   return { page, layout };
 }
 
-const isFrame = (s: Source): s is VideoFrame => 'displayWidth' in s;
+const isFrame = (s: Source): s is ImageBitmap => !('naturalWidth' in s);
 
 /** L'instant `t`, en secondes. `sources` : une image ou une image d'extrait par épisode. */
 export function drawPaper(canvas: HTMLCanvasElement, { page, layout }: PaperPage, sources: (Source | null | undefined)[], t: number) {
@@ -228,7 +236,7 @@ export function drawPaper(canvas: HTMLCanvasElement, { page, layout }: PaperPage
     ctx.clip();
     if (isFrame(source)) {
       // Un extrait est déjà cadré : on le garde entier autant que possible.
-      const size = { width: source.displayWidth, height: source.displayHeight };
+      const size = { width: source.width, height: source.height };
       const r = placeStill(size, box, { x: box.width * 0.5, y: box.height * 0.45 }, undefined, 1, 0.42);
       ctx.drawImage(source, MARGIN + r.x, w.top + r.y, r.width, r.height);
     } else {

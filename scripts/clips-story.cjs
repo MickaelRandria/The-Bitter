@@ -3,12 +3,14 @@
  *
  *   node scripts/clips-story.cjs <bande-annonce.mp4> <dossier de sortie>
  *
- * Chaque extrait : 960 × 466, 200 images à 25 i/s (8 s), H.264 SANS image B
- * (utils/clipReader.ts lit les images dans l'ordre du fichier), sans son.
+ * Chaque extrait : 200 images WebP de 960 × 466, à 25 i/s (8 s), sans son,
+ * rangées dans un seul fichier .clip que lit utils/clipReader.ts.
  * Un plan = [première image, nombre d'images, cadrage largeur:hauteur:x:y].
  * Les numéros valent pour la bande-annonce VF de Harry Potter (HBO Max, 157 s, 25 i/s).
  */
 const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const [source, out] = process.argv.slice(2);
@@ -43,8 +45,14 @@ for (const [name, shots] of Object.entries(CLIPS)) {
   });
   graph.push(`${shots.map((_, k) => `[s${k}]`).join('')}concat=n=${shots.length}:v=1:a=0,settb=1/25,setpts=N[o]`);
   args.push('-filter_complex', graph.join(';'), '-map', '[o]', '-an', '-frames:v', '200', '-r', '25');
-  args.push('-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-bf', '0', '-g', '50', '-crf', '21');
-  args.push('-color_primaries', 'bt709', '-colorspace', 'bt709', '-color_trc', 'bt709', '-map_metadata', '-1');
-  args.push('-movflags', '+faststart', path.join(out, `${name}.mp4`));
-  execFileSync('ffmpeg', args, { stdio: 'inherit' });
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'clip-'));
+  args.push('-c:v', 'libwebp', '-quality', '60', '-compression_level', '6', path.join(folder, '%03d.webp'));
+  execFileSync(process.env.FFMPEG || 'ffmpeg', args, { stdio: 'inherit' });
+  const frames = fs.readdirSync(folder).sort().map((f) => fs.readFileSync(path.join(folder, f)));
+  fs.rmSync(folder, { recursive: true });
+  if (frames.length !== 200) throw new Error(`${name} : ${frames.length} images au lieu de 200`);
+  const head = Buffer.alloc(4 + frames.length * 4);
+  head.writeUInt32LE(frames.length, 0);
+  frames.forEach((f, i) => head.writeUInt32LE(f.length, 4 + i * 4));
+  fs.writeFileSync(path.join(out, `${name}.clip`), Buffer.concat([head, ...frames]));
 }
