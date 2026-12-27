@@ -16,19 +16,20 @@ const story = load('seriesStory.ts');
 const reader = load('clipReader.ts');
 const list = load('animatedStories.ts');
 
-test('chaque extrait annoncé existe, fait 8 s et se lit sans image B', () => {
+test('chaque extrait annoncé existe, fait 8 s et contient de vraies images', () => {
   for (const season of list.ANIMATED_SEASONS)
     for (const url of Object.values(season.clips)) {
       const file = readFileSync(new URL(`../public${url}`, import.meta.url));
-      const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
-      const track = reader.readClipTrack(buffer);
-      assert.match(track.codec, /^avc1\.64/);
-      assert.equal(track.samples.length, list.ANIMATED_SECONDS * list.ANIMATED_FPS);
-      assert.ok(track.samples[0].key);
-      assert.ok(track.samples.every((s) => s.size > 0 && s.offset + s.size <= file.length));
-      assert.equal(file.indexOf('ctts'), -1, 'images dans l’ordre d’affichage');
-      assert.ok(file.length < 2_000_000, 'léger sur le réseau mobile');
+      const frames = reader.readClipIndex(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
+      assert.equal(frames.length, list.ANIMATED_SECONDS * list.ANIMATED_FPS);
+      for (const f of frames) assert.equal(file.toString('latin1', f.offset + 8, f.offset + 12), 'WEBP');
+      assert.ok(file.length < 4_500_000, 'léger sur le réseau mobile');
     }
+});
+
+test('un extrait coupé en route est refusé', () => {
+  const cut = new Uint8Array([1, 0, 0, 0, 50, 0, 0, 0, 1, 2, 3]).buffer;
+  assert.throws(() => reader.readClipIndex(cut), /incomplet/);
 });
 
 test('seule la saison 1 de Harry Potter est animée', () => {

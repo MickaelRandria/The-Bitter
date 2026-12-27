@@ -22,6 +22,7 @@ import { PaperLabels, drawPaper, preparePaper } from '../utils/seriesPaperRender
 import { ANIMATED_FPS, ANIMATED_SEASONS, ANIMATED_SECONDS, animatedSeason } from '../utils/animatedStories';
 import { ClipReader, openClip } from '../utils/clipReader';
 import { encodeStoryVideo } from '../utils/storyVideo';
+import { trackEvent } from '../utils/analytics';
 import { hasRequestedStory, requestAnimatedStory } from '../utils/storyRequest';
 import { getDisplayWeightedRating, hasVerdict } from '../utils/rating';
 import { seasonsOf } from '../utils/workKey';
@@ -119,6 +120,7 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
       date: (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
       outOfTen: t('seriesStory.outOfTen'),
       seasonRating: t('seriesStory.seasonRating'),
+      trailerNote: t('seriesStory.trailerNote'),
       number: (value) => value.toLocaleString(locale, { maximumFractionDigits: 1 }),
     }),
     // `t` change d'identité à chaque rendu du fournisseur : la langue suffit.
@@ -213,34 +215,25 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
     if (!canvas || layout !== 'animated' || !ready || !data || !animation) return;
     let alive = true;
     let clips: (ClipReader | null)[] = [];
-    const paper = preparePaper(data, labels);
+    const still = preparePaper(data, labels, false);
     const photos = data.seen.map((e) => bandImages?.[e.episode]);
-    drawPaper(canvas, paper, photos, 0);
+    drawPaper(canvas, still, photos, 0);
     if (filmReady) return;
     setMaking(0);
+    setMessage(null);
     (async () => {
       try {
         clips = await Promise.all(
           data.seen.map((e) => {
             const url = animation.clips[e.episode];
-            return url ? openClip(url, ANIMATED_FPS) : null;
+            return url ? openClip(url) : null;
           })
         );
+        const paper = preparePaper(data, labels, clips.some(Boolean));
         const blob = await encodeStoryVideo(
           canvas,
           async (time) => {
-            const frames = await Promise.all(
-              clips.map((clip, i) =>
-                clip
-                  ? clip.at(Math.round(time * ANIMATED_FPS)).catch(() => {
-                      // Un extrait qui se bloque rend la place à la photo, pour toute la suite.
-                      clip.close();
-                      clips[i] = null;
-                      return null;
-                    })
-                  : null
-              )
-            );
+            const frames = await Promise.all(clips.map((clip) => clip?.at(Math.round(time * ANIMATED_FPS))));
             // L'onglet a changé pendant le décodage : ce canvas n'est plus à nous.
             if (!alive) throw new Error('annulé');
             drawPaper(canvas, paper, frames.map((f, i) => f ?? photos[i]), time);
@@ -248,9 +241,14 @@ const SeriesStorySheet: React.FC<Props> = ({ series, allMovies, season, onClose 
           { seconds: ANIMATED_SECONDS, fps: ANIMATED_FPS, onProgress: (share) => alive && setMaking(share) }
         );
         if (alive && blob) setFilm({ source: paperSource, blob, url: URL.createObjectURL(blob) });
-      } catch {
-        // Pas de vidéo sur ce téléphone : la page fixe se partage.
-        if (alive) drawPaper(canvas, paper, photos, 0);
+        // Pas d'encodeur sur ce téléphone : la page fixe se partage.
+        else if (alive) setMessage(t('seriesStory.noVideo'));
+      } catch (e) {
+        if (!alive) return;
+        // On le dit : des photos ne passent pas pour les extraits promis.
+        drawPaper(canvas, still, photos, 0);
+        setMessage(t('seriesStory.clipsError'));
+        trackEvent('Story', 'animated_story_failed', String(e).slice(0, 120));
       } finally {
         clips.forEach((clip) => clip?.close());
         if (alive) setMaking(null);
