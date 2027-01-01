@@ -49,6 +49,7 @@ import { dominantGenre } from '../utils/movieStats';
 import HowItWorksModal from './HowItWorksModal';
 import { RELEASE_HISTORY } from '../constants/changelog';
 import { WrappedReplayRow, openWrapped } from './wrapped/WrappedEntry';
+import { YearListsRow } from './yearLists/YearListsEntry';
 import { wrappedEligible } from './wrapped/wrappedData';
 import {
   NotificationPrefs,
@@ -467,6 +468,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               }}
             />
           )}
+
+          <YearListsRow movies={profile.movies} onOpen={onClose} />
 
           {/* SECTION 3: STATS GRID */}
           <div className="grid grid-cols-2 gap-3">
