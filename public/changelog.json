@@ -1,10 +1,14 @@
 {
-  "version": "2027-01-01-top-et-tier-list",
+  "version": "2027-01-01-nouvel-accueil",
   "label": "Version du 1er janvier",
   "items": [
     {
-      "title": "Ton top 5 et ta tier list de 2026",
-      "body": "Calendrier, vue Année, « Partager mon année en story » : mets tes cinq préférés dans l’ordre, et range tous tes films de l’année, de Coup de cœur à Navet. Tes notes font le premier tri, mois par mois, et tu glisses une affiche pour corriger. À la fin, quatre affiches à partager : ton palmarès avec les prix que tu choisis, ta sélection, ton vrai top 5 et ta tier list. On y trouve les films sortis en France dans l’année, à partir de 40 minutes."
+      "title": "Un nouvel accueil, en grand",
+      "body": "L’accueil des films montre une seule chose à la fois, sur tout l’écran : ta séance de ce soir et ton billet, le film à noter en sortant de la salle, le pote qui attend ta réponse, ou un film à voir. Glisse pour passer à la suite. Tes films sont juste en dessous, et « Films » en haut ouvre toujours tes séries."
+    },
+    {
+      "title": "Ton 2026",
+      "body": "Jusqu’au 31 janvier, l’accueil s’ouvre sur ton année : ton récap, puis ta tier list, mois par mois. Tes notes font le premier tri, tu glisses une affiche pour corriger. À la fin, quatre affiches à partager. Si tu as noté moins de trois films sortis en 2026, touche ceux que tu as vus, note-les, et ta tier list se fait toute seule. Tu retrouves tout dans ton profil et dans le calendrier."
     },
     {
       "title": "Harry Potter en story animée",
@@ -350,14 +354,14 @@
   "highlights": [
     {
       "icon": "cinema",
-      "title": "Ton top 5 et ta tier list de 2026"
+      "title": "Un nouvel accueil, en grand"
+    },
+    {
+      "icon": "stats",
+      "title": "Ton 2026 : récap et tier list"
     },
     {
       "title": "Les séries, au rythme de la série"
-    },
-    {
-      "icon": "cinema",
-      "title": "Cherche par acteur ou réalisateur"
     }
   ]
 }

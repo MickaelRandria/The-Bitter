@@ -196,7 +196,7 @@ const gridHead = (ctx: CanvasRenderingContext2D, ink: string, label: string) => 
   ctx.fillText('The Bitter', 80, 124);
   ctx.font = `400 22px ${BODY}`;
   ctx.textAlign = 'right';
-  ctx.fillText(spaced('WRAPPED 2026'), W - 80, 120);
+  ctx.fillText(spaced('MON 2026'), W - 80, 120);
   ctx.textAlign = 'left';
   ctx.globalAlpha = 0.55;
   ctx.fillRect(80, 160, W - 160, 2);

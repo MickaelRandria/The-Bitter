@@ -29,6 +29,7 @@ import {
   type YearLists,
 } from '../../utils/yearLists';
 import { displayName } from '../yearStories/YearStoriesSheet';
+import type { YearListsStart } from './YearListsEntry';
 import { drawWreath, renderPalmares, renderSelection, renderTierList, renderTop, type Line, type PosterFilm } from './renderYearLists';
 import { YEAR_LISTS_CSS } from './yearListsCss';
 
@@ -338,11 +339,15 @@ interface Props {
   movies: Movie[];
   userId?: string;
   firstName?: string;
+  /** L'écran d'arrivée ; sans lui, le choix entre le top et la tier list. */
+  start?: YearListsStart;
   onClose: () => void;
+  /** La tier list est allée jusqu'au classement complet. */
+  onRanked?: () => void;
   onToast?: (message: string) => void;
 }
 
-export default function YearListsSheet({ year, movies, userId, firstName, onClose, onToast }: Props) {
+export default function YearListsSheet({ year, movies, userId, firstName, start, onClose, onRanked, onToast }: Props) {
   const { t, language } = useLanguage();
   const locale = language === 'fr' ? 'fr-FR' : 'en-US';
   const dialog = useDialog(onClose, t('yearLists.title', { year }));
@@ -372,6 +377,12 @@ export default function YearListsSheet({ year, movies, userId, firstName, onClos
         if (!alive) return;
         setLists(saved);
         setFilms(list);
+        if (start && list.length >= MIN_LIST_FILMS) {
+          // Comme le bouton « Ta tier list » : chaque film garde sa rangée dès le premier tri.
+          if (!saved.tiers && start !== 'posters') setLists(saveYearLists(userId, year, { tiers: Object.fromEntries(list.map((f) => [f.key, tierOf(f, null)])) }));
+          if (start === 'posters') setSlide(POSTERS.indexOf('tiers'));
+          setScreen(start);
+        }
       })
       .catch(() => {
         if (!alive) return;
@@ -543,7 +554,7 @@ export default function YearListsSheet({ year, movies, userId, firstName, onClos
         </div>
         <MonthBoard key={pack} films={current.films} tiers={lists.tiers} names={names} note={one} picked={picked?.key} onMove={moveTo} onTap={setPicked} onDrag={setDragged} />
         <div className="yl-pi">
-          <button type="button" className="bt" onClick={() => { if (next) { haptics.soft(); setPack(pack + 1); } else go('tiers'); }}>
+          <button type="button" className="bt" onClick={() => { if (next) { haptics.soft(); setPack(pack + 1); } else { onRanked?.(); go('tiers'); } }}>
             {next ? t('yearLists.months.next', { month: nameOf(next.months) }) : t('yearLists.months.done')}
           </button>
         </div>
@@ -664,7 +675,7 @@ export default function YearListsSheet({ year, movies, userId, firstName, onClos
         start={slide}
         onSlide={setSlide}
         bar={bar()}
-        head={head(t('yearLists.posters.title'), t('yearLists.posters.sub', { year }))}
+        head={head(t('yearLists.posters.title', { year }), t('yearLists.posters.sub', { year }))}
         onPrizes={() => { setPrizeAt(0); go('prizes'); }}
         onToast={onToast}
       />

@@ -729,6 +729,40 @@ export const fetchTextlessPoster = async (tmdbId: number): Promise<string | null
   }
 };
 
+export interface YearPick {
+  id: number;
+  title: string;
+  poster: string;
+}
+
+/**
+ * Les films les plus vus de l'année au cinéma en France, pour « Tu as vu quoi en
+ * 2026 ? ». La première mondiale est bornée aussi : sans cela, les ressorties
+ * (Matrix, La La Land) se glissent parmi les films de l'année.
+ */
+export const fetchYearPicks = async (year: number, language: string): Promise<YearPick[]> => {
+  const key = `year-picks:${year}:${language}`;
+  const cached = getCachedData<YearPick[]>(key);
+  if (cached) return cached;
+  const page = async (n: number): Promise<any[]> => {
+    const res = await fetch(
+      `${TMDB_BASE_URL}/discover/movie?api_key=${TMDB_API_KEY}&language=${language}&region=FR&with_release_type=2|3` +
+        `&release_date.gte=${year}-01-01&release_date.lte=${year}-12-31&primary_release_date.gte=${year - 1}-01-01` +
+        `&with_runtime.gte=40&sort_by=revenue.desc&page=${n}`,
+      { signal: AbortSignal.timeout(8000) }
+    );
+    return res.ok ? (await res.json()).results || [] : [];
+  };
+  try {
+    const rows = (await Promise.all([page(1), page(2), page(3)])).flat();
+    const list = [...new Map(rows.filter((m) => m.poster_path).map((m) => [m.id, { id: m.id, title: m.title, poster: m.poster_path }])).values()] as YearPick[];
+    if (list.length) setCachedData(key, list);
+    return list;
+  } catch {
+    return [];
+  }
+};
+
 /**
  * La même affiche sans texte, pour une série : elle remplit les écrans « Tu en
  * es où ? » et la note, où un titre imprimé se battrait avec la question.

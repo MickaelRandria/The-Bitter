@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import type { Movie } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { mayHaveYearLists } from '../../services/yearLists';
+import { markYearHome } from '../../services/yearHome';
 import { haptics } from '../../utils/haptics';
 import { MIN_LIST_FILMS } from '../../utils/yearLists';
 
@@ -17,26 +18,46 @@ const OPEN_EVENT = 'bitter:open-year-lists';
 /** En début d'année, l'année à raconter est encore la précédente. */
 export const featuredYear = (now = new Date()) => now.getFullYear() - (now.getMonth() < 6 ? 1 : 0);
 
-export const openYearLists = (year: number) => window.dispatchEvent(new CustomEvent<number>(OPEN_EVENT, { detail: year }));
+/** L'écran d'arrivée, quand on vient de l'accueil : le tri, le classement ou les affiches, sans repasser par le choix. */
+export type YearListsStart = 'months' | 'tiers' | 'posters';
+type OpenDetail = { year: number; start?: YearListsStart };
+
+export const openYearLists = (year: number, start?: YearListsStart) =>
+  window.dispatchEvent(new CustomEvent<OpenDetail>(OPEN_EVENT, { detail: { year, start } }));
 
 /** Trois films de l'année ne suffisent pas encore en janvier : on raconte alors celle d'avant. */
 const yearToOpen = (movies: readonly Movie[], year: number) =>
   year === new Date().getFullYear() && !mayHaveYearLists(movies, year, MIN_LIST_FILMS) && mayHaveYearLists(movies, year - 1, MIN_LIST_FILMS) ? year - 1 : year;
 
 export const YearListsHost: React.FC<{ movies: Movie[]; userId?: string; firstName?: string; onToast?: (message: string) => void }> = ({ movies, userId, firstName, onToast }) => {
-  const [year, setYear] = useState<number | null>(null);
+  const [open, setOpen] = useState<OpenDetail | null>(null);
   useEffect(() => {
     const onOpen = (event: Event) => {
       haptics.medium();
-      setYear(yearToOpen(movies, (event as CustomEvent<number>).detail));
+      const { year, start } = (event as CustomEvent<OpenDetail>).detail;
+      setOpen({ year: yearToOpen(movies, year), start });
     };
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, [movies]);
-  if (year == null) return null;
+  if (!open) return null;
+  const { year, start } = open;
   return (
     <Suspense fallback={null}>
-      <YearListsSheet key={year} year={year} movies={movies} userId={userId} firstName={firstName} onToast={onToast} onClose={() => setYear(null)} />
+      <YearListsSheet
+        key={year}
+        year={year}
+        start={start}
+        movies={movies}
+        userId={userId}
+        firstName={firstName}
+        onToast={onToast}
+        onRanked={() => markYearHome(userId, year, { ranked: true })}
+        onClose={() => {
+          setOpen(null);
+          markYearHome(userId, year);
+        }}
+      />
     </Suspense>
   );
 };

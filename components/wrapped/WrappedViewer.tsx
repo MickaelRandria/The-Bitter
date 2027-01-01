@@ -108,7 +108,7 @@ const ImageText: React.FC<{ src?: string | null; color: string; className?: stri
 const Head: React.FC<{ center?: boolean; dark?: boolean }> = ({ center, dark }) => (
   <div className={`absolute left-[30px] right-[30px] top-[52px] flex items-center ${center ? 'justify-center' : 'justify-between'}`} style={{ color: dark ? GREEN : CREAM }}>
     <span className="text-[17px] font-black leading-none tracking-[-0.05em]">The Bitter</span>
-    {!center && <span className="text-[9px] tracking-[0.2em]">WRAPPED {WRAPPED_YEAR}</span>}
+    {!center && <span className="text-[9px] tracking-[0.2em]">TON {WRAPPED_YEAR}</span>}
   </div>
 );
 
@@ -236,7 +236,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
     setSharing(true);
     try {
       const url = (await makeRecap())!;
-      const outcome = await shareImage(url, 'the-bitter-wrapped-2026.png', { title: 'Mon Wrapped 2026', text: 'Mon année de cinéma sur The Bitter' });
+      const outcome = await shareImage(url, 'the-bitter-wrapped-2026.png', { title: `Mon ${WRAPPED_YEAR}`, text: 'Mon année de cinéma sur The Bitter' });
       if (outcome === 'downloaded') onToast?.('Image enregistrée');
     } catch {
       onToast?.('Le partage n’a pas pu se faire');
@@ -280,7 +280,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
             The Bitter
           </p>
           <p className="wr-in absolute left-0 right-0 top-[388px] text-center text-[11px] tracking-[0.3em]" style={{ animationDelay: '1.4s' }}>
-            WRAPPED {WRAPPED_YEAR}
+            TON {WRAPPED_YEAR}
           </p>
           <p className="wr-in absolute left-[40px] right-[40px] top-[440px] text-center text-[17px] leading-snug text-[#F1EDE1]/85" style={{ animationDelay: '1.8s' }}>
             {firstName ? `${firstName}, ton` : 'Ton'} année de cinéma est prête.
@@ -799,7 +799,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`The Bitter Wrapped ${WRAPPED_YEAR}`}
+      aria-label={`Ton ${WRAPPED_YEAR}`}
       className="wr-root fixed inset-0 z-[300] flex items-center justify-center overflow-hidden overscroll-none [touch-action:manipulation]"
       style={{ background: bg, transition: 'background-color .4s ease' }}
     >
@@ -879,7 +879,7 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
         <button
           type="button"
           onClick={onClose}
-          aria-label="Fermer le Wrapped"
+          aria-label="Fermer"
           className="absolute right-[10px] top-[10px] z-40 flex h-10 w-10 items-center justify-center rounded-full"
           style={{ color: dark ? GREEN : CREAM, background: dark ? 'rgba(16,40,25,0.08)' : 'rgba(0,0,0,0.25)' }}
         >
