@@ -24,6 +24,15 @@ export const tmdbImage = (
 };
 
 /**
+ * Adresse d'une image TMDB destinée à un canvas. TMDB n'envoie l'autorisation
+ * (CORS) que si on la demande : une image déjà affichée par une balise ordinaire
+ * reste en cache sans elle, et le canvas la refuse ensuite. Cette adresse à part
+ * a sa propre place en cache. À charger avec `crossOrigin="anonymous"`.
+ */
+export const canvasImage = <T extends string | null | undefined>(url: T): T =>
+  (url && url.includes('image.tmdb.org') && !url.includes('?') ? `${url}?canvas` : url) as T;
+
+/**
  * Réécrit une URL TMDB déjà stockée (ex. `posterUrl` en w780) vers une autre taille.
  * Les URLs non-TMDB sont renvoyées telles quelles.
  */

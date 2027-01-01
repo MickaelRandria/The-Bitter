@@ -50,6 +50,7 @@ import FriendsTab from './analytics/FriendsTab';
 import { CinemasSection, YearGoalSection } from './analytics/ActivitySections';
 import { YearInReviewBanner } from './analytics/YearInReview';
 import { WrappedReplayRow } from './wrapped/WrappedEntry';
+import { YearListsRow } from './yearLists/YearListsEntry';
 import { WRAPPED_YEAR, wrappedEligible } from './wrapped/wrappedData';
 import { periodMovies, periodYears, readPeriod, savePeriod, type StatsPeriod } from '../utils/statsPeriod';
 import GoutsTab from './analytics/GoutsTab';
@@ -1709,7 +1710,10 @@ const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           yearReview={
             // En 2026, le bilan de l'année est le Wrapped : il remplace la bannière « Ton année ».
             reviewYear === WRAPPED_YEAR && wrappedEligible(allMovies) ? (
-              <WrappedReplayRow />
+              <div className="space-y-3">
+                <WrappedReplayRow />
+                <YearListsRow movies={allMovies} year={WRAPPED_YEAR} />
+              </div>
             ) : reviewYear != null ? (
               <YearInReviewBanner year={reviewYear} movies={allMovies} userProfile={userProfile} currentUserId={currentUserId} />
             ) : undefined

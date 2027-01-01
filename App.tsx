@@ -188,6 +188,7 @@ import SpaceVerdictPrompt from './components/SpaceVerdictPrompt';
 import SpaceTickets from './components/SpaceTickets';
 import FilmWall, { FilmViewSwitch, FILTERS as WALL_FILTERS, FILTER_KEYS as WALL_FILTER_KEYS, readWallFilter, saveWallFilter } from './components/FilmWall';
 import type { WallFilter } from './utils/filmWall';
+import { YearListsHost } from './components/yearLists/YearListsEntry';
 import { WrappedHomeCard, requestWrappedFromLink, useWrapped } from './components/wrapped/WrappedEntry';
 import AgendaSyncSheet from './components/AgendaSyncSheet';
 import SeancePrompt from './components/SeancePrompt';
@@ -5523,6 +5524,7 @@ const App: React.FC = () => {
       )}
       {showPageActions && <PageActionsSheet title={paletteLabel} subtitle={paletteSubtitle} actions={paletteActions} onAction={handlePageAction} onClose={() => setShowPageActions(false)} onAllAdd={() => { setShowPageActions(false); setGlobalAddRequest(n => n + 1); }} series={mediaMode === 'tv'} />}
       {wrapped.viewer}
+      <YearListsHost movies={allMovies} userId={session?.user?.id} firstName={activeProfile?.firstName} onToast={setToastMessage} />
       {showWallSort && (
         <ActionSheet title={t('home.sortTitle')} onClose={() => setShowWallSort(false)}>
           <div className="space-y-2">

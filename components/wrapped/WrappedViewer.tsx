@@ -21,6 +21,7 @@ import {
   type WrappedScope,
 } from './wrappedData';
 import { frReleaseDates } from '../../services/frRelease';
+import { filmKey, saveYearLists } from '../../services/yearLists';
 import WrappedTalk from './WrappedTalk';
 import { recapFilms, renderWrappedHeart, renderWrappedRecap } from './renderWrappedStory';
 import { isMusicMuted, setMusicMuted, startMusic, stopMusic, switchMusic } from './wrappedAudio';
@@ -815,6 +816,8 @@ export default function WrappedViewer({ movies, firstName, userId, onClose, onOp
             backdrops={backdropsById}
             firstName={firstName}
             onShare={shareHeart}
+            // Le top choisi ici devient « ton top 5 » dans les affiches de l'année.
+            onTop={(films) => saveYearLists(userId, WRAPPED_YEAR, { top: films.map(filmKey) })}
             onBg={setTalkBg}
             storyLabel={topLabel}
             onDone={onClose}

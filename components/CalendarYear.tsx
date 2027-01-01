@@ -1,30 +1,24 @@
-import React, { lazy, Suspense, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useMemo, useState } from 'react';
 import { RotateCcw, Share2 } from 'lucide-react';
 import { Movie } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { calendarYear, CalendarWatch } from '../utils/calendarAgenda';
 import { resizeTmdbImage } from '../utils/tmdbImage';
 import { agendaAction, agendaLabel } from './CalendarEventCard';
-
-const YearStoriesSheet = lazy(() => import('./yearStories/YearStoriesSheet'));
+import { openYearLists } from './yearLists/YearListsEntry';
 
 export default function CalendarYear({
   year,
   history,
   movies,
   today,
-  firstName,
   onDay,
-  onToast,
 }: {
   year: number;
   history: CalendarWatch[];
   movies: Movie[];
   today: string;
-  firstName?: string;
   onDay: (day: string) => void;
-  onToast?: (message: string) => void;
 }) {
   const { t, language } = useLanguage();
   const locale = language === 'fr' ? 'fr-FR' : 'en-US';
@@ -41,7 +35,6 @@ export default function CalendarYear({
     new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(new Date(2024, 0, day + 1))
   );
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const [storiesOpen, setStoriesOpen] = useState(false);
   const [goal, setGoal] = useState(() => {
     try {
       const saved = Number(localStorage.getItem('bitter_calendar_goal_v1'));
@@ -261,24 +254,10 @@ export default function CalendarYear({
           </div>
         </div>
       </div>
-      <button onClick={() => setStoriesOpen(true)} className={`${agendaAction} mt-4 w-full`}>
+      <button onClick={() => openYearLists(year)} className={`${agendaAction} mt-4 w-full`}>
         <Share2 size={14} />
         {t('agenda.shareYear')}
       </button>
-      {storiesOpen &&
-        createPortal(
-          <Suspense fallback={null}>
-            <YearStoriesSheet
-              year={year}
-              history={history}
-              movies={movies}
-              firstName={firstName}
-              onClose={() => setStoriesOpen(false)}
-              onToast={onToast}
-            />
-          </Suspense>,
-          document.body
-        )}
     </>
   );
 }

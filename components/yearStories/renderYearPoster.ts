@@ -29,9 +29,9 @@ export interface PosterSpec {
   foot: string;
 }
 
-const W = 1080;
-const H = 1920;
-const LIME = '#D9FF00';
+export const W = 1080;
+export const H = 1920;
+export const LIME = '#D9FF00';
 
 // ── Polices ─────────────────────────────────────────────────────────────────
 
@@ -69,13 +69,13 @@ export function ensurePosterFonts(): Promise<void> {
   return fontsPromise;
 }
 
-const DISPLAY = '"Anton", "Impact", "Arial Narrow", sans-serif';
-const BILL = '"Antonio", "Arial Narrow", sans-serif';
-const BODY = '"Inter", system-ui, sans-serif';
+export const DISPLAY = '"Anton", "Impact", "Arial Narrow", sans-serif';
+export const BILL = '"Antonio", "Arial Narrow", sans-serif';
+export const BODY = '"Inter", system-ui, sans-serif';
 
 // ── Outils de dessin ────────────────────────────────────────────────────────
 
-const loadImage = (url: string): Promise<HTMLImageElement | null> =>
+export const loadImage = (url: string): Promise<HTMLImageElement | null> =>
   new Promise((resolve) => {
     const image = new Image();
     image.crossOrigin = 'anonymous';
@@ -93,13 +93,13 @@ const loadImage = (url: string): Promise<HTMLImageElement | null> =>
   });
 
 /** Largeur d'un texte espacé : `tracking` en pixels entre chaque lettre. */
-const trackedWidth = (ctx: CanvasRenderingContext2D, text: string, tracking: number) => {
+export const trackedWidth = (ctx: CanvasRenderingContext2D, text: string, tracking: number) => {
   const chars = [...text];
   return chars.reduce((w, c) => w + ctx.measureText(c).width, 0) + tracking * Math.max(0, chars.length - 1);
 };
 
 /** Dessine un texte espacé à partir de `x` (bord gauche), sur la ligne de base `y`. */
-const drawTracked = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number) => {
+export const drawTracked = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number) => {
   if (!tracking) {
     ctx.fillText(text, x, y);
     return;
@@ -112,7 +112,7 @@ const drawTracked = (ctx: CanvasRenderingContext2D, text: string, x: number, y: 
 };
 
 /** Texte centré, réduit jusqu'à tenir dans `maxWidth`. Rend la taille retenue. */
-const drawCenteredFit = (
+export const drawCenteredFit = (
   ctx: CanvasRenderingContext2D,
   text: string,
   y: number,
@@ -141,14 +141,14 @@ const drawCover = (ctx: CanvasRenderingContext2D, image: HTMLImageElement) => {
   ctx.drawImage(image, (W - w) / 2, (H - h) * 0.2, w, h);
 };
 
-const verticalShade = (ctx: CanvasRenderingContext2D, stops: [number, number][]) => {
+export const verticalShade = (ctx: CanvasRenderingContext2D, stops: [number, number][]) => {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   for (const [at, alpha] of stops) g.addColorStop(at, `rgba(0,0,0,${alpha})`);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 };
 
-const ellipseGradient = (
+export const ellipseGradient = (
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
@@ -166,7 +166,7 @@ const ellipseGradient = (
   ctx.restore();
 };
 
-const applyGrain = (ctx: CanvasRenderingContext2D) => {
+export const applyGrain = (ctx: CanvasRenderingContext2D) => {
   const tile = document.createElement('canvas');
   tile.width = tile.height = 256;
   const t = tile.getContext('2d');
@@ -190,10 +190,10 @@ const applyGrain = (ctx: CanvasRenderingContext2D) => {
 
 // ── Couronne de festival ────────────────────────────────────────────────────
 
-const LAUREL = { x: (W - 560) / 2, y: 896, w: 560, h: 298 };
+export const LAUREL = { x: (W - 560) / 2, y: 896, w: 560, h: 298 };
 
 /** Deux branches de feuilles le long d'un arc, dessinées dans un repère 470 × 250. */
-const drawLaurel = (ctx: CanvasRenderingContext2D, flip: boolean) => {
+export const drawLaurel = (ctx: CanvasRenderingContext2D, flip: boolean) => {
   const cx = 235;
   const cy = 122;
   const R = 128;
@@ -258,7 +258,7 @@ const drawLaurel = (ctx: CanvasRenderingContext2D, flip: boolean) => {
  * Le titre du film dans la couronne : une ligne s'il tient à 34 px au moins,
  * sinon deux lignes coupées après « : » ou sur l'espace le plus proche du milieu.
  */
-const laurelTitleLines = (
+export const laurelTitleLines = (
   ctx: CanvasRenderingContext2D,
   title: string,
   font: (size: number) => string,

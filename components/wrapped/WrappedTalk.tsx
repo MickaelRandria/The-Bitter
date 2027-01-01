@@ -12,8 +12,8 @@ import { renderWrappedHeart } from './renderWrappedStory';
  * Cinq chapitres. Dans les quatre premiers, deux réponses, puis un écran « Fin du
  * chapitre » où B. tire la conclusion de ces réponses : les films encore en lice
  * passent de 18 à 8, 5, 2, puis un seul. Chaque chapitre s'ouvre sur un carton
- * noir tenu quelques secondes. Rien n'est enregistré : le top du cœur vit le temps
- * du Wrapped, et dans la story qu'on en tire.
+ * noir tenu quelques secondes. Le top du cœur est enregistré sur le compte
+ * (services/yearLists.ts) : il revient dans « Ton top 5 » de l'année.
  */
 
 const CREAM = '#F1EDE1';
@@ -101,13 +101,15 @@ interface Props {
   firstName?: string;
   onShare: (final: WrappedFilm, rest: WrappedFilm[], line: string) => void;
   onDone: () => void;
+  /** Le top choisi, du premier au dernier, dès que la story s'affiche. */
+  onTop?: (films: WrappedFilm[]) => void;
   /** La couleur de l'écran affiché, pour que les bords de l'écran du téléphone la suivent. */
   onBg?: (color: string) => void;
   /** Le titre de la story : « MON TOP 5 DE 2026 » ou « MON TOP 5 DES SORTIES 2026 ». */
   storyLabel?: string;
 }
 
-export default function WrappedTalk({ films: source, salle, backdrops, onShare, onDone, onBg, storyLabel = 'MON TOP 5 DE 2026' }: Props) {
+export default function WrappedTalk({ films: source, salle, backdrops, onShare, onDone, onTop, onBg, storyLabel = 'MON TOP 5 DE 2026' }: Props) {
   const F = useMemo(() => {
     const map: Record<string, Film> = {};
     const best = source[0]?.note ?? 10;
@@ -157,6 +159,10 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
   // L'écran de fin montre la story telle qu'elle sera partagée.
   const [story, setStory] = useState<{ key: string; url: string } | null>(null);
   const storyKey = s.step === 'story' && s.final ? [s.final, ...s.rest].join('|') + storyLabel : '';
+  useEffect(() => {
+    if (storyKey) onTop?.([s.final!, ...s.rest].map((id) => F[id]).filter(Boolean));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storyKey]);
   useEffect(() => {
     if (!storyKey || story?.key === storyKey) return;
     let alive = true;
