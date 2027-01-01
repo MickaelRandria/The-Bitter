@@ -610,7 +610,6 @@ const HomeHero: React.FC<Props> = ({ movies, userId, recap, onRecap, rating, scr
         {pages.length > 1 && pages.map((p, i) => <button key={p} type="button" aria-current={i === at ? 'true' : undefined} aria-label={t('homeHero.goTo', { n: i + 1, total: pages.length })} onClick={() => slideTo(i)} />)}
       </div>
       {children && <div className="hh-f">{children}</div>}
-      <div className="hh-e" aria-hidden="true" />
     </section>
   );
 };

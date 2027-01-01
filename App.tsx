@@ -4984,11 +4984,9 @@ const App: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="space-y-3">
-                    {/* Le titre fait la bascule Films ⇄ Séries : le mot blanc est ouvert,
-                        toucher le mot gris bascule. Les espaces se rangent à sa droite. */}
-                    {activeProfile && !heroHome && renderHomeStories()}
-                  </div>
+                  {/* Le titre fait la bascule Films ⇄ Séries : le mot blanc est ouvert,
+                      toucher le mot gris bascule. Les espaces se rangent à sa droite. */}
+                  {activeProfile && !heroHome && renderHomeStories()}
                   {mediaMode === 'tv' && (
                     <Suspense fallback={null}>
                       <UpNext

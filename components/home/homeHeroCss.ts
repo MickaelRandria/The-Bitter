@@ -3,7 +3,8 @@
  * vrais pixels. Sur téléphone, l'image remplit l'écran ; au-delà, c'est une carte.
  */
 export const HOME_HERO_CSS = `
-.hh{position:relative;margin:0 -1.5rem .5rem;background:#0c0c0c;color:#fff;font:500 15px/1.4 Inter,system-ui,sans-serif;--hh-foot:calc(env(safe-area-inset-bottom,0px) + 2rem + 66px + 10px);-webkit-tap-highlight-color:transparent}
+/* --hh-foot : la barre du bas. L'image lui laisse sa place à l'écran ; en descendant, les films suivent sans vide. */
+.hh{position:relative;margin:0 -1.5rem 10px;background:#0c0c0c;color:#fff;font:500 15px/1.4 Inter,system-ui,sans-serif;--hh-foot:calc(env(safe-area-inset-bottom,0px) + 2rem + 66px + 10px);-webkit-tap-highlight-color:transparent}
 .hh *{box-sizing:border-box;min-width:0}
 .hh p,.hh h2{margin:0}
 .hh img{display:block;-webkit-user-drag:none}
@@ -56,11 +57,11 @@ export const HOME_HERO_CSS = `
 .hh-x button::before{content:"";position:absolute;inset:8.5px 0;border-radius:9px;background:#ffffff38;transition:background .3s}
 .hh-x [aria-current]::before{background:#f3efe6}
 .hh-f{padding:8px 24px 8px}
-.hh-e{height:var(--hh-foot)}
 .hh :focus-visible{outline:3px solid #f3efe6;outline-offset:2px}
 @media(max-height:700px){.hh-s b{font-size:28px}.hh-s span{font-size:20px;left:54px}.hh-k.g{font-size:36px}.hh-d{font-size:15.5px}.hh-d.f{font-size:17px}}
 @media(min-width:640px){
 .hh{max-width:448px;margin:0 auto 1.75rem;border-radius:32px;overflow:hidden;--hh-foot:6px}
+.hh-f{padding-bottom:14px}
 .hh-r{height:clamp(470px,calc(100vh - 290px),700px)}
 }
 @media(prefers-reduced-motion:reduce){.hh-t,.hh-i{animation:none}}
