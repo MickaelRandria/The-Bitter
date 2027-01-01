@@ -148,6 +148,10 @@ export async function yearListFilms(movies: readonly Movie[], year: number): Pro
     .sort(byNote);
 }
 
+/** La même liste d'après l'année mondiale, tout de suite : ce que l'accueil montre en attendant les dates françaises. */
+export const guessListFilms = (movies: readonly Movie[], year: number): ListFilm[] =>
+  candidates(movies, year).filter((m) => m.year === year).map(toListFilm).sort(byNote);
+
 /** Assez de films vus cette année-là pour proposer l'écran, sans attendre les dates françaises. */
 export const mayHaveYearLists = (movies: readonly Movie[], year: number, min: number) =>
   candidates(movies, year).filter((m) => m.year === year).length >= min;

@@ -3,7 +3,6 @@
  * Dimensions en vrais pixels : un bloc mis à l'échelle ne défile pas bien sur iPhone.
  */
 export const YEAR_LISTS_CSS = `
-@font-face{font-family:BitterTitres;src:url(/fonts/titres-latin.woff2) format("woff2");font-display:swap}
 .yl{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:#050705;-webkit-tap-highlight-color:transparent}
 .yl *{box-sizing:border-box;min-width:0}
 .yl-s{position:relative;display:flex;flex-direction:column;width:100%;height:100dvh;background:#0b100d;color:#f3efe6;overflow:hidden;font:500 15px/1.4 Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}

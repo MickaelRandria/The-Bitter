@@ -667,7 +667,7 @@ export default function WrappedTalk({ films: source, salle, backdrops, onShare, 
           <span className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-black" style={{ background: CREAM, color: '#102819' }}>
             B.
           </span>
-          <span className="text-[10px] font-semibold tracking-[0.18em] text-[#F1EDE1]/75">{k ? `${k} / 5 · ${NAMES[k]}` : 'WRAPPED 2026'}</span>
+          <span className="text-[10px] font-semibold tracking-[0.18em] text-[#F1EDE1]/75">{k ? `${k} / 5 · ${NAMES[k]}` : 'TON 2026'}</span>
         </div>
         <div className="absolute bottom-[24px] left-[24px] right-[24px] flex flex-col">
           {mini && (

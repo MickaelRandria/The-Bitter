@@ -79,7 +79,6 @@ import { findCollectionWork, isWatchedWork, removeCollectionWork, uniqueCollecti
 import { useScreeningFollowup } from './services/useScreeningFollowup';
 import { screeningMovie } from './utils/screeningFollowup';
 import ScreeningRatingLink from './components/ScreeningRatingLink';
-import ScreeningPromptCard from './components/ScreeningPromptCard';
 import { calendarDay } from './utils/calendarAgenda';
 import type { CinemaScreening, CinemaScreeningInput } from './types';
 import {
@@ -189,7 +188,7 @@ import SpaceTickets from './components/SpaceTickets';
 import FilmWall, { FilmViewSwitch, FILTERS as WALL_FILTERS, FILTER_KEYS as WALL_FILTER_KEYS, readWallFilter, saveWallFilter } from './components/FilmWall';
 import type { WallFilter } from './utils/filmWall';
 import { YearListsHost } from './components/yearLists/YearListsEntry';
-import { WrappedHomeCard, requestWrappedFromLink, useWrapped } from './components/wrapped/WrappedEntry';
+import { requestWrappedFromLink, useWrapped } from './components/wrapped/WrappedEntry';
 import AgendaSyncSheet from './components/AgendaSyncSheet';
 import SeancePrompt from './components/SeancePrompt';
 import type { SeanceChoice } from './components/SeanceCard';
@@ -227,6 +226,8 @@ const DailyFil = lazy(() => import('./components/DailyFil'));
 import { soundScore } from './utils/soundScore';
 import { criterionFocus } from './utils/criterionFocus';
 import HomeStories from './components/HomeStories';
+import HomeHero from './components/home/HomeHero';
+import { useMediaQuery } from './utils/useMediaQuery';
 import MediaSwitchTitle from './components/MediaSwitchTitle';
 import { CommonRating, getCommonRatings } from './services/commonFilms';
 const AccountMergeModal = lazy(() => import('./components/AccountMergeModal'));
@@ -967,7 +968,12 @@ const App: React.FC = () => {
     && !readAdventEntry(activeProfile.id, holidayDate.getFullYear(), adventDays)?.opened;
   const [holidayOn, setHolidayOn] = useState(readHolidayOn);
   const [holidayIntro, setHolidayIntro] = useState<'none' | 'open' | 'closing'>('none');
-  const holidayHome = holidaySeason && viewMode === 'Feed' && !!activeProfile;
+  /** L'accueil des films en grand. Pendant la visite guidée, l'accueil simple, dont elle éclaire les boutons. */
+  const heroHome = viewMode === 'Feed' && mediaMode === 'movie' && !!activeProfile && !tourActive;
+  /** Sur téléphone, l'image passe sous l'en-tête. */
+  const heroBleed = useMediaQuery('(max-width: 639.98px)') && heroHome;
+  // En janvier, l'année prend la place du sapin et de la neige sur l'accueil des films.
+  const holidayHome = holidaySeason && viewMode === 'Feed' && !!activeProfile && !(heroHome && holidayDate.getMonth() === 0);
   useEffect(() => {
     if (!holidayHome || holidayIntro !== 'none' || tourActive || pendingTour !== null || readHolidayIntroSeen()) return;
     // Les fenêtres du démarrage (nouveautés, notifications, invitation…) arrivent dans
@@ -1192,6 +1198,8 @@ const App: React.FC = () => {
       );
     } else if (
       viewMode === 'Feed' &&
+      // Posée en bas de l'écran, elle cacherait les boutons de l'accueil en grand.
+      !heroHome &&
       activeProfile.movies.length > 0 &&
       !seenTooltips.includes('feed_intro')
     ) {
@@ -1205,7 +1213,7 @@ const App: React.FC = () => {
       }, 1000);
       return () => clearTimeout(timer);
     }
-  }, [viewMode, activeProfile, seenTooltips, tourActive]);
+  }, [viewMode, activeProfile, seenTooltips, tourActive, heroHome]);
 
   // C'est l'étape courante qui décide de la page affichée : le tuto se déroule sur
   // la vraie app, pas dans un carrousel. Le parcours notation ne pilote rien — il
@@ -3071,7 +3079,7 @@ const App: React.FC = () => {
   const myPlaces = useMyPlaces(session?.user?.id);
   const upcomingScreenings = useUpcomingScreenings(session?.user?.id);
 
-  /** Le Wrapped 2026 : lien de la notification, lancement unique, carte de l'accueil. */
+  /** Le récap de l'année : lien de la notification, premier écran de l'accueil. */
   const wrapped = useWrapped({
     movies: allMovies,
     userId: session?.user?.id,
@@ -3079,8 +3087,6 @@ const App: React.FC = () => {
     ready: viewMode === 'Feed' && !!activeProfile,
     onToast: setToastMessage,
   });
-  const wrappedCard = wrapped.card;
-  const openWrapped = (_from: 'home') => wrapped.open();
 
   /**
    * « Je change » du Fil du jour : la nouvelle note, enregistrée comme depuis la
@@ -3136,7 +3142,6 @@ const App: React.FC = () => {
       );
     }
   };
-  const dismissWrappedCard = wrapped.dismissCard;
 
   /**
    * « Alors, tu as tes places ? » : au retour d'UGC, depuis la carte « à
@@ -3736,6 +3741,22 @@ const App: React.FC = () => {
       onShowTicket={(screening, m) => setTicketOpen({ screening, title: m.title, posterUrl: m.posterUrl })}
     />
   );
+  const renderHomeStories = () =>
+    activeProfile && (
+      <HomeStories
+      profileId={session?.user?.id || activeProfile.id}
+      onOpenFil={() => setShowDailyFil(true)}
+      spaces={session?.user?.email ? mySpaces : []}
+      overview={spaceOverview}
+      onOpenSpace={(space) => {
+        setActiveSharedSpace(space);
+        setViewMode('SharedSpace');
+        haptics.medium();
+      }}
+      onOpenWaiting={setWaitingSpace}
+      onCreate={session?.user?.email ? () => setShowSharedSpaces(true) : undefined}
+    />
+    );
   const renderHomeSpaces = () => (
     session?.user?.email && mySpaces.length > 0 && (
                 <SpaceTickets
@@ -4486,8 +4507,11 @@ const App: React.FC = () => {
       {holidayHome && <HolidaySnow on={holidaySnowing} />}
 
       {viewMode !== 'SharedSpace' && (
+        <div className={heroBleed ? 'dark contents' : 'contents'}>
         <header
-          className={`px-6 relative z-40 bg-cream/95 dark:bg-[#0c0c0c]/95 backdrop-blur-xl border-b border-sand/40 dark:border-white/10 transition-colors ${
+          className={`px-6 z-40 transition-colors ${
+            heroBleed ? 'absolute inset-x-0 top-0' : 'relative bg-cream/95 dark:bg-[#0c0c0c]/95 backdrop-blur-xl border-b border-sand/40 dark:border-white/10'
+          } ${
             /* En mode sombre, les statistiques sont une salle obscure : l'en-tête s'y fond. */
             viewMode === 'Analytics' && uniqueMovies.filter((m) => m.status === 'watched').length >= 5 ? 'dark:!border-transparent' : ''
           }`}
@@ -4542,7 +4566,7 @@ const App: React.FC = () => {
                   onClick={openZest}
                   aria-label={t('zest.open')}
                   data-testid="zest-header"
-                  className="w-9 h-9 rounded-full grid place-items-center bg-bitter-lime text-charcoal shadow-md active:scale-90 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                  className={`w-9 h-9 rounded-full grid place-items-center ${heroBleed ? 'bg-[#f3efe6]' : 'bg-bitter-lime'} text-charcoal shadow-md active:scale-90 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest`}
                 >
                   <svg viewBox="0 0 24 24" width={19} height={19} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
                     <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
@@ -4659,6 +4683,7 @@ const App: React.FC = () => {
           </div>
           )}
         </header>
+        </div>
       )}
 
       {/* En mode espace partagé le header n'est pas rendu, donc plus personne ne
@@ -4671,7 +4696,9 @@ const App: React.FC = () => {
           paddingTop:
             viewMode === 'SharedSpace'
               ? 'calc(env(safe-area-inset-top, 0px) + 1.5rem)'
-              : '1.5rem',
+              : heroBleed
+                ? 0
+                : '1.5rem',
         }}
       >
         {/* Une erreur de rendu effaçait jusqu'ici tout l'écran, sans message ni
@@ -4842,6 +4869,55 @@ const App: React.FC = () => {
               advanceTrigger={deckAdvanceTrigger}
             />
           ) : (
+            <>
+            {heroHome && (
+              <HomeHero
+                key={activeProfile.id}
+                movies={allMovies}
+                userId={session?.user?.id}
+                recap={wrapped.fresh}
+                onRecap={wrapped.open}
+                rating={
+                  screeningFollowup.prompt
+                    ? {
+                        screening: screeningFollowup.prompt,
+                        mode: promptMovie && hasRating(promptMovie) ? 'link' : screeningFollowup.prompt.tmdbId || promptMovie ? 'rate' : 'calendar',
+                        busy: quickRating,
+                        cancelling: screeningFollowup.cancelling,
+                        cancelError: screeningFollowup.cancelError,
+                        onKeep: (note) => void quickRateScreening(screeningFollowup.prompt!, note),
+                        onOpen: () => rateScreening(screeningFollowup.prompt!),
+                        onLater: () => screeningFollowup.snooze(screeningFollowup.prompt!.id),
+                        // La séance n'était qu'à confirmer : « je n'y suis pas allé » n'a pas de sens.
+                        onCancel: screeningFollowup.prompt.status === 'scheduled' ? () => void screeningFollowup.cancel(screeningFollowup.prompt!.id) : undefined,
+                      }
+                    : undefined
+                }
+                screenings={upcomingScreenings}
+                onScreening={(screening) => {
+                  haptics.soft();
+                  setViewMode('Calendar');
+                  setRouteScreeningId(screening.id);
+                }}
+                onTicket={(screening) => setTicketOpen({ screening, title: screening.title, posterUrl: screening.posterUrl })}
+                onInvite={session?.user?.email ? (tmdbId) => void handleWatchWithTmdb(tmdbId) : undefined}
+                votes={session?.user?.email ? voteRequests : []}
+                onVote={voteFromHome}
+                onVoteLater={voteLaterFromHome}
+                onFilm={(tmdbId, known) => openFilm(tmdbId, 'movie', known)}
+                onSearch={() => {
+                  setEditingMovie(null);
+                  setTmdbIdToLoad(null);
+                  setMediaTypeToLoad('movie');
+                  setInitialStatusForAdd('watched');
+                  setIsModalOpen(true);
+                }}
+                onCollect={handleFilCollect}
+                onToast={setToastMessage}
+              >
+                {renderHomeStories()}
+              </HomeHero>
+            )}
             <div className="max-w-md mx-auto w-full space-y-5 animate-[fadeIn_0.3s_ease-out]">
               {session?.user?.id && <HomePushBanner unread={bellUnread} onToast={setToastMessage} />}
               {session?.user?.email && activeProfile?.isOnboarded && (
@@ -4849,27 +4925,10 @@ const App: React.FC = () => {
                   <EmailConsentSheet userId={session.user.id} onToast={setToastMessage} />
                 </Suspense>
               )}
-              {mediaMode === 'movie' && screeningFollowup.prompt && (
-                <ScreeningPromptCard
-                  screening={screeningFollowup.prompt}
-                  mode={promptMovie && hasRating(promptMovie) ? 'link' : screeningFollowup.prompt.tmdbId || promptMovie ? 'rate' : 'calendar'}
-                  busy={quickRating}
-                  cancelling={screeningFollowup.cancelling}
-                  cancelError={screeningFollowup.cancelError}
-                  onQuickRate={(note) => void quickRateScreening(screeningFollowup.prompt!, note)}
-                  onPrimary={() => rateScreening(screeningFollowup.prompt!)}
-                  onSnooze={() => screeningFollowup.snooze(screeningFollowup.prompt!.id)}
-                  onCancel={
-                    screeningFollowup.prompt.status === 'scheduled'
-                      ? () => void screeningFollowup.cancel(screeningFollowup.prompt!.id)
-                      : undefined
-                  }
-                />
-              )}
-              {session?.user?.email && voteRequests.length > 0 && (
+              {!heroHome && session?.user?.email && voteRequests.length > 0 && (
                 <HomeVoteCard requests={voteRequests} onVote={voteFromHome} onLater={voteLaterFromHome} />
               )}
-              {uniqueMovies.length === 0 && renderHomeSpaces()}
+              {!heroHome && uniqueMovies.length === 0 && renderHomeSpaces()}
               {waitingSpace && session?.user?.id && spaceOverview.get(waitingSpace.id) && (
                 <VoteWaitingSheet
                   space={waitingSpace}
@@ -4928,29 +4987,7 @@ const App: React.FC = () => {
                   <div className="space-y-3">
                     {/* Le titre fait la bascule Films ⇄ Séries : le mot blanc est ouvert,
                         toucher le mot gris bascule. Les espaces se rangent à sa droite. */}
-                    {activeProfile && (
-                      <HomeStories
-                        profileId={session?.user?.id || activeProfile.id}
-                        onOpenFil={() => setShowDailyFil(true)}
-                        spaces={session?.user?.email ? mySpaces : []}
-                        overview={spaceOverview}
-                        onOpenSpace={(space) => {
-                          setActiveSharedSpace(space);
-                          setViewMode('SharedSpace');
-                          haptics.medium();
-                        }}
-                        onOpenWaiting={setWaitingSpace}
-                        onCreate={session?.user?.email ? () => setShowSharedSpaces(true) : undefined}
-                      />
-                    )}
-                    {mediaMode === 'movie' && wrappedCard && (
-                      <WrappedHomeCard
-                        movies={allMovies}
-                        seen={wrapped.seen}
-                        onOpen={() => openWrapped('home')}
-                        onLater={dismissWrappedCard}
-                      />
-                    )}
+                    {activeProfile && !heroHome && renderHomeStories()}
                   </div>
                   {mediaMode === 'tv' && (
                     <Suspense fallback={null}>
@@ -5456,6 +5493,7 @@ const App: React.FC = () => {
                 </div>
               )}
             </div>
+            </>
           )}
         </Suspense>
         </ErrorBoundary>

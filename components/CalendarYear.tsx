@@ -256,7 +256,7 @@ export default function CalendarYear({
       </div>
       <button onClick={() => openYearLists(year)} className={`${agendaAction} mt-4 w-full`}>
         <Share2 size={14} />
-        {t('agenda.shareYear')}
+        {t('agenda.shareYear', { year })}
       </button>
     </>
   );
